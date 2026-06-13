@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/docs/" />
+  <Folder Name="/src/" />
+  <Folder Name="/src/TravelTech.Communication/" />
+  <Folder Name="/src/TravelTech.Connector/" />
+  <Folder Name="/src/TravelTech.Core/" />
+  <Folder Name="/src/TravelTech.Licensing/" />
+  <Folder Name="/src/TravelTech.PDF/" />
+  <Folder Name="/src/TravelTech.Shared/" />
+  <Folder Name="/src/TravelTech.UI/" />
+  <Folder Name="/src/TravelTech.Updater/" />
+  <Folder Name="/tests/" />
+</Solution>
