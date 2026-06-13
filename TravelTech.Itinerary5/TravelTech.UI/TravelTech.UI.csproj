@@ -8,4 +8,20 @@
     <UseWPF>true</UseWPF>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\TravelTech.Communication\TravelTech.Communication.csproj" />
+    <ProjectReference Include="..\TravelTech.Core\TravelTech.Core.csproj" />
+    <ProjectReference Include="..\TravelTech.Licensing\TravelTech.Licensing.csproj" />
+    <ProjectReference Include="..\TravelTech.PDF\TravelTech.PDF.csproj" />
+    <ProjectReference Include="..\TravelTech.Shared\TravelTech.Shared.csproj" />
+    <ProjectReference Include="..\TravelTech.Updater\TravelTech.Updater.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Controls\" />
+    <Folder Include="Resources\" />
+    <Folder Include="Themes\" />
+    <Folder Include="Services\" />
+  </ItemGroup>
+
 </Project>
