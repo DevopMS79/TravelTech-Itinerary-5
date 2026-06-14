@@ -65,21 +65,29 @@
 
                 <StackPanel Margin="10">
 
-                    <Button Content="🏠 Dashboard"
-                        Height="45"
-                        Margin="0,5"/>
+                    <Button x:Name="DashboardButton"
+                            Content="🏠 Dashboard"
+                            Click="DashboardButton_Click"
+                            Height="45"
+                            Margin="0,5"/>
 
-                    <Button Content="📖 Bookings"
-                        Height="45"
-                        Margin="0,5"/>
+                    <Button x:Name="BookingsButton"
+                            Content="📖 Bookings"
+                            Click="BookingsButton_Click"
+                            Height="45"
+                            Margin="0,5"/>
 
-                    <Button Content="📄 Templates"
-                        Height="45"
-                        Margin="0,5"/>
+                    <Button x:Name="TemplatesButton"
+                            Content="📄 Templates"
+                            Click="TemplatesButton_Click"                      
+                            Height="45"
+                            Margin="0,5"/>
 
-                    <Button Content="⚙ Settings"
-                        Height="45"
-                        Margin="0,5"/>
+                    <Button x:Name="SettingsButton"
+                            Content="⚙ Settings"
+                            Click="SettingsButton_Click"                        
+                            Height="45"
+                            Margin="0,5"/>
 
                 </StackPanel>
 
@@ -87,79 +95,8 @@
 
             <!-- MAIN CONTENT -->
 
-            <ScrollViewer Grid.Column="1">
-
-                <WrapPanel Margin="20">
-
-                    <Border Width="250"
-                        Height="120"
-                        Background="White"
-                        BorderBrush="#D1D5DB"
-                        BorderThickness="1"
-                        Margin="10">
-
-                        <StackPanel VerticalAlignment="Center">
-
-                            <TextBlock Text="Bookings Today"
-                                   FontSize="18"
-                                   HorizontalAlignment="Center"/>
-
-                            <TextBlock Text="0"
-                                   FontSize="36"
-                                   FontWeight="Bold"
-                                   HorizontalAlignment="Center"/>
-
-                        </StackPanel>
-
-                    </Border>
-
-                    <Border Width="250"
-                        Height="120"
-                        Background="White"
-                        BorderBrush="#D1D5DB"
-                        BorderThickness="1"
-                        Margin="10">
-
-                        <StackPanel VerticalAlignment="Center">
-
-                            <TextBlock Text="Passengers Today"
-                                   FontSize="18"
-                                   HorizontalAlignment="Center"/>
-
-                            <TextBlock Text="0"
-                                   FontSize="36"
-                                   FontWeight="Bold"
-                                   HorizontalAlignment="Center"/>
-
-                        </StackPanel>
-
-                    </Border>
-
-                    <Border Width="250"
-                        Height="120"
-                        Background="White"
-                        BorderBrush="#D1D5DB"
-                        BorderThickness="1"
-                        Margin="10">
-
-                        <StackPanel VerticalAlignment="Center">
-
-                            <TextBlock Text="PDF Generated"
-                                   FontSize="18"
-                                   HorizontalAlignment="Center"/>
-
-                            <TextBlock Text="0"
-                                   FontSize="36"
-                                   FontWeight="Bold"
-                                   HorizontalAlignment="Center"/>
-
-                        </StackPanel>
-
-                    </Border>
-
-                </WrapPanel>
-
-            </ScrollViewer>
+            <ContentControl Grid.Column="1"
+                x:Name="MainContent"/>
 
         </Grid>
 

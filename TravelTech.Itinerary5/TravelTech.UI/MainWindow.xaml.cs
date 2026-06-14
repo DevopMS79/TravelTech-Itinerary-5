@@ -1,24 +1,34 @@
-﻿using System.Text;
-using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
+﻿using System.Windows;
+using TravelTech.UI.Views;
 
-namespace TravelTech.UI
+namespace TravelTech.UI;
+
+public partial class MainWindow : Window
 {
-    /// <summary>
-    /// Interaction logic for MainWindow.xaml
-    /// </summary>
-    public partial class MainWindow : Window
+    public MainWindow()
     {
-        public MainWindow()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
+
+        MainContent.Content = new DashboardView();
+    }
+
+    private void DashboardButton_Click(object sender, RoutedEventArgs e)
+    {
+        MainContent.Content = new DashboardView();
+    }
+
+    private void BookingsButton_Click(object sender, RoutedEventArgs e)
+    {
+        MainContent.Content = new BookingsView();
+    }
+
+    private void TemplatesButton_Click(object sender, RoutedEventArgs e)
+    {
+        MainContent.Content = new TemplatesView();
+    }
+
+    private void SettingsButton_Click(object sender, RoutedEventArgs e)
+    {
+        MainContent.Content = new SettingsView();
     }
 }
