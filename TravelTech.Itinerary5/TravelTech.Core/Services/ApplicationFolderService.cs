@@ -1,0 +1,23 @@
+﻿using System.IO;
+
+namespace TravelTech.Core.Services;
+
+public static class ApplicationFolderService
+{
+    public static readonly string BasePath =
+        Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
+            "MSTech Solutions",
+            "TravelTech");
+
+    public static void Initialize()
+    {
+        Directory.CreateDirectory(BasePath);
+
+        Directory.CreateDirectory(Path.Combine(BasePath, "Settings"));
+        Directory.CreateDirectory(Path.Combine(BasePath, "Templates"));
+        Directory.CreateDirectory(Path.Combine(BasePath, "Logs"));
+        Directory.CreateDirectory(Path.Combine(BasePath, "Branding"));
+        Directory.CreateDirectory(Path.Combine(BasePath, "Exports"));
+    }
+}

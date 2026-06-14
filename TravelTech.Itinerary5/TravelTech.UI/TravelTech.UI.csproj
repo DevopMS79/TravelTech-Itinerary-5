@@ -21,7 +21,6 @@
     <Folder Include="Controls\" />
     <Folder Include="Resources\" />
     <Folder Include="Themes\" />
-    <Folder Include="Services\" />
   </ItemGroup>
 
 </Project>

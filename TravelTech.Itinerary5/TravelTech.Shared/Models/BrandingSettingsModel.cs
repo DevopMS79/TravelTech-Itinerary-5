@@ -4,9 +4,8 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace TravelTech.Shared.Models
+namespace TravelTech.Shared.Models;
+
+public class BrandingSettingsModel
 {
-    internal class BrandingModel
-    {
-    }
 }

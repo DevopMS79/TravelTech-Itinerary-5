@@ -6,10 +6,78 @@
              xmlns:local="clr-namespace:TravelTech.UI.Views"
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="800">
-    <Grid>
-        <TextBlock Text="Settings View"
-               FontSize="28"
-               HorizontalAlignment="Center"
-               VerticalAlignment="Center"/>
+    <Grid Margin="20">
+
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="220"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- LEFT MENU -->
+
+        <StackPanel Grid.Column="0">
+
+            <Button Content="General"
+                Height="40"
+                Margin="0,5"/>
+
+            <Button Content="Branding"
+                Height="40"
+                Margin="0,5"/>
+
+            <Button Content="Fare Display"
+                Height="40"
+                Margin="0,5"/>
+
+            <Button Content="Templates"
+                Height="40"
+                Margin="0,5"/>
+
+            <Button Content="Email"
+                Height="40"
+                Margin="0,5"/>
+
+            <Button Content="PDF"
+                Height="40"
+                Margin="0,5"/>
+
+        </StackPanel>
+
+        <!-- SETTINGS AREA -->
+
+        <ScrollViewer Grid.Column="1">
+
+            <StackPanel Margin="20">
+
+                <TextBlock Text="General Settings"
+                       FontSize="24"
+                       FontWeight="Bold"
+                       Margin="0,0,0,20"/>
+
+                <TextBlock Text="Agency Name"/>
+                <TextBox Height="35"
+                     Margin="0,5,0,15"/>
+
+                <TextBlock Text="Address"/>
+                <TextBox Height="35"
+                     Margin="0,5,0,15"/>
+
+                <TextBlock Text="Phone"/>
+                <TextBox Height="35"
+                     Margin="0,5,0,15"/>
+
+                <TextBlock Text="Email"/>
+                <TextBox Height="35"
+                     Margin="0,5,0,15"/>
+
+                <Button Content="Save Settings"
+                    Width="150"
+                    Height="40"
+                    Margin="0,20,0,0"/>
+
+            </StackPanel>
+
+        </ScrollViewer>
+
     </Grid>
 </UserControl>
