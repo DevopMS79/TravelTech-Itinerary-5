@@ -1,0 +1,86 @@
+﻿<UserControl x:Class="TravelTech.UI.Views.Settings.FareSettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:TravelTech.UI.Views.Settings"
+             mc:Ignorable="d" 
+             d:DesignHeight="450" d:DesignWidth="800">
+    <Grid Margin="20">
+
+        <StackPanel>
+
+            <TextBlock Text="Fare Rules"
+                   FontSize="24"
+                   FontWeight="Bold"
+                   Margin="0,0,0,20"/>
+
+            <GroupBox Header="Fare Visibility"
+                  Margin="0,10">
+
+                <StackPanel Margin="10">
+
+                    <CheckBox Content="Show Fare"/>
+
+                    <CheckBox Content="Show Taxes"/>
+
+                    <CheckBox Content="Show Service Charges"/>
+
+                    <CheckBox Content="Show Net Fare"/>
+
+                    <CheckBox Content="Show Selling Fare"/>
+
+                    <CheckBox Content="Hide Fare Completely"/>
+
+                </StackPanel>
+
+            </GroupBox>
+
+            <GroupBox Header="Fare Editing"
+                  Margin="0,10">
+
+                <StackPanel Margin="10">
+
+                    <CheckBox Content="Allow Fare Editing"/>
+
+                    <CheckBox Content="Allow Service Charge Editing"/>
+
+                    <CheckBox Content="Lock Fare After Save"/>
+
+                </StackPanel>
+
+            </GroupBox>
+
+            <GroupBox Header="Display Mode"
+                  Margin="0,10">
+
+                <StackPanel Margin="10">
+
+                    <RadioButton GroupName="FareMode"
+                             Content="Full Fare"/>
+
+                    <RadioButton GroupName="FareMode"
+                             Content="Partial Fare"/>
+
+                    <RadioButton GroupName="FareMode"
+                             Content="Net Fare"/>
+
+                    <RadioButton GroupName="FareMode"
+                             Content="Selling Fare"/>
+
+                    <RadioButton GroupName="FareMode"
+                             Content="Hidden Fare"/>
+
+                </StackPanel>
+
+            </GroupBox>
+
+            <Button Content="Save Fare Settings"
+                Width="180"
+                Height="40"
+                Margin="0,20,0,0"/>
+
+        </StackPanel>
+
+    </Grid>
+</UserControl>
