@@ -1,17 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows;
+﻿using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
+using TravelTech.UI.Views.Settings;
 
 namespace TravelTech.UI.Views
 {
@@ -23,6 +12,38 @@ namespace TravelTech.UI.Views
         public SettingsView()
         {
             InitializeComponent();
+
+            SettingsContent.Content = new GeneralSettingsView();
         }
+        private void GeneralButton_Click(object sender, RoutedEventArgs e)
+        {
+            SettingsContent.Content = new GeneralSettingsView();
+        }
+
+        private void BrandingButton_Click(object sender, RoutedEventArgs e)
+        {
+            SettingsContent.Content = new BrandingSettingsView();
+        }
+
+        private void FareButton_Click(object sender, RoutedEventArgs e)
+        {
+            SettingsContent.Content = new FareSettingsView();
+        }
+
+        private void TemplateButton_Click(object sender, RoutedEventArgs e)
+        {
+            SettingsContent.Content = new TemplateSettingsView();
+        }
+
+        private void EmailButton_Click(object sender, RoutedEventArgs e)
+        {
+            SettingsContent.Content = new EmailSettingsView();
+        }
+
+        private void PdfButton_Click(object sender, RoutedEventArgs e)
+        {
+            SettingsContent.Content = new PdfSettingsView();
+        }
+
     }
 }

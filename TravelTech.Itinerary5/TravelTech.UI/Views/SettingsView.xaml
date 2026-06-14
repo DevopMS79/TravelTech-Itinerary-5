@@ -17,27 +17,39 @@
 
         <StackPanel Grid.Column="0">
 
-            <Button Content="General"
+            <Button x:Name="GeneralButton"
+                Content="General"
+                Click="GeneralButton_Click"
                 Height="40"
                 Margin="0,5"/>
 
-            <Button Content="Branding"
+            <Button x:Name="BrandingButton"
+                Content="Branding"
+                Click="BrandingButton_Click"
                 Height="40"
                 Margin="0,5"/>
 
-            <Button Content="Fare Display"
+            <Button x:Name="FareButton"
+            Content="Fare Display"
+            Click="FareButton_Click"
                 Height="40"
                 Margin="0,5"/>
 
-            <Button Content="Templates"
+            <Button x:Name="TemplatesButton"
+                Content="Templates"
+                Click="TemplateButton_Click"                
                 Height="40"
                 Margin="0,5"/>
 
-            <Button Content="Email"
+            <Button x:Name="EmailButton"
+                Content="Email"
+                Click="EmailButton_Click"                    
                 Height="40"
                 Margin="0,5"/>
 
-            <Button Content="PDF"
+            <Button x:Name="PDFButton"
+                Content="PDF"
+                Click="PdfButton_Click"                
                 Height="40"
                 Margin="0,5"/>
 
@@ -45,39 +57,8 @@
 
         <!-- SETTINGS AREA -->
 
-        <ScrollViewer Grid.Column="1">
-
-            <StackPanel Margin="20">
-
-                <TextBlock Text="General Settings"
-                       FontSize="24"
-                       FontWeight="Bold"
-                       Margin="0,0,0,20"/>
-
-                <TextBlock Text="Agency Name"/>
-                <TextBox Height="35"
-                     Margin="0,5,0,15"/>
-
-                <TextBlock Text="Address"/>
-                <TextBox Height="35"
-                     Margin="0,5,0,15"/>
-
-                <TextBlock Text="Phone"/>
-                <TextBox Height="35"
-                     Margin="0,5,0,15"/>
-
-                <TextBlock Text="Email"/>
-                <TextBox Height="35"
-                     Margin="0,5,0,15"/>
-
-                <Button Content="Save Settings"
-                    Width="150"
-                    Height="40"
-                    Margin="0,20,0,0"/>
-
-            </StackPanel>
-
-        </ScrollViewer>
+        <ContentControl Grid.Column="1"
+                x:Name="SettingsContent"/>
 
     </Grid>
 </UserControl>
