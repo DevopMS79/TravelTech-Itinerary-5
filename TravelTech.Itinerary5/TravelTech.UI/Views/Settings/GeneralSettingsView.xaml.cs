@@ -1,28 +1,58 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows;
+﻿using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
+using TravelTech.Core.Services;
+using TravelTech.Shared.Models;
 
-namespace TravelTech.UI.Views.Settings
+namespace TravelTech.UI.Views.Settings;
+
+public partial class GeneralSettingsView : UserControl
 {
-    /// <summary>
-    /// Interaction logic for GeneralSettingsView.xaml
-    /// </summary>
-    public partial class GeneralSettingsView : UserControl
+    public GeneralSettingsView()
     {
-        public GeneralSettingsView()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
+
+        LoadSettings();
+    }
+
+    private void LoadSettings()
+    {
+        var settings = SettingsFileService.Load();
+
+        AgencyNameTextBox.Text =
+            settings.Agency.AgencyName;
+
+        AddressTextBox.Text =
+            settings.Agency.Address;
+
+        PhoneTextBox.Text =
+            settings.Agency.Phone;
+
+        EmailTextBox.Text =
+            settings.Agency.Email;
+    }
+
+    private void SaveButton_Click(object sender, RoutedEventArgs e)
+    {
+        var settings = SettingsFileService.Load();
+
+        settings.Agency.AgencyName =
+            AgencyNameTextBox.Text;
+
+        settings.Agency.Address =
+            AddressTextBox.Text;
+
+        settings.Agency.Phone =
+            PhoneTextBox.Text;
+
+        settings.Agency.Email =
+            EmailTextBox.Text;
+
+        SettingsFileService.Save(settings);
+
+        MessageBox.Show(
+            "Settings saved successfully.",
+            "TravelTech",
+            MessageBoxButton.OK,
+            MessageBoxImage.Information);
     }
 }
