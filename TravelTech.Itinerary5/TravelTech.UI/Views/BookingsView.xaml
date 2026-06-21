@@ -45,7 +45,9 @@
                       Grid.Column="1"
                       Margin="5">
 
-                <ListBox x:Name="FlightsList"/>
+                <ScrollViewer>
+                    <StackPanel x:Name="FlightsPanel"/>
+                </ScrollViewer>
             </GroupBox>
 
             <!-- FARE -->

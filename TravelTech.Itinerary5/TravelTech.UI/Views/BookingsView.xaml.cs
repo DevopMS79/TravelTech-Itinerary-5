@@ -13,6 +13,7 @@ using System.Windows.Navigation;
 using System.Windows.Shapes;
 using System.Windows.Controls;
 using TravelTech.Core.SampleData;
+using TravelTech.UI.Controls;
 
 namespace TravelTech.UI.Views;
 
@@ -40,8 +41,15 @@ public partial class BookingView : UserControl
 
         foreach (var segment in booking.Segments)
         {
-            FlightsList.Items.Add(
-                $"{segment.Airline}{segment.FlightNumber}  {segment.FromAirport} → {segment.ToAirport}");
+            var control = new FlightSegmentControl();
+
+            control.SetData(
+                segment.FromAirport,
+                segment.ToAirport,
+                segment.DepartureTime.ToString("dd MMM yyyy HH:mm"),
+                segment.ArrivalTime.ToString("dd MMM yyyy HH:mm"));
+
+            FlightsPanel.Children.Add(control);
         }
 
         BaseFareText.Text =
