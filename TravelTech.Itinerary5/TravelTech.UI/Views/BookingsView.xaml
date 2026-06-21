@@ -1,13 +1,77 @@
-﻿<UserControl
-    x:Class="TravelTech.UI.Views.BookingsView"
-    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+﻿<UserControl x:Class="TravelTech.UI.Views.BookingView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <Grid>
-        <TextBlock Text="Bookings View"
-                   FontSize="28"
-                   HorizontalAlignment="Center"
-                   VerticalAlignment="Center"/>
+    <Grid Margin="20">
+
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- HEADER -->
+
+        <Border Background="#F3F4F6"
+                Padding="15">
+
+            <TextBlock x:Name="PnrText"
+                       FontSize="24"
+                       FontWeight="Bold"/>
+        </Border>
+
+        <!-- CONTENT -->
+
+        <Grid Grid.Row="1"
+              Margin="0,20,0,0">
+
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="250"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="250"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- PASSENGERS -->
+
+            <GroupBox Header="Passengers"
+                      Grid.Column="0"
+                      Margin="5">
+
+                <ListBox x:Name="PassengersList"/>
+            </GroupBox>
+
+            <!-- FLIGHTS -->
+
+            <GroupBox Header="Flights"
+                      Grid.Column="1"
+                      Margin="5">
+
+                <ListBox x:Name="FlightsList"/>
+            </GroupBox>
+
+            <!-- FARE -->
+
+            <GroupBox Header="Fare Summary"
+                      Grid.Column="2"
+                      Margin="5">
+
+                <StackPanel Margin="10">
+
+                    <TextBlock x:Name="BaseFareText"/>
+
+                    <TextBlock x:Name="TaxesText"/>
+
+                    <TextBlock x:Name="ServiceChargeText"/>
+
+                    <TextBlock x:Name="TotalFareText"
+                               FontWeight="Bold"
+                               Margin="0,10,0,0"/>
+
+                </StackPanel>
+
+            </GroupBox>
+
+        </Grid>
+
     </Grid>
 
 </UserControl>

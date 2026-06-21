@@ -19,7 +19,7 @@ public partial class MainWindow : Window
 
     private void BookingsButton_Click(object sender, RoutedEventArgs e)
     {
-        MainContent.Content = new BookingsView();
+        MainContent.Content = new BookingView();
     }
 
     private void TemplatesButton_Click(object sender, RoutedEventArgs e)
