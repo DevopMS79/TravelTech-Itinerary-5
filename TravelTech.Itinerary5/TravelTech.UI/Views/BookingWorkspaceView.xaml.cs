@@ -1,4 +1,5 @@
-﻿using System.Windows.Controls;
+﻿using System.Windows;
+using System.Windows.Controls;
 using TravelTech.Core.SampleData;
 using TravelTech.UI.Controls;
 
@@ -13,9 +14,24 @@ public partial class BookingWorkspaceView : UserControl
         LoadBooking();
     }
 
-    private void LoadBooking()
+    private void LoadBooking(string? pnr = null)
     {
         var booking = SampleBookingFactory.Create();
+
+        PassengersPanel.Children.Clear();
+
+        FlightsPanel.Children.Clear();
+
+        TicketsGrid.ItemsSource = null;
+
+        if (pnr != null &&
+            booking.PNR != pnr.ToUpper())
+        {
+            MessageBox.Show(
+                $"PNR {pnr} not found.");
+
+            return;
+        }
         BookingPnrText.Text =
             $"PNR: {booking.PNR}";
 
@@ -27,8 +43,14 @@ public partial class BookingWorkspaceView : UserControl
 
         foreach (var passenger in booking.Passengers)
         {
-            PassengersList.Items.Add(
-                $"{passenger.Title} {passenger.FirstName} {passenger.LastName}");
+            var card = new PassengerCardControl();
+
+            card.SetData(
+                $"{passenger.FirstName} {passenger.LastName}",
+                passenger.TicketNumber,
+                passenger.Email);
+
+            PassengersPanel.Children.Add(card);
         }
 
         foreach (var segment in booking.Segments)
@@ -55,5 +77,18 @@ public partial class BookingWorkspaceView : UserControl
 
         TotalFareText.Text =
             $"Total Fare : {booking.Fare.TotalFare}";
+        TicketsGrid.ItemsSource =
+            booking.Tickets;
+    }
+
+    private void LoadBooking_Click(object sender, RoutedEventArgs e)
+    {
+        if (string.IsNullOrWhiteSpace(PnrTextBox.Text))
+        {
+            MessageBox.Show("Please enter a PNR.");
+            return;
+        }
+
+        LoadBooking(PnrTextBox.Text);
     }
 }

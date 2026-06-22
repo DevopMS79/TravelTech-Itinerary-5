@@ -44,6 +44,16 @@ public static class SampleBookingFactory
                 }
             },
 
+            Tickets =
+            {
+                new TicketModel
+                {
+                    TicketNumber = "1761234567890",
+                    PassengerName = "Mustafa Fakhruddin",
+                    Status = "Issued"
+                }
+            },
+
             Fare = new FareModel
             {
                 BaseFare = 100,
