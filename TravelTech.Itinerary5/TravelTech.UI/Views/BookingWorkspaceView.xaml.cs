@@ -16,6 +16,14 @@ public partial class BookingWorkspaceView : UserControl
     private void LoadBooking()
     {
         var booking = SampleBookingFactory.Create();
+        BookingPnrText.Text =
+            $"PNR: {booking.PNR}";
+
+        BookingCreatedText.Text =
+            $"Created: {booking.CreatedDate:dd MMM yyyy}";
+
+        BookingStatusText.Text =
+            "CONFIRMED";
 
         foreach (var passenger in booking.Passengers)
         {
