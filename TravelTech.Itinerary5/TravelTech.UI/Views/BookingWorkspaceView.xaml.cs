@@ -1,8 +1,9 @@
 ﻿using System.Windows;
 using System.Windows.Controls;
-using TravelTech.Core.SampleData;
-using TravelTech.UI.Controls;
 using TravelTech.Core.Providers;
+using TravelTech.Core.SampleData;
+using TravelTech.Core.Services;
+using TravelTech.UI.Controls;
 
 namespace TravelTech.UI.Views;
 
@@ -14,7 +15,7 @@ public partial class BookingWorkspaceView : UserControl
     {
         InitializeComponent();
 
-        _provider = new SampleBookingProvider();
+        _provider = ProviderFactory.Create();
 
         LoadBooking("ABC123");
     }
@@ -24,10 +25,10 @@ public partial class BookingWorkspaceView : UserControl
         var booking = _provider.GetBooking(pnr ?? "");
 
         if (booking == null)
-        {
-            MessageBox.Show($"PNR {pnr} not found.");
-            return;
-        }
+{
+    MessageBox.Show($"PNR {pnr} not found.");
+    return;
+}
 
         PassengersPanel.Children.Clear();
 
