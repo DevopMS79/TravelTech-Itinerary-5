@@ -19,5 +19,8 @@ public static class ApplicationFolderService
         Directory.CreateDirectory(Path.Combine(BasePath, "Logs"));
         Directory.CreateDirectory(Path.Combine(BasePath, "Branding"));
         Directory.CreateDirectory(Path.Combine(BasePath, "Exports"));
+        Directory.CreateDirectory(Path.Combine(BasePath, "Inbox"));
+        Directory.CreateDirectory(Path.Combine(BasePath, "Outbox"));
+        Directory.CreateDirectory(Path.Combine(BasePath, "Temp"));
     }
 }

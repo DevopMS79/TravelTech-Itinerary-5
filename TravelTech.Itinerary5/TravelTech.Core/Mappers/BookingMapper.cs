@@ -1,0 +1,66 @@
+﻿using TravelTech.Shared.DTOs;
+using TravelTech.Shared.Models;
+
+namespace TravelTech.Core.Mappers;
+
+public static class BookingMapper
+{
+    public static BookingModel Map(
+        BookingContract contract)
+    {
+        var booking = new BookingModel();
+
+        booking.PNR = contract.PNR;
+
+        foreach (var passenger in contract.Passengers)
+        {
+            booking.Passengers.Add(
+                new PassengerModel
+                {
+                    Title = passenger.Title,
+                    FirstName = passenger.FirstName,
+                    LastName = passenger.LastName,
+                    Email = passenger.Email,
+                    TicketNumber = passenger.TicketNumber
+                });
+        }
+
+        foreach (var segment in contract.Segments)
+        {
+            booking.Segments.Add(
+                new SegmentModel
+                {
+                    Airline = segment.Airline,
+                    FlightNumber = segment.FlightNumber,
+                    FromAirport = segment.FromAirport,
+                    ToAirport = segment.ToAirport,
+                    DepartureTime = segment.DepartureTime,
+                    ArrivalTime = segment.ArrivalTime
+                });
+        }
+
+        foreach (var ticket in contract.Tickets)
+        {
+            booking.Tickets.Add(
+                new TicketModel
+                {
+                    TicketNumber = ticket.TicketNumber,
+                    PassengerName = ticket.PassengerName,
+                    Status = ticket.Status
+                });
+        }
+
+        booking.Fare = new FareModel
+        {
+            BaseFare = contract.BaseFare,
+            Taxes = contract.Taxes,
+            ServiceCharge = contract.ServiceCharge,
+            TotalFare =
+                contract.BaseFare +
+                contract.Taxes +
+                contract.ServiceCharge
+        };
+
+        return booking;
+    }
+}
