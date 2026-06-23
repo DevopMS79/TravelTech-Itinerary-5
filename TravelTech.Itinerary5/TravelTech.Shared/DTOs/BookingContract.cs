@@ -6,6 +6,8 @@ public class BookingContract
 
     public List<PassengerContract> Passengers { get; set; } = new();
 
+    public DateTime CreatedDate { get; set; }
+
     public List<SegmentContract> Segments { get; set; } = new();
 
     public List<TicketContract> Tickets { get; set; } = new();

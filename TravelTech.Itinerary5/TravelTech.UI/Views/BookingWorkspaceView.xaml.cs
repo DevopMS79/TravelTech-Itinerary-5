@@ -17,7 +17,7 @@ public partial class BookingWorkspaceView : UserControl
 
         _provider = ProviderFactory.Create();
 
-        LoadBooking("ABC123");
+        LoadBooking(PnrTextBox.Text.Trim());
     }
 
     private void LoadBooking(string? pnr = null)

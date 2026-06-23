@@ -6,6 +6,6 @@ public static class ProviderFactory
 {
     public static IBookingProvider Create()
     {
-        return new SampleBookingProvider();
+        return new FileBookingProvider();
     }
 }
