@@ -2,28 +2,28 @@
   <Folder Name="/docs/" />
   <Folder Name="/src/" />
   <Folder Name="/src/TravelTech.Communication/">
-    <Project Path="TravelTech.Communication/TravelTech.Communication.csproj" Id="0728102a-170f-4b8b-a00e-f655b459c80a" />
+    <Project Path="../../../../../../../../Projects/MSTech/TravelTech-Itinerary-5/TravelTech.Itinerary5/TravelTech.Communication/TravelTech.Communication.csproj" Id="0728102a-170f-4b8b-a00e-f655b459c80a" />
   </Folder>
   <Folder Name="/src/TravelTech.Connector/">
-    <Project Path="TravelTech.Connector/TravelTech.Connector.csproj" Id="c9567087-dbe0-4ce2-908e-7ecc4bcca490" />
+    <Project Path="../../../../../../../../Projects/MSTech/TravelTech-Itinerary-5/TravelTech.Itinerary5/TravelTech.Connector/TravelTech.Connector.csproj" Id="c9567087-dbe0-4ce2-908e-7ecc4bcca490" />
   </Folder>
   <Folder Name="/src/TravelTech.Core/">
-    <Project Path="TravelTech.Core/TravelTech.Core.csproj" Id="b3f71ece-9c55-4069-8e89-3ceb34b82fa9" />
+    <Project Path="../../../../../../../../Projects/MSTech/TravelTech-Itinerary-5/TravelTech.Itinerary5/TravelTech.Core/TravelTech.Core.csproj" Id="b3f71ece-9c55-4069-8e89-3ceb34b82fa9" />
   </Folder>
   <Folder Name="/src/TravelTech.Licensing/">
-    <Project Path="TravelTech.Licensing/TravelTech.Licensing.csproj" Id="be337954-f609-42cb-8de5-492921488a44" />
+    <Project Path="../../../../../../../../Projects/MSTech/TravelTech-Itinerary-5/TravelTech.Itinerary5/TravelTech.Licensing/TravelTech.Licensing.csproj" Id="be337954-f609-42cb-8de5-492921488a44" />
   </Folder>
   <Folder Name="/src/TravelTech.PDF/">
-    <Project Path="TravelTech.PDF/TravelTech.PDF.csproj" Id="e4c7a92f-2d69-4d38-a197-7d6263162e74" />
+    <Project Path="../../../../../../../../Projects/MSTech/TravelTech-Itinerary-5/TravelTech.Itinerary5/TravelTech.PDF/TravelTech.PDF.csproj" Id="e4c7a92f-2d69-4d38-a197-7d6263162e74" />
   </Folder>
   <Folder Name="/src/TravelTech.Shared/">
-    <Project Path="TravelTech.Shared/TravelTech.Shared.csproj" Id="858ca204-2b3d-4afa-b886-ea8c99b8f811" />
+    <Project Path="../../../../../../../../Projects/MSTech/TravelTech-Itinerary-5/TravelTech.Itinerary5/TravelTech.Shared/TravelTech.Shared.csproj" Id="858ca204-2b3d-4afa-b886-ea8c99b8f811" />
   </Folder>
   <Folder Name="/src/TravelTech.UI/">
-    <Project Path="TravelTech.UI/TravelTech.UI.csproj" Id="9115ac4d-ff5f-491c-97da-d44216d162cc" />
+    <Project Path="../../../../../../../../Projects/MSTech/TravelTech-Itinerary-5/TravelTech.Itinerary5/TravelTech.UI/TravelTech.UI.csproj" Id="9115ac4d-ff5f-491c-97da-d44216d162cc" />
   </Folder>
   <Folder Name="/src/TravelTech.Updater/">
-    <Project Path="TravelTech.Updater/TravelTech.Updater.csproj" Id="4647168e-e3d6-455c-984c-0a021347d161" />
+    <Project Path="../../../../../../../../Projects/MSTech/TravelTech-Itinerary-5/TravelTech.Itinerary5/TravelTech.Updater/TravelTech.Updater.csproj" Id="4647168e-e3d6-455c-984c-0a021347d161" />
   </Folder>
   <Folder Name="/tests/" />
 </Solution>
