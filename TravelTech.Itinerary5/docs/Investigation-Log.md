@@ -1,22 +1,81 @@
-# Investigation 001
+# TT5 Engineering Investigation Log
 
-Date:
-25-Jun-2026
+## Purpose
 
-File:
-ItineraryViewModel.cs
+Track every engineering investigation performed during the development of TT5.
 
-Finding:
+---
 
-The plugin loads CurrentBookingFile using:
+## Investigation 001
+
+### Subject
+
+Plugin Lifecycle
+
+### Status
+
+Completed
+
+### Result
+
+Identified Smartpoint plugin startup sequence and event lifecycle.
+
+---
+
+## Investigation 002
+
+### Subject
+
+Booking Retrieval
+
+### Status
+
+Completed
+
+### Result
+
+Confirmed booking retrieval through
 
 Helper.GetBookingFile()
 
-CurrentBookingFile becomes the root object used throughout the itinerary.
+↓
 
-Conclusion:
+GalileoDesktopFactory
 
-TT5 SmartpointAdapter must expose a single BookingContract rather than multiple independent retrieval methods.
+↓
+
+RetrieveCurrentBookingFile()
+
+↓
+
+BookingFile
+
+---
+
+## Investigation 003
+
+### Subject
+
+BookingFile Domain Model
+
+### Status
+
+Completed
+
+### Result
+
+Identified BookingFile as the aggregate root of the Travelport domain model.
+
+---
+
+## Investigation 004
+
+Passenger Domain
 
 Status:
-Complete
+
+In Progress
+
+---
+
+Future investigations will continue to be documented here.

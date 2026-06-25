@@ -1,43 +1,63 @@
 # Smartpoint Integration
 
-## Objective
+## Purpose
 
-Replace the existing TravelTechnology Itinerary plugin with TravelTech Itinerary 5.
+Describe how TT5 integrates with Travelport Smartpoint while remaining independent of Travelport-specific business logic.
 
 ---
 
-## Architecture
+## Integration Strategy
 
-Travelport Smartpoint
-
-↓
-
-TravelTech Connector
+Travelport SDK
 
 ↓
 
-BookingContract (JSON)
+BookingFile
 
 ↓
 
-TT5
+SmartpointAdapter
+
+↓
+
+BookingContract
+
+↓
+
+BookingMapper
+
+↓
+
+BookingModel
+
+↓
+
+TT5 UI
+
+---
+
+## Engineering Principles
+
+* Smartpoint is a connector.
+* TT5 owns the business logic.
+* Vendor APIs never leak into the UI.
+* Mapping occurs once.
+* UI consumes TT5 models only.
 
 ---
 
 ## Current Status
 
-- Plugin source code obtained
-- Smartpoint events identified
-- Travelport.TravelData dependency identified
-- SmartpointAdapter interface created
+Plugin lifecycle understood.
+
+Booking retrieval understood.
+
+BookingFile domain identified.
+
+Passenger analysis in progress.
 
 ---
 
-## Next Investigation
+## Next Milestone
 
-- ItineraryViewModel
-- Travelport.TravelData usage
-- Passenger retrieval
-- Flight retrieval
-- Fare retrieval
-- Ticket retrieval
+Complete BookingFile domain mapping before implementing the production SmartpointAdapter.
