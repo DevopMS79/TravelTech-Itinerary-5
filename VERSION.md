@@ -2,7 +2,7 @@
 
 ## Current Version
 
-**v0.7.0**
+**v0.8.0**
 
 ---
 
@@ -10,13 +10,57 @@
 
 🟢 Active Development
 
-Current Phase:
+**Current Phase**
 
-**Phase 2 – Smartpoint Integration Engineering**
+**Phase 3 – Smartpoint Connector Implementation**
 
 ---
 
 ## Version History
+
+### v0.8.0 — Smartpoint Connector Foundation
+
+**Completed**
+
+#### Booking Domain
+
+* Production BookingModel
+* PassengerModel
+* SegmentModel
+* TicketModel
+* FareModel
+
+#### Mapping Engine
+
+* BookingMapper
+* Contract-to-Domain mapping
+* Production mapping pipeline
+
+#### Provider Pipeline
+
+* IBookingProvider
+* ProviderFactory
+* FileBookingProvider
+* JSON Inbox loading
+
+#### Connector
+
+* TravelTech.Connector project
+* ISmartpointAdapter
+* SmartpointAdapter foundation
+* TravelportBookingProvider foundation
+* Travelport.TravelData SDK reference
+* SDK verification (BookingFile, GalileoFactory)
+
+#### Architecture
+
+* Connector isolated from UI
+* Connector isolated from Core
+* BookingContract established as Connector boundary
+* Smartpoint integration strategy finalized
+* On-demand companion application architecture approved
+
+---
 
 ### v0.7.0 — Engineering Documentation Foundation
 
@@ -38,7 +82,7 @@ Current Phase:
 **Completed**
 
 * BookingContract
-* BookingMapper
+* BookingMapper (initial)
 * FileBookingProvider
 * Connector Export Service
 * Connector Test Generator
@@ -71,8 +115,11 @@ Current Phase:
 **Completed**
 
 * Booking Viewer
-* Option C Hybrid Layout
-* Workspace foundation
+* Hybrid Workspace Layout
+* Passenger cards
+* Flight timeline
+* Fare summary
+* Ticket grid
 
 ---
 
@@ -99,31 +146,49 @@ Current Phase:
 
 ## Current Milestone
 
-**M2 – Smartpoint Reverse Engineering**
+**M3 – Smartpoint Connector**
 
-Current Investigation:
+Completed
 
-* ✅ Plugin Lifecycle
-* ✅ Booking Retrieval
-* ✅ BookingFile Domain Model
-* 🔄 Passenger Domain Analysis
+* ✅ Reverse engineering completed
+* ✅ Booking retrieval analysis
+* ✅ BookingFile domain analysis
+* ✅ Travelport SDK integration
+* ✅ Connector foundation
+
+Current Focus
+
+* 🔄 TravelportBookingProvider implementation
+* 🔄 SmartpointAdapter implementation
+* 🔄 Live BookingFile retrieval
 
 ---
 
 ## Next Version
 
-**v0.8.0**
+**v0.9.0**
 
-Smartpoint Domain Mapping
+**Live Smartpoint Integration**
 
-Planned:
+Planned
 
-* Passenger Mapping
-* Flight Segment Mapping
-* Fare Mapping
-* Ticket Mapping
-* Remarks Mapping
-* Services Mapping
+* Retrieve current BookingFile from Smartpoint
+* BookingFile → BookingContract conversion
+* Replace JSON provider with Smartpoint provider
+* Live booking loading
+* First end-to-end Smartpoint integration
+
+---
+
+## Road to Version 1.0
+
+* Smartpoint integration complete
+* Professional PDF generation
+* Email delivery
+* Automatic itinerary generation
+* Installer
+* Licensing
+* Production release
 
 ---
 
@@ -131,7 +196,7 @@ Planned:
 
 TravelTech Itinerary 5 is being engineered as a modular travel platform rather than a standalone itinerary application.
 
-Future platform modules include:
+Future platform modules include
 
 * Itinerary
 * Invoicing
@@ -142,6 +207,17 @@ Future platform modules include:
 * Reporting
 * API
 * Multi-GDS Support
+
+---
+
+## Architecture Principles
+
+* TT5 is an on-demand companion application.
+* Smartpoint startup performance must never be affected.
+* Only TravelTech.Connector references the Travelport SDK.
+* BookingContract is the boundary between Connector and Core.
+* UI remains completely independent of Travelport assemblies.
+* TT5 is designed for future multi-GDS support.
 
 ---
 

@@ -132,3 +132,84 @@ Complete Smartpoint domain analysis before implementing production connector cod
 Engineering principle:
 
 > Understand first. Implement second.
+
+
+****** DATED 27/06/2026 *******
+
+# Updated Engineering Roadmap
+
+## ✅ Phase 1 — Foundation (Completed)
+
+* Solution architecture
+* WPF application
+* Project structure
+* Settings engine
+* Theme engine
+
+---
+
+## ✅ Phase 2 — Core Platform (Completed)
+
+* Booking domain
+* DTO contracts
+* Booking mapper
+* Provider architecture
+* Booking workspace
+* JSON booking provider
+
+---
+
+## ✅ Phase 3 — Connector Foundation (Completed)
+
+* TravelTech.Connector project
+* ISmartpointAdapter
+* SmartpointAdapter foundation
+* TravelportBookingProvider foundation
+* Travelport SDK integration
+* Smartpoint architecture finalized
+
+---
+
+## 🔄 Phase 4 — Live Smartpoint Integration (Current)
+
+Current Sprint
+
+* Retrieve active BookingFile
+* Implement TravelportBookingProvider
+* Implement SmartpointAdapter
+* Convert BookingFile to BookingContract
+* Replace JSON provider
+
+Success Criteria
+
+* Load live booking from Smartpoint
+* Display booking in TT5
+* Zero impact on Smartpoint startup
+
+---
+
+## ⏳ Phase 5 — Production Features
+
+* Professional PDF
+* Email delivery
+* Template engine
+* Branding
+* Printing
+
+---
+
+## ⏳ Phase 6 — Commercial Release
+
+* Licensing
+* Installer
+* Automatic updater
+* Logging
+* Diagnostics
+* Performance optimization
+
+---
+
+## 🎯 Version 1.0 Goal
+
+A production-ready itinerary application capable of retrieving the active Smartpoint booking, generating professional itineraries, and operating independently of Smartpoint's startup lifecycle.
+

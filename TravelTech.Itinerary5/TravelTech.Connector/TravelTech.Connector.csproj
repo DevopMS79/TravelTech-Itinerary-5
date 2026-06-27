@@ -11,4 +11,10 @@
     <ProjectReference Include="..\TravelTech.Shared\TravelTech.Shared.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Reference Include="Travelport.TravelData">
+      <HintPath>..\..\..\..\..\Program Files (x86)\Travelport\Smartpoint\Travelport.TravelData.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+
 </Project>

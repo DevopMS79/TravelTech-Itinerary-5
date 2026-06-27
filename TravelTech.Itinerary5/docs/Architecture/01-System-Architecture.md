@@ -33,3 +33,9 @@ Describe the overall architecture of TravelTech Itinerary 5.
 ## Deployment Model
 
 (To be completed)
+
+****** DATED 27/06/2026 *******
+
+## Core Design Philosophy
+
+TravelTech Itinerary 5 is engineered as an on-demand companion application for Travelport Smartpoint. The application retrieves the currently active booking only when requested, ensuring that Smartpoint startup performance remains unaffected.

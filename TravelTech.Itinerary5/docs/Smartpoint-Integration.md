@@ -61,3 +61,43 @@ Passenger analysis in progress.
 ## Next Milestone
 
 Complete BookingFile domain mapping before implementing the production SmartpointAdapter.
+
+
+## Architectural Decisions
+
+### AD-001
+
+TravelTech.Connector is the only project allowed to reference the Travelport SDK.
+
+---
+
+### AD-002
+
+TT5 is an on-demand companion application.
+
+It does not execute during Smartpoint startup.
+
+---
+
+### AD-003
+
+BookingContract is the boundary between Connector and Core.
+
+Travelport SDK objects never leave the Connector project.
+
+---
+
+### AD-004
+
+The Provider pattern allows multiple booking sources.
+
+Current:
+
+* FileBookingProvider
+
+Future:
+
+* SmartpointBookingProvider
+* AmadeusBookingProvider
+* SabreBookingProvider
+
