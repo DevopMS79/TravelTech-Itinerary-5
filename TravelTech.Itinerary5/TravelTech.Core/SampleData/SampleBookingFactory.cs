@@ -33,7 +33,7 @@ public static class SampleBookingFactory
             {
                 new SegmentModel
                 {
-                    Airline = "EK",
+                    MarketingAirline = "EK",
                     FlightNumber = "858",
                     FromAirport = "KWI",
                     ToAirport = "DXB",

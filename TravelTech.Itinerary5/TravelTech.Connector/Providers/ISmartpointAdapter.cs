@@ -1,8 +1,9 @@
 ﻿using TravelTech.Shared.DTOs;
+using Travelport.TravelData;
 
 namespace TravelTech.Connector.Providers;
 
 public interface ISmartpointAdapter
 {
-    BookingContract? GetBooking(string pnr);
+    BookingContract Convert(BookingFile bookingFile);
 }

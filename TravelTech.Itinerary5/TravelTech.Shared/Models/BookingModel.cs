@@ -1,16 +1,12 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-
-namespace TravelTech.Shared.Models;
+﻿namespace TravelTech.Shared.Models;
 
 public class BookingModel
 {
-    // Booking Identity
-    public string BookingId { get; set; } = "";
+    // ============================================================
+    // Booking Information
+    // ============================================================
+
+    public string BookingReference { get; set; } = "";
 
     public string PNR { get; set; } = "";
 
@@ -18,26 +14,52 @@ public class BookingModel
 
     public DateTime CreatedDate { get; set; }
 
-    // Traveller Information
+    public DateTime? LastModifiedDate { get; set; }
+
+    public string AgencyName { get; set; } = "";
+
+    // ============================================================
+    // Travellers
+    // ============================================================
+
     public List<PassengerModel> Passengers { get; set; } = new();
 
+    // ============================================================
     // Journey
+    // ============================================================
+
     public List<SegmentModel> Segments { get; set; } = new();
 
+    // ============================================================
     // Ticketing
+    // ============================================================
+
     public List<TicketModel> Tickets { get; set; } = new();
 
+    // ============================================================
     // Pricing
+    // ============================================================
+
     public FareModel Fare { get; set; } = new();
 
-    // Additional Information
-    //public List<RemarkModel> Remarks { get; set; } = new();
-    //public List<ContactModel> Contacts { get; set; } = new();
+    // ============================================================
+    // Future
+    // ============================================================
 
-    // Convenience Properties
+    // public List<RemarkModel> Remarks { get; set; } = new();
+    // public List<ContactModel> Contacts { get; set; } = new();
+
+    // ============================================================
+    // Computed
+    // ============================================================
+
     public int PassengerCount => Passengers.Count;
 
     public int SegmentCount => Segments.Count;
 
     public int TicketCount => Tickets.Count;
+
+    public bool HasFlights => Segments.Any();
+
+    public bool HasTickets => Tickets.Any();
 }

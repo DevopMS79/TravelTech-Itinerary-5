@@ -8,9 +8,17 @@ namespace TravelTech.Shared.Models;
 
 public class SegmentModel
 {
-    public string SegmentId { get; set; } = "";
+    // ============================================================
+    // Identity
+    // ============================================================
 
-    public string Airline { get; set; } = "";
+    public string SegmentReference { get; set; } = "";
+
+    // ============================================================
+    // Airline
+    // ============================================================
+
+    public string MarketingAirline { get; set; } = "";
 
     public string OperatingAirline { get; set; } = "";
 
@@ -20,6 +28,14 @@ public class SegmentModel
 
     public string Cabin { get; set; } = "";
 
+    public string Aircraft { get; set; } = "";
+
+    public string Status { get; set; } = "";
+
+    // ============================================================
+    // Airports
+    // ============================================================
+
     public string FromAirport { get; set; } = "";
 
     public string ToAirport { get; set; } = "";
@@ -28,18 +44,33 @@ public class SegmentModel
 
     public string ArrivalTerminal { get; set; } = "";
 
+    // ============================================================
+    // Schedule
+    // ============================================================
+
     public DateTime DepartureTime { get; set; }
 
     public DateTime ArrivalTime { get; set; }
 
-    public string Aircraft { get; set; } = "";
+    // ============================================================
+    // Passenger Services
+    // ============================================================
 
-    public string Status { get; set; } = "";
+    public string SeatNumber { get; set; } = "";
+
+    public string MealCode { get; set; } = "";
+
+    public string BaggageAllowance { get; set; } = "";
+
+    // ============================================================
+    // Computed
+    // ============================================================
 
     public TimeSpan Duration => ArrivalTime - DepartureTime;
 
-    public string DisplayDuration =>$"{Duration.Hours}h {Duration.Minutes}m";
+    public string DisplayDuration =>
+        $"{(int)Duration.TotalHours}h {Duration.Minutes}m";
 
-    public string DisplayFlight => $"{Airline} {FlightNumber}";
-
+    public string DisplayFlight =>
+        $"{MarketingAirline} {FlightNumber}";
 }

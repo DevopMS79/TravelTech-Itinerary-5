@@ -1,14 +1,17 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-
-namespace TravelTech.Shared.Models;
+﻿namespace TravelTech.Shared.Models;
 
 public class FareModel
 {
+    // ============================================================
+    // Currency
+    // ============================================================
+
+    public string Currency { get; set; } = "";
+
+    // ============================================================
+    // Fare Breakdown
+    // ============================================================
+
     public decimal BaseFare { get; set; }
 
     public decimal Taxes { get; set; }
@@ -19,9 +22,18 @@ public class FareModel
 
     public decimal TotalFare { get; set; }
 
-    public string Currency { get; set; } = "";
+    // ============================================================
+    // Fare Rules
+    // ============================================================
 
-    // Convenience Property
+    public bool IsRefundable { get; set; }
+
+    public bool IsExchangeable { get; set; }
+
+    // ============================================================
+    // Computed
+    // ============================================================
+
     public string DisplayTotal =>
         $"{Currency} {TotalFare:N2}";
 }
