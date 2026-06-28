@@ -46,7 +46,9 @@ public class BookingModel
     // Future
     // ============================================================
 
-    // public List<RemarkModel> Remarks { get; set; } = new();
+    public List<RemarkModel> Remarks { get; set; } = new();
+
+
     // public List<ContactModel> Contacts { get; set; } = new();
 
     // ============================================================

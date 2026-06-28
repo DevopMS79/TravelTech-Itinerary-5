@@ -84,11 +84,22 @@ public class SmartpointAdapter : ISmartpointAdapter
         // Remarks Mapping
         // ============================================================
 
+        foreach (var remark in bookingFile.Remarks)
+        {
+            contract.Remarks.Add(
+                new RemarkContract
+                {
+                    Category = remark.Category.ToString(),
+                    Text = remark.Text
+                });
+        }
+
         // TODO
 
         foreach (var segment in bookingFile.AirSegments)
         {
-            
+            var remark = bookingFile.Remarks.FirstOrDefault();
+
         }
 
         return contract;

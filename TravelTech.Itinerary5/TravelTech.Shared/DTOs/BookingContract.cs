@@ -10,6 +10,8 @@ public class BookingContract
 
     public List<SegmentContract> Segments { get; set; } = new();
 
+    public List<RemarkContract> Remarks { get; set; } = new();
+
     public List<TicketContract> Tickets { get; set; } = new();
 
     public decimal BaseFare { get; set; }

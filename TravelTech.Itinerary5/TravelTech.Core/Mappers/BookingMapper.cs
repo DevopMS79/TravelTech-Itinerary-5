@@ -66,6 +66,17 @@ public static class BookingMapper
                 contract.ServiceCharge
         };
 
+        foreach (var remark in contract.Remarks)
+        {
+            booking.Remarks.Add(
+                new RemarkModel
+                {
+                    Category = remark.Category,
+                    Text = remark.Text
+                });
+        }
+
+
         return booking;
     }
 }
