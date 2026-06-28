@@ -19,7 +19,11 @@ public static class BookingMapper
                 {
                     Title = passenger.Title,
                     FirstName = passenger.FirstName,
+                    MiddleName = passenger.MiddleName,
                     LastName = passenger.LastName,
+
+                    PassengerType = passenger.PassengerType,
+
                     Email = passenger.Email,
                     TicketNumber = passenger.TicketNumber
                 });
