@@ -26,7 +26,8 @@ public static class SampleBookingContractFactory
             {
                 new SegmentContract
                 {
-                    Airline = "EK",
+                    MarketingAirline = "KU",
+                    OperatingAirline = "KU",
                     FlightNumber = "858",
                     FromAirport = "KWI",
                     ToAirport = "DXB",

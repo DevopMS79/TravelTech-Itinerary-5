@@ -40,7 +40,33 @@ public class SmartpointAdapter : ISmartpointAdapter
         // Segment Mapping
         // ============================================================
 
-        // TODO
+        foreach (var segment in bookingFile.AirSegments)
+        {
+            contract.Segments.Add(
+                new SegmentContract
+                {
+                    MarketingAirline = segment.Carrier.ToString(),
+                    OperatingAirline = segment.Carrier.ToString(),
+
+                    FlightNumber = segment.FlightNumber.ToString(),
+
+                    BookingClass = segment.ClassOfService?.ToString() ?? "",
+
+                    Aircraft = segment.EquipmentType.ToString(),
+
+                    Status = segment.FlightStatus.ToString(),
+
+                    FromAirport = segment.Origin.ToString(),
+
+                    ToAirport = segment.Destination.ToString(),
+
+                    ArrivalTerminal = segment.DestinationTerminal,
+
+                    DepartureTime = segment.StartDateTime,
+
+                    ArrivalTime = segment.StartDateTime + segment.Duration
+                });
+        }
 
         // ============================================================
         // Ticket Mapping
@@ -60,9 +86,9 @@ public class SmartpointAdapter : ISmartpointAdapter
 
         // TODO
 
-        foreach (var person in bookingFile.Passengers)
+        foreach (var segment in bookingFile.AirSegments)
         {
-            var middle = person.MiddleName;
+            
         }
 
         return contract;

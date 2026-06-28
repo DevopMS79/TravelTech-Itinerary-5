@@ -34,7 +34,8 @@ public static class BookingMapper
             booking.Segments.Add(
                 new SegmentModel
                 {
-                    MarketingAirline = segment.Airline,
+                    MarketingAirline = segment.MarketingAirline,
+                    OperatingAirline = segment.OperatingAirline,
                     FlightNumber = segment.FlightNumber,
                     FromAirport = segment.FromAirport,
                     ToAirport = segment.ToAirport,

@@ -2,14 +2,29 @@
 
 public class SegmentContract
 {
-    public string Airline { get; set; } = "";
+    // Airline
+    public string MarketingAirline { get; set; } = "";
+
+    public string OperatingAirline { get; set; } = "";
 
     public string FlightNumber { get; set; } = "";
 
+    public string BookingClass { get; set; } = "";
+
+    public string Aircraft { get; set; } = "";
+
+    public string Status { get; set; } = "";
+
+    // Airports
     public string FromAirport { get; set; } = "";
 
     public string ToAirport { get; set; } = "";
 
+    public string DepartureTerminal { get; set; } = "";
+
+    public string ArrivalTerminal { get; set; } = "";
+
+    // Schedule
     public DateTime DepartureTime { get; set; }
 
     public DateTime ArrivalTime { get; set; }
