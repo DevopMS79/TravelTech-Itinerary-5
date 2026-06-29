@@ -54,6 +54,55 @@ public static class SampleBookingFactory
                 }
             },
 
+            Remarks =
+            {
+                new RemarkModel
+                {
+                    Category = "OSI",
+                    Text = "Passenger requests window seat."
+                },
+
+                new RemarkModel
+                {
+                    Category = "General",
+                    Text = "Arrive at airport at least 3 hours before departure."
+                }
+            },
+
+            Contacts =
+            {
+                new ContactModel
+                {
+                    Type = "Phone",
+                    Value = "+965 99999999"
+                },
+
+                new ContactModel
+                {
+                    Type = "Email",
+                    Value = "mustafa@test.com"
+                }
+            },
+
+            Services =
+            {
+                new ServiceModel
+                {
+                    Code = "VGML",
+                    Description = "Vegetarian Meal",
+                    PassengerName = "Mustafa Fakhruddin",
+                    Status = "HK"
+                },
+
+                new ServiceModel
+                {
+                    Code = "WCHR",
+                    Description = "Wheelchair Assistance",
+                    PassengerName = "Mustafa Fakhruddin",
+                    Status = "HK"
+                }
+            },
+
             Fare = new FareModel
             {
                 BaseFare = 100,

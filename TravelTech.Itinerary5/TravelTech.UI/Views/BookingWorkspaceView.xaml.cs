@@ -89,8 +89,18 @@ public partial class BookingWorkspaceView : UserControl
 
         TotalFareText.Text =
             $"Total Fare : {booking.Fare.TotalFare}";
+
         TicketsGrid.ItemsSource =
             booking.Tickets;
+
+        RemarksGrid.ItemsSource =
+            booking.Remarks;
+
+        ContactsGrid.ItemsSource =
+            booking.Contacts;
+
+        ServicesGrid.ItemsSource =
+            booking.Services;
     }
 
     private void LoadBooking_Click(object sender, RoutedEventArgs e)
