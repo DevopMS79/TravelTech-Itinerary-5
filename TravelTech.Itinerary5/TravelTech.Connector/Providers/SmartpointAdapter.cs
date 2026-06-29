@@ -1,5 +1,8 @@
-﻿using Travelport.TravelData;
+﻿using System.Net.NetworkInformation;
+using Travelport.TravelData;
+using Travelport.TravelData.Domain.Common;
 using Travelport.TravelData.Helpers;
+using Travelport.TravelData.UniversalApiAir;
 using TravelTech.Shared.DTOs;
 
 namespace TravelTech.Connector.Providers;
@@ -93,13 +96,41 @@ public class SmartpointAdapter : ISmartpointAdapter
                     Text = remark.Text
                 });
         }
+                
+        // ============================================================
+        // Contact Mapping
+        // ============================================================
 
-        // TODO
+        // Phone Numbers
+        foreach (var phone in bookingFile.PhoneNumbers)
+        {
+            contract.Contacts.Add(
+                new ContactContract
+                {
+                    Type = "Phone",
+                    Value = phone.PhoneNumber
+                });
+        }
+
+        // Email Addresses
+        foreach (var email in bookingFile.EmailAddresses)
+        {
+            contract.Contacts.Add(
+                new ContactContract
+                {
+                    Type = "Email",
+                    Value = email.Address ?? ""
+                });
+        }
+
+
+        // TODO TEST
 
         foreach (var segment in bookingFile.AirSegments)
         {
-            var remark = bookingFile.Remarks.FirstOrDefault();
+            var ssr = bookingFile.ManualSsrs.FirstOrDefault();
 
+            
         }
 
         return contract;

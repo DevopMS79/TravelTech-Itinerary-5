@@ -77,6 +77,29 @@ public static class BookingMapper
         }
 
 
+        foreach (var contact in contract.Contacts)
+        {
+            booking.Contacts.Add(
+                new ContactModel
+                {
+                    Type = contact.Type,
+                    Value = contact.Value
+                });
+        }
+
+
+        foreach (var service in contract.Services)
+        {
+            booking.Services.Add(
+                new ServiceModel
+                {
+                    Code = service.Code,
+                    Description = service.Description,
+                    PassengerName = service.PassengerName,
+                    Status = service.Status
+                });
+        }
+
         return booking;
     }
 }

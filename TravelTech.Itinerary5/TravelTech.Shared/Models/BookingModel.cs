@@ -43,13 +43,15 @@ public class BookingModel
     public FareModel Fare { get; set; } = new();
 
     // ============================================================
-    // Future
+    // Additional Information
     // ============================================================
 
     public List<RemarkModel> Remarks { get; set; } = new();
 
 
-    // public List<ContactModel> Contacts { get; set; } = new();
+    public List<ContactModel> Contacts { get; set; } = new();
+
+    public List<ServiceModel> Services { get; set; } = new();
 
     // ============================================================
     // Computed
@@ -64,4 +66,5 @@ public class BookingModel
     public bool HasFlights => Segments.Any();
 
     public bool HasTickets => Tickets.Any();
+
 }

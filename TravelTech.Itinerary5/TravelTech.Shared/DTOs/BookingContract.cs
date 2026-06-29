@@ -19,4 +19,8 @@ public class BookingContract
     public decimal Taxes { get; set; }
 
     public decimal ServiceCharge { get; set; }
+
+    public List<ContactContract> Contacts { get; set; } = new();
+
+    public List<ServiceContract> Services { get; set; } = new();
 }
