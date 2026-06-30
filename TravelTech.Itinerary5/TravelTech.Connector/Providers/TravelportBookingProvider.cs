@@ -4,21 +4,33 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Travelport.TravelData;
-
+using Travelport.TravelData.Factory;
 
 namespace TravelTech.Connector.Providers;
 
 public class TravelportBookingProvider
 {
-    public BookingFile? GetCurrentBooking()
-    {
-        // Smartpoint integration starts here.
-        // Implementation coming in the next step.
+    private readonly CommunicationFactory _factory;
 
-        return null;
-    }
-    public void TestSdk()
+    public TravelportBookingProvider()
     {
-        var booking = default(BookingFile);
+        _factory =
+            CommunicationFactory.CreateFactoryFromConfigFile();
+    }
+
+    public BookingFile? GetBooking(string pnr)
+    {
+        if (string.IsNullOrWhiteSpace(pnr))
+            return null;
+
+        try
+        {
+            return _factory.RetrieveBookingFile(pnr);
+        }
+        catch (Exception ex)
+        {
+            throw new Exception(
+                $"RetrieveBookingFile failed: {ex.Message}", ex);
+        }
     }
 }
