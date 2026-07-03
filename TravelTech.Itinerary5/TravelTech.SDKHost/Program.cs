@@ -1,5 +1,4 @@
 ﻿using System;
-using Travelport.TravelData.Factory;
 
 namespace TravelTech.SDKHost
 {
@@ -7,22 +6,19 @@ namespace TravelTech.SDKHost
     {
         static void Main(string[] args)
         {
+            Console.WriteLine("========================================");
+            Console.WriteLine(" TravelTech SDK Host");
+            Console.WriteLine("========================================");
+            Console.WriteLine();
+
             try
             {
-                Console.WriteLine("Creating GalileoDesktopFactory...");
+                var exporter = new LiveBookingExporter();
 
-                var factory = new GalileoDesktopFactory();
-
-                Console.WriteLine("SUCCESS");
-                Console.WriteLine("--------------------------------");
-
-                Console.WriteLine($"Factory Type : {factory.GetType().FullName}");
-                Console.WriteLine($"Name         : {factory.Name}");
-                Console.WriteLine($"Connection   : {factory.ConnectionName}");
-                Console.WriteLine($"PCC          : {factory.Pcc}");
+                exporter.Export();
 
                 Console.WriteLine();
-                Console.WriteLine("Factory created successfully.");
+                Console.WriteLine("Completed.");
             }
             catch (Exception ex)
             {

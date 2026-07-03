@@ -26,6 +26,7 @@
     <Project Path="TravelTech.Updater/TravelTech.Updater.csproj" Id="4647168e-e3d6-455c-984c-0a021347d161" />
   </Folder>
   <Folder Name="/tests/" />
+  <Project Path="TravelTech.Plugin/TravelTech.Plugin.csproj" Id="12ab86bf-6892-4080-922b-252e9654168b" />
   <Project Path="TravelTech.SDKHost/TravelTech.SDKHost.csproj" Id="ebc7b01e-229c-4404-9e76-a3092c4edca1" />
   <Project Path="TravelTech.SDKTest/TravelTech.SDKTest.csproj" Id="441d00aa-51ad-4654-849e-3c5e9a805a2b" />
 </Solution>
