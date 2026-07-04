@@ -7,8 +7,8 @@
     <ProjectGuid>{52846F35-BC43-467A-832E-1B5B8AACE63D}</ProjectGuid>
     <OutputType>Library</OutputType>
     <AppDesignerFolder>Properties</AppDesignerFolder>
-    <RootNamespace>TravelTech.Smartpoint</RootNamespace>
-    <AssemblyName>TravelTech.Smartpoint</AssemblyName>
+    <RootNamespace>Sample.SmartpointPlugin</RootNamespace>
+    <AssemblyName>Sample.SmartpointPlugin</AssemblyName>
     <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
     <ProjectTypeGuids>{60dc8134-eba5-43b8-bcc9-bb4bc16c2548};{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}</ProjectTypeGuids>
@@ -76,10 +76,16 @@
     <Reference Include="PresentationFramework" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="Bootstrap\TravelTechBootstrap.cs" />
-    <Compile Include="Contracts\ISmartpointContext.cs" />
-    <Compile Include="Services\BookingService.cs" />
-    <Compile Include="Services\SmartpointContext.cs" />
+    <Compile Include="Controls\ForecastControl.xaml.cs">
+      <DependentUpon>ForecastControl.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\ToolbarButton.xaml.cs">
+      <DependentUpon>ToolbarButton.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\WeatherControl.cs" />
+    <Compile Include="Services\WeatherService.cs" />
+    <Compile Include="ViewModels\ForecastItem.cs" />
+    <Compile Include="ViewModels\WeatherItem.cs" />
     <Compile Include="Plugin.cs" />
     <Compile Include="Properties\Annotations.cs" />
     <Compile Include="Properties\AssemblyInfo.cs">
@@ -95,6 +101,7 @@
       <DependentUpon>Settings.settings</DependentUpon>
       <DesignTimeSharedInput>True</DesignTimeSharedInput>
     </Compile>
+    <Compile Include="ViewModels\WeatherVM.cs" />
     <EmbeddedResource Include="Properties\Resources.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>Resources.Designer.cs</LastGenOutput>
@@ -106,12 +113,24 @@
     <AppDesigner Include="Properties\" />
   </ItemGroup>
   <ItemGroup>
-    <Folder Include="Common\" />
-    <Folder Include="Controls\" />
-    <Folder Include="images\" />
-    <Folder Include="Models\" />
-    <Folder Include="Styles\" />
-    <Folder Include="ViewModels\" />
+    <Page Include="Controls\ForecastControl.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Controls\ToolbarButton.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Styles\Styles.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="SampleWeatherData.xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="images\weather.png" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 

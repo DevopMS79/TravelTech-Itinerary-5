@@ -1,0 +1,13 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="clr-namespace:Sample.SmartpointPlugin.Controls">
+
+    <Style TargetType="controls:WeatherControl">
+        <Style.Setters>
+            <Setter Property="TabStripPlacement" Value="Left" />
+        </Style.Setters>
+    </Style>
+
+    <BitmapImage x:Key="icon" UriSource="pack://application:,,,/Sample.SmartpointPlugin;component/images/weather.png" />
+
+</ResourceDictionary>

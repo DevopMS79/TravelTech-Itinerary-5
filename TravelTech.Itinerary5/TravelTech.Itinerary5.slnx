@@ -29,5 +29,5 @@
   <Project Path="TravelTech.Plugin/TravelTech.Plugin.csproj" Id="12ab86bf-6892-4080-922b-252e9654168b" />
   <Project Path="TravelTech.SDKHost/TravelTech.SDKHost.csproj" Id="ebc7b01e-229c-4404-9e76-a3092c4edca1" />
   <Project Path="TravelTech.SDKTest/TravelTech.SDKTest.csproj" Id="441d00aa-51ad-4654-849e-3c5e9a805a2b" />
-  <Project Path="TravelTech.Smartpoint/TravelTech.Smartpoint.csproj" Id="52846f35-bc43-467a-832e-1b5b8aace63d" />
+  <Project Path="TravelTech.Smartpoint/Sample.SmartpointPlugin/Sample.SmartpointPlugin.csproj" Id="52846f35-bc43-467a-832e-1b5b8aace63d" />
 </Solution>

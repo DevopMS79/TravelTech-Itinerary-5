@@ -6,11 +6,11 @@ using System.Windows;
 // set of attributes. Change these attribute values to modify the information
 // associated with an assembly.
 
-[assembly: AssemblyTitle("TravelTech Smartpoint Plugin")]
-[assembly: AssemblyDescription("TravelTech Itinerary 5 Smartpoint Integration")]
+[assembly: AssemblyTitle("Sample.SmartpointPlugin")]
+[assembly: AssemblyDescription("")]
 [assembly: AssemblyConfiguration("")]
 [assembly: AssemblyCompany("")]
-[assembly: AssemblyProduct("TravelTech Itinerary 5")]
+[assembly: AssemblyProduct("Sample.SmartpointPlugin")]
 [assembly: AssemblyCopyright("Copyright ©  2013")]
 [assembly: AssemblyTrademark("")]
 [assembly: AssemblyCulture("")]

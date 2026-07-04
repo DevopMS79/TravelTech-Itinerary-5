@@ -1,0 +1,90 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+
+<weatherdata>
+  <location>
+    <name>Barcelona</name>
+    <type />
+    <country>ES</country>
+    <timezone />
+    <location altitude="0" latitude="41.38879" longitude="2.15899" geobase="geonames" geobaseid="0" />
+  </location>
+  <credit />
+  <meta>
+    <lastupdate>2013-09-19T10:00:00</lastupdate>
+    <calctime>0.4246</calctime>
+    <nextupdate>2013-09-19T13:00:00</nextupdate>
+  </meta>
+  <sun rise="2013-09-19T05:36:26" set="2013-09-19T17:53:21" />
+  <forecast>
+    <time day="2013-09-19">
+      <symbol number="800" name="sky is clear" var="02d" />
+      <precipitation />
+      <windDirection deg="141" code="SE" name="SouthEast" />
+      <windSpeed mps="2.65" name="Light breeze" />
+      <temperature day="24.79" min="23.06" max="25.14" night="23.06" eve="24.16" morn="24" />
+      <pressure unit="hPa" value="1019.1" />
+      <humidity value="89" unit="%" />
+      <clouds value="sky is clear" all="8" unit="%" />
+    </time>
+    <time day="2013-09-20">
+      <symbol number="800" name="sky is clear" var="01d" />
+      <precipitation />
+      <windDirection deg="132" code="SE" name="SouthEast" />
+      <windSpeed mps="2.06" name="Light breeze" />
+      <temperature day="24.73" min="21.24" max="24.73" night="21.24" eve="23.07" morn="22.94" />
+      <pressure unit="hPa" value="1024.05" />
+      <humidity value="88" unit="%" />
+      <clouds value="sky is clear" all="0" unit="%" />
+    </time>
+    <time day="2013-09-21">
+      <symbol number="800" name="sky is clear" var="01d" />
+      <precipitation />
+      <windDirection deg="187" code="S" name="South" />
+      <windSpeed mps="2.65" name="Light breeze" />
+      <temperature day="24.95" min="20.21" max="24.95" night="21.16" eve="23.29" morn="20.21" />
+      <pressure unit="hPa" value="1027.13" />
+      <humidity value="83" unit="%" />
+      <clouds value="sky is clear" all="0" unit="%" />
+    </time>
+    <time day="2013-09-22">
+      <symbol number="800" name="sky is clear" var="01d" />
+      <precipitation />
+      <windDirection deg="129" code="SE" name="SouthEast" />
+      <windSpeed mps="4.31" name="Gentle Breeze" />
+      <temperature day="23.33" min="20.51" max="23.33" night="20.51" eve="22.11" morn="20.61" />
+      <pressure unit="hPa" value="1029.37" />
+      <humidity value="92" unit="%" />
+      <clouds value="sky is clear" all="0" unit="%" />
+    </time>
+    <time day="2013-09-23">
+      <symbol number="800" name="sky is clear" var="01d" />
+      <precipitation />
+      <windDirection deg="150" code="SSE" name="South-southeast" />
+      <windSpeed mps="3.1" name="Light breeze" />
+      <temperature day="23.15" min="20.11" max="23.15" night="20.59" eve="21.8" morn="20.11" />
+      <pressure unit="hPa" value="1028.07" />
+      <humidity value="92" unit="%" />
+      <clouds value="sky is clear" all="0" unit="%" />
+    </time>
+    <time day="2013-09-24">
+      <symbol number="500" name="light rain" var="10d" />
+      <precipitation value="0.24" type="rain" />
+      <windDirection deg="227" code="SW" name="Southwest" />
+      <windSpeed mps="6.06" name="Moderate breeze" />
+      <temperature day="23" min="22.4" max="23" night="22.71" eve="22.62" morn="22.4" />
+      <pressure unit="hPa" value="1025.27" />
+      <humidity value="0" unit="%" />
+      <clouds value="sky is clear" all="0" unit="%" />
+    </time>
+    <time day="2013-09-25">
+      <symbol number="800" name="sky is clear" var="01d" />
+      <precipitation />
+      <windDirection deg="232" code="SW" name="Southwest" />
+      <windSpeed mps="6.88" name="Moderate breeze" />
+      <temperature day="23.46" min="22.6" max="23.46" night="22.6" eve="22.79" morn="22.68" />
+      <pressure unit="hPa" value="1024.79" />
+      <humidity value="0" unit="%" />
+      <clouds value="sky is clear" all="0" unit="%" />
+    </time>
+  </forecast>
+</weatherdata>
