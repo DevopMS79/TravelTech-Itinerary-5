@@ -11,13 +11,12 @@ namespace TravelTech.Smartpoint.Services
         {
             CurrentBooking = bookingFile;
 
-            Debug.WriteLine("==================================");
-            Debug.WriteLine("TT5 Booking Received");
+            Debug.WriteLine("========== TT5 ==========");
+            Debug.WriteLine("Booking Received");
 
-            if (bookingFile == null)
+            if (bookingFile != null)
             {
-                Debug.WriteLine("BookingFile = NULL");
-                return;
+                Debug.WriteLine("Record Locator : " + bookingFile.RecordLocator);
             }
 
             Debug.WriteLine("BookingFile Type : " + bookingFile.GetType().FullName);
