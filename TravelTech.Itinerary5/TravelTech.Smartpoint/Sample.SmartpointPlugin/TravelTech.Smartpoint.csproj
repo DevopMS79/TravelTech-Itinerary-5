@@ -7,7 +7,7 @@
     <ProjectGuid>{52846F35-BC43-467A-832E-1B5B8AACE63D}</ProjectGuid>
     <OutputType>Library</OutputType>
     <AppDesignerFolder>Properties</AppDesignerFolder>
-    <RootNamespace>Sample.SmartpointPlugin</RootNamespace>
+    <RootNamespace>TravelTech.Smartpoint</RootNamespace>
     <AssemblyName>Sample.SmartpointPlugin</AssemblyName>
     <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
@@ -83,6 +83,7 @@
       <DependentUpon>ToolbarButton.xaml</DependentUpon>
     </Compile>
     <Compile Include="Controls\WeatherControl.cs" />
+    <Compile Include="Services\BookingService.cs" />
     <Compile Include="Services\WeatherService.cs" />
     <Compile Include="ViewModels\ForecastItem.cs" />
     <Compile Include="ViewModels\WeatherItem.cs" />

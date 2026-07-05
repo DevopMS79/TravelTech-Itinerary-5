@@ -1,4 +1,4 @@
-﻿namespace Sample.SmartpointPlugin
+﻿namespace TravelTech.Smartpoint
 {
     using System;
     using System.Collections.Generic;
@@ -18,9 +18,12 @@
     using Travelport.Smartpoint.Helpers.PNR;
     using Travelport.Smartpoint.Helpers.UI;
     using Travelport.TravelData;
+    using TravelTech.Smartpoint.Services;
 
     public class Plugin : HostPlugin
     {
+        private readonly BookingService _bookingService = new BookingService();
+
         #region Public Methods and Operators
 
         public override void Execute()
@@ -72,6 +75,8 @@
         /// <param name="e">The <see cref="BookingFileDisplayedEventArgs"/> instance containing the event data.</param>
         private void OnBookingFileDisplayedHandler(object sender, BookingFileDisplayedEventArgs e)
         {
+            _bookingService.SetCurrentBooking(e.BookingFile);
+
             var pnrViewer = sender as PnrViewerControl;
             SetWeatherPopup(e.BookingFile, pnrViewer);
         }
@@ -89,7 +94,7 @@
             Application.Current.Resources.MergedDictionaries.Add(myStyles);
 
             // events
-            CoreHelper.Instance.TerminalCommunication.OnTerminalPreSend += this.OnTerminalPreSendHandler;
+            //CoreHelper.Instance.TerminalCommunication.OnTerminalPreSend += this.OnTerminalPreSendHandler;
             PnrHelper.Instance.OnBookingFileDisplayed += this.OnBookingFileDisplayedHandler;
 
             // update the status of the weather pop-up
@@ -102,39 +107,40 @@
         /// </summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="TerminalEventArgs"/> instance containing the event data.</param>
-        private void OnTerminalPreSendHandler(object sender, TerminalEventArgs e)
-        {
+        /// 
+        //private void OnTerminalPreSendHandler(object sender, TerminalEventArgs e)
+        //{
             // here we set the regular expression that will match our terminal command.
-            Match match = Regex.Match(e.TerminalEntry, @"^#WEATHER\s(?<city>.*)", RegexOptions.IgnoreCase);
-            if (match.Success)
-            {
+            //Match match = Regex.Match(e.TerminalEntry, @"^#WEATHER\s(?<city>.*)", RegexOptions.IgnoreCase);
+            //if (match.Success)
+            //{
                 // get the city name
-                var city = match.Groups["city"].Value;
-                if (!string.IsNullOrEmpty(city))
-                {
-                    var weatherControl = new WeatherControl();
-                    var vm = new WeatherVM();
-                    weatherControl.DataContext = vm;
-                    var response = vm.CallService(city);
-                    var listResponse = new List<string>();
-                    listResponse.Add(response);
+                //var city = match.Groups["city"].Value;
+                //if (!string.IsNullOrEmpty(city))
+                //{
+                    //var weatherControl = new WeatherControl();
+                    //var vm = new WeatherVM();
+                    //weatherControl.DataContext = vm;
+                    //var response = vm.CallService(city);
+                    //var listResponse = new List<string>();
+                    //listResponse.Add(response);
 
-                    weatherControl.PopulateWithData(listResponse);
-                    var inline = new InlineUIContainer();
-                    inline.Child =  weatherControl;
-                    UIHelper.Instance.AddTerminalUIContent(e.TEControl, inline);
-                    UIHelper.Instance.AddMessageInTerminal(string.Empty, e.TEControl, true);
-                    UIHelper.Instance.GoToLastSOM(e.TEControl);
+                    //weatherControl.PopulateWithData(listResponse);
+                    //var inline = new InlineUIContainer();
+                    //inline.Child =  weatherControl;
+                    //UIHelper.Instance.AddTerminalUIContent(e.TEControl, inline);
+                    //UIHelper.Instance.AddMessageInTerminal(string.Empty, e.TEControl, true);
+                    //UIHelper.Instance.GoToLastSOM(e.TEControl);
 
                     // optionally I could decide not to continue with the event chain!, but will not do it!
-                    e.Handled = false;
-                }
+                    //e.Handled = false;
+                //}
 
                 // prevents this to be sent to the host!
-                e.TerminalEntry = "";
+                //e.TerminalEntry = "";
 
-            }
-        }
+            //}
+        //}
 
         #endregion
     }
