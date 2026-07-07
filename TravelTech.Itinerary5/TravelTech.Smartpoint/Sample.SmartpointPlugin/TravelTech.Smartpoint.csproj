@@ -76,6 +76,7 @@
     <Reference Include="PresentationFramework" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Bridge\CurrentBookingExporter.cs" />
     <Compile Include="Controls\ForecastControl.xaml.cs">
       <DependentUpon>ForecastControl.xaml</DependentUpon>
     </Compile>
@@ -132,6 +133,9 @@
   </ItemGroup>
   <ItemGroup>
     <Resource Include="images\weather.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="Adapters\" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 

@@ -1,5 +1,6 @@
 ﻿using System.Diagnostics;
 using Travelport.TravelData;
+using TravelTech.Smartpoint.Bridge;
 
 namespace TravelTech.Smartpoint.Services
 {
@@ -10,16 +11,30 @@ namespace TravelTech.Smartpoint.Services
         public void SetCurrentBooking(BookingFile bookingFile)
         {
             CurrentBooking = bookingFile;
+            Debug.WriteLine("TT5 EXPORT STARTED");
+            CurrentBookingExporter.Export(bookingFile);
+            Debug.WriteLine("TT5 EXPORT FINISHED");
 
             Debug.WriteLine("========== TT5 ==========");
-            Debug.WriteLine("Booking Received");
+            Debug.WriteLine("========== PASSENGERS ==========");
 
-            if (bookingFile != null)
+            foreach (var passenger in bookingFile.Passengers)
             {
-                Debug.WriteLine("Record Locator : " + bookingFile.RecordLocator);
-            }
+                Debug.WriteLine(passenger.GetType().FullName);
 
-            Debug.WriteLine("BookingFile Type : " + bookingFile.GetType().FullName);
+                foreach (var prop in passenger.GetType().GetProperties())
+                {
+                    try
+                    {
+                        Debug.WriteLine($"{prop.Name} = {prop.GetValue(passenger)}");
+                    }
+                    catch
+                    {
+                    }
+                }
+
+                Debug.WriteLine("--------------------------------");
+            }
         }
     }
 }
