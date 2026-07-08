@@ -2,7 +2,9 @@
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Web.Script.Serialization;
 
+using TravelTech.Smartpoint.Bridge.Models;
 using Travelport.TravelData;
 
 namespace TravelTech.Smartpoint.Bridge
@@ -22,19 +24,43 @@ namespace TravelTech.Smartpoint.Bridge
             string file =
                 Path.Combine(
                     Folder,
-                    "CurrentBooking.txt");
+                    "CurrentBooking.json");
 
-            using (var writer = new StreamWriter(file, false))
+            var document = new BridgeDocument();
+
+            // --------------------------------------------------------
+            // Booking
+            // --------------------------------------------------------
+
+            document.Booking.PNR = bookingFile.RecordLocator;
+
+            document.Booking.CreatedDate =
+                bookingFile.CreationDate.ToString("yyyy-MM-ddTHH:mm:ss");
+
+            // --------------------------------------------------------
+            // Passengers
+            // --------------------------------------------------------
+
+            foreach (var passenger in bookingFile.Passengers)
             {
-                writer.WriteLine("PNR=" + bookingFile.RecordLocator);
-                writer.WriteLine("Created=" + bookingFile.CreationDate);
-
-                foreach (var passenger in bookingFile.Passengers)
-                {
-                    writer.WriteLine(
-                        $"PAX={passenger.FirstName}|{passenger.LastName}|{passenger.PassengerType}");
-                }
+                document.Passengers.Add(
+                    new BridgePassenger
+                    {
+                        Title = passenger.Prefix ?? "",
+                        FirstName = passenger.FirstName,
+                        MiddleName = passenger.MiddleName ?? "",
+                        LastName = passenger.LastName,
+                        PassengerType = passenger.PassengerType.ToString(),
+                        TicketNumber = "",
+                        Email = ""
+                    });
             }
+
+            var serializer = new JavaScriptSerializer();
+
+            File.WriteAllText(
+                file,
+                serializer.Serialize(document));
 
             Debug.WriteLine("TT5 Bridge exported:");
             Debug.WriteLine(file);
