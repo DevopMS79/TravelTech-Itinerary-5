@@ -78,6 +78,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Bridge\CurrentBookingExporter.cs" />
+    <Compile Include="Bridge\Mappers\BridgeMapper.cs" />
     <Compile Include="Bridge\Models\BridgeBooking.cs" />
     <Compile Include="Bridge\Models\BridgeContact.cs" />
     <Compile Include="Bridge\Models\BridgeDocument.cs" />
@@ -154,4 +155,15 @@
   <Target Name="AfterBuild">
   </Target>
   -->
+
+  <Target Name="AfterBuild">
+
+  <Copy
+      SourceFiles="$(TargetDir)Sample.SmartpointPlugin.dll"
+      DestinationFolder="C:\Program Files (x86)\TravelTechnology\TravelTechnology Itinerary"
+      OverwriteReadOnlyFiles="true"
+      SkipUnchangedFiles="false" />
+
+</Target>
+
 </Project>

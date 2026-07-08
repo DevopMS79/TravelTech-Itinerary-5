@@ -3,9 +3,9 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Web.Script.Serialization;
-
-using TravelTech.Smartpoint.Bridge.Models;
 using Travelport.TravelData;
+using TravelTech.Smartpoint.Bridge.Mappers;
+using TravelTech.Smartpoint.Bridge.Models;
 
 namespace TravelTech.Smartpoint.Bridge
 {
@@ -26,37 +26,11 @@ namespace TravelTech.Smartpoint.Bridge
                     Folder,
                     "CurrentBooking.json");
 
-            var document = new BridgeDocument();
+            var document =
+                BridgeMapper.Map(bookingFile);
 
-            // --------------------------------------------------------
-            // Booking
-            // --------------------------------------------------------
-
-            document.Booking.PNR = bookingFile.RecordLocator;
-
-            document.Booking.CreatedDate =
-                bookingFile.CreationDate.ToString("yyyy-MM-ddTHH:mm:ss");
-
-            // --------------------------------------------------------
-            // Passengers
-            // --------------------------------------------------------
-
-            foreach (var passenger in bookingFile.Passengers)
-            {
-                document.Passengers.Add(
-                    new BridgePassenger
-                    {
-                        Title = passenger.Prefix ?? "",
-                        FirstName = passenger.FirstName,
-                        MiddleName = passenger.MiddleName ?? "",
-                        LastName = passenger.LastName,
-                        PassengerType = passenger.PassengerType.ToString(),
-                        TicketNumber = "",
-                        Email = ""
-                    });
-            }
-
-            var serializer = new JavaScriptSerializer();
+            var serializer =
+                new JavaScriptSerializer();
 
             File.WriteAllText(
                 file,
