@@ -1,0 +1,176 @@
+﻿using TravelTech.Core.Bridge.Models;
+using TravelTech.Shared.DTOs;
+
+namespace TravelTech.Core.Mappers;
+
+public static class BridgeContractMapper
+{
+    public static BookingContract Map(BridgeDocument document)
+    {
+        var contract = new BookingContract();
+
+        if (document == null)
+            return contract;
+
+        contract.PNR = document.Booking?.PNR ?? "";
+
+        if (DateTime.TryParse(document.Booking?.CreatedDate, out var created))
+            contract.CreatedDate = created;
+
+        // ----------------------------------------------------
+        // Passengers
+        // ----------------------------------------------------
+
+        foreach (var passenger in document.Passengers)
+        {
+            contract.Passengers.Add(
+                new PassengerContract
+                {
+                    Title = passenger.Title,
+
+                    FirstName = passenger.FirstName,
+
+                    MiddleName = passenger.MiddleName,
+
+                    LastName = passenger.LastName,
+
+                    PassengerType = passenger.PassengerType,
+
+                    TicketNumber = passenger.TicketNumber,
+
+                    Email = passenger.Email
+                });
+        }
+
+
+        // ----------------------------------------------------
+        // Segments
+        // ----------------------------------------------------
+
+        foreach (var segment in document.Segments)
+        {
+            contract.Segments.Add(
+                new SegmentContract
+                {
+                    MarketingAirline = segment.MarketingAirline,
+
+                    OperatingAirline = segment.OperatingAirline,
+
+                    FlightNumber = segment.FlightNumber,
+
+                    BookingClass = segment.BookingClass,
+
+                    Status = segment.Status,
+
+                    Aircraft = segment.Aircraft,
+
+                    FromAirport = segment.FromAirport,
+
+                    ToAirport = segment.ToAirport,
+
+                    DepartureTerminal = segment.DepartureTerminal,
+
+                    ArrivalTerminal = segment.ArrivalTerminal,
+
+                    DepartureTime =
+                        DateTime.TryParse(segment.DepartureTime, out var departure)
+                            ? departure
+                            : DateTime.MinValue,
+
+                    ArrivalTime =
+                        DateTime.TryParse(segment.ArrivalTime, out var arrival)
+                            ? arrival
+                            : DateTime.MinValue
+                });
+        }
+
+        // ----------------------------------------------------
+        // Contacts
+        // ----------------------------------------------------
+
+        foreach (var contact in document.Contacts)
+        {
+            contract.Contacts.Add(
+                new ContactContract
+                {
+                    Type = contact.Type,
+                    Value = contact.Value
+                });
+        }
+
+        // ----------------------------------------------------
+        // Remarks
+        // ----------------------------------------------------
+
+        foreach (var remark in document.Remarks)
+        {
+            contract.Remarks.Add(
+                new RemarkContract
+                {
+                    Category = remark.Category,
+
+                    VendorCode = remark.VendorCode,
+
+                    Text = remark.Text,
+
+                    CreatedDate =
+                        DateTime.TryParse(remark.CreatedDate, out var remarkCreated)
+                            ? remarkCreated
+                            : DateTime.MinValue
+                });
+        }
+
+        // ----------------------------------------------------
+        // Services
+        // ----------------------------------------------------
+
+        foreach (var service in document.Services)
+        {
+            contract.Services.Add(
+                new ServiceContract
+                {
+                    Code = service.Code,
+
+                    Status = service.Status,
+
+                    VendorCode = service.VendorCode,
+
+                    PassengerName = service.PassengerName,
+
+                    RawText = service.RawText,
+
+                    PassportNumber = service.PassportNumber,
+
+                    Nationality = service.Nationality,
+
+                    PassportExpiry = service.PassportExpiry,
+
+                    Email = service.Email,
+
+                    Mobile = service.Mobile
+                });
+        }
+
+        // ----------------------------------------------------
+        // Tickets
+        // ----------------------------------------------------
+
+        foreach (var ticket in document.Tickets)
+        {
+            contract.Tickets.Add(
+                new TicketContract
+                {
+                    TicketNumber = ticket.TicketNumber,
+
+                    PassengerName = ticket.PassengerName,
+
+                    Status = ticket.Status
+                });
+        }
+
+
+
+        return contract;
+        
+    }
+}

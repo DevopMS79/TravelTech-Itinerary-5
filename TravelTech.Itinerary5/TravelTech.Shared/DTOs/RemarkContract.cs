@@ -10,5 +10,9 @@ public class RemarkContract
 {
     public string Category { get; set; } = "";
 
+    public string VendorCode { get; set; } = "";
+
     public string Text { get; set; } = "";
+
+    public DateTime CreatedDate { get; set; }
 }
