@@ -11,6 +11,7 @@ public static class BookingMapper
         var booking = new BookingModel();
 
         booking.PNR = contract.PNR;
+        booking.CreatedDate = contract.CreatedDate;
 
         foreach (var passenger in contract.Passengers)
         {

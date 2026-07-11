@@ -170,22 +170,37 @@
                         <DataGridTextColumn
                             Header="Code"
                             Binding="{Binding Code}"
-                            Width="100"/>
-
-                        <DataGridTextColumn
-                            Header="Description"
-                            Binding="{Binding Description}"
-                            Width="*"/>
+                            Width="70"/>
 
                         <DataGridTextColumn
                             Header="Passenger"
                             Binding="{Binding PassengerName}"
-                            Width="220"/>
+                            Width="180"/>
+
+                        <DataGridTextColumn
+                            Header="Passport"
+                            Binding="{Binding PassportNumber}"
+                            Width="130"/>
+
+                        <DataGridTextColumn
+                            Header="Nationality"
+                            Binding="{Binding Nationality}"
+                            Width="90"/>
+
+                        <DataGridTextColumn
+                            Header="Expiry"
+                            Binding="{Binding PassportExpiry}"
+                            Width="100"/>
+
+                        <DataGridTextColumn
+                            Header="Vendor"
+                            Binding="{Binding VendorCode}"
+                            Width="70"/>
 
                         <DataGridTextColumn
                             Header="Status"
                             Binding="{Binding Status}"
-                            Width="120"/>
+                            Width="70"/>
 
                     </DataGrid.Columns>
 
