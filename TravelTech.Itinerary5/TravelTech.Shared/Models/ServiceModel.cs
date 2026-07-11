@@ -15,4 +15,18 @@ public class ServiceModel
     public string PassengerName { get; set; } = "";
 
     public string Status { get; set; } = "";
+
+    public string VendorCode { get; set; } = "";
+
+    public string RawText { get; set; } = "";
+
+    public string PassportNumber { get; set; } = "";
+
+    public string Nationality { get; set; } = "";
+
+    public string PassportExpiry { get; set; } = "";
+
+    public string Email { get; set; } = "";
+
+    public string Mobile { get; set; } = "";
 }

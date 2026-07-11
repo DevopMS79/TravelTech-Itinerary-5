@@ -72,7 +72,12 @@ public static class BookingMapper
                 new RemarkModel
                 {
                     Category = remark.Category,
-                    Text = remark.Text
+
+                    VendorCode = remark.VendorCode,
+
+                    Text = remark.Text,
+
+                    CreatedDate = remark.CreatedDate
                 });
         }
 
@@ -94,9 +99,26 @@ public static class BookingMapper
                 new ServiceModel
                 {
                     Code = service.Code,
+
                     Description = service.Description,
+
                     PassengerName = service.PassengerName,
-                    Status = service.Status
+
+                    Status = service.Status,
+
+                    VendorCode = service.VendorCode,
+
+                    RawText = service.RawText,
+
+                    PassportNumber = service.PassportNumber,
+
+                    Nationality = service.Nationality,
+
+                    PassportExpiry = service.PassportExpiry,
+
+                    Email = service.Email,
+
+                    Mobile = service.Mobile
                 });
         }
 

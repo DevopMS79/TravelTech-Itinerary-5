@@ -10,12 +10,19 @@ namespace TravelTech.Core.Services;
 
 public class BridgeImportService
 {
-    public BookingContract? Load(string file)
+    private static readonly string BridgeFile =
+        Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
+            "TravelTech",
+            "Bridge",
+            "CurrentBooking.json");
+
+    public BookingContract? Load()
     {
-        if (!File.Exists(file))
+        if (!File.Exists(BridgeFile))
             return null;
 
-        string json = File.ReadAllText(file);
+        string json = File.ReadAllText(BridgeFile);
 
         var document =
             JsonSerializer.Deserialize<BridgeDocument>(

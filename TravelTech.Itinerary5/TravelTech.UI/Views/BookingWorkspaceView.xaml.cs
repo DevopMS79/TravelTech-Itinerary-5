@@ -17,7 +17,7 @@ public partial class BookingWorkspaceView : UserControl
 
         _provider = ProviderFactory.Create();
 
-        LoadBooking(PnrTextBox.Text.Trim());
+        // Wait for the user to enter a PNR.
     }
 
     private void LoadBooking(string? pnr = null)
@@ -111,6 +111,6 @@ public partial class BookingWorkspaceView : UserControl
             return;
         }
 
-        LoadBooking(PnrTextBox.Text);
+        LoadBooking(PnrTextBox.Text.Trim().ToUpper());
     }
 }
