@@ -1,7 +1,7 @@
 ﻿using System.Windows;
 using System.Windows.Controls;
 using TravelTech.Core.Providers;
-using TravelTech.Core.SampleData;
+//using TravelTech.Core.SampleData;
 using TravelTech.Core.Services;
 using TravelTech.UI.Controls;
 
@@ -59,6 +59,7 @@ public partial class BookingWorkspaceView : UserControl
 
             card.SetData(
                 $"{passenger.FirstName} {passenger.LastName}",
+                passenger.PassengerType,
                 passenger.TicketNumber,
                 passenger.Email);
 
@@ -70,10 +71,18 @@ public partial class BookingWorkspaceView : UserControl
             var flightCard = new FlightSegmentControl();
 
             flightCard.SetData(
+                segment.MarketingAirline,
+                segment.FlightNumber,
                 segment.FromAirport,
                 segment.ToAirport,
-                segment.DepartureTime.ToString("dd MMM HH:mm"),
-                segment.ArrivalTime.ToString("dd MMM HH:mm"));
+                segment.DepartureTime.ToString("dd MMM yyyy\nHH:mm"),
+                segment.ArrivalTime.ToString("dd MMM yyyy\nHH:mm"),
+                segment.BookingClass,
+                segment.Status,
+                segment.Aircraft,
+                segment.DepartureTerminal,
+                segment.ArrivalTerminal,
+                segment.DisplayDuration);
 
             FlightsPanel.Children.Add(flightCard);
         }

@@ -20,6 +20,23 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                 bookingFile.CreationDate.ToString("yyyy-MM-ddTHH:mm:ss");
 
             // --------------------------------------------------------
+            // Ticketing
+            // --------------------------------------------------------
+
+            document.Booking.TicketHasBeenIssued =
+                bookingFile.TicketIssue.TicketHaveBeenIssued;
+
+            document.Booking.ETicketExists =
+                bookingFile.TicketIssue.ETicketExists;
+
+            document.Booking.TicketIssuanceType =
+                bookingFile.TicketIssue.IssuanceType.ToString();
+
+            document.Booking.TicketActionDate =
+                bookingFile.TicketIssue.ActionDateTime
+                    .ToString("yyyy-MM-ddTHH:mm:ss");
+
+            // --------------------------------------------------------
             // Passengers
             // --------------------------------------------------------
 
@@ -164,8 +181,10 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                     });
             }
 
-
+            
             return document;
         }
+
+
     }
 }

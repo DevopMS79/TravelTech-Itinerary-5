@@ -36,11 +36,29 @@ public static class BookingMapper
                 new SegmentModel
                 {
                     MarketingAirline = segment.MarketingAirline,
+
                     OperatingAirline = segment.OperatingAirline,
+
                     FlightNumber = segment.FlightNumber,
+
+                    BookingClass = segment.BookingClass,
+
+                    //Cabin = segment.Cabin,
+
+                    Aircraft = segment.Aircraft,
+
+                    Status = segment.Status,
+
                     FromAirport = segment.FromAirport,
+
                     ToAirport = segment.ToAirport,
+
+                    DepartureTerminal = segment.DepartureTerminal,
+
+                    ArrivalTerminal = segment.ArrivalTerminal,
+
                     DepartureTime = segment.DepartureTime,
+
                     ArrivalTime = segment.ArrivalTime
                 });
         }

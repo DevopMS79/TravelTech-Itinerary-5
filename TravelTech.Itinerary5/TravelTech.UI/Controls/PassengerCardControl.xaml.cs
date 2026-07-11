@@ -11,11 +11,23 @@ public partial class PassengerCardControl : UserControl
 
     public void SetData(
         string name,
+        string passengerType,
         string ticket,
         string email)
     {
         PassengerNameText.Text = name;
-        TicketText.Text = $"Ticket: {ticket}";
-        EmailText.Text = email;
+
+        if (string.IsNullOrWhiteSpace(passengerType))
+            passengerType = "Passenger";
+
+        TicketText.Text =
+            string.IsNullOrWhiteSpace(ticket)
+                ? $"{passengerType} • Ticket Not Issued"
+                : $"{passengerType} • Ticket: {ticket}";
+
+        EmailText.Text =
+            string.IsNullOrWhiteSpace(email)
+                ? "No email available"
+                : email;
     }
 }

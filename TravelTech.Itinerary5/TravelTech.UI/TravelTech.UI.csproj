@@ -9,6 +9,14 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="Views\BookingsView.xaml.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Page Remove="Views\BookingsView.xaml" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\TravelTech.Communication\TravelTech.Communication.csproj" />
     <ProjectReference Include="..\TravelTech.Core\TravelTech.Core.csproj" />
     <ProjectReference Include="..\TravelTech.Licensing\TravelTech.Licensing.csproj" />

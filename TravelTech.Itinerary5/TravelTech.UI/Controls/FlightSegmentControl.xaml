@@ -6,41 +6,118 @@
             BorderThickness="1"
             CornerRadius="8"
             Padding="15"
-            Margin="5">
+            Margin="5"
+            Background="White">
 
         <Grid>
 
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="Auto"/>
-                <ColumnDefinition Width="*"/>
-            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- Airline -->
 
             <StackPanel>
 
-                <TextBlock x:Name="DepartureAirportText"
-                           FontSize="20"
+                <TextBlock x:Name="AirlineText"
+                           FontSize="18"
                            FontWeight="Bold"/>
 
-                <TextBlock x:Name="DepartureTimeText"/>
+                <TextBlock x:Name="FlightNumberText"
+                           FontSize="13"
+                           Foreground="Gray"/>
 
             </StackPanel>
 
-            <TextBlock Grid.Column="1"
-                       Text="✈"
-                       FontSize="28"
-                       VerticalAlignment="Center"
-                       Margin="20,0"/>
+            <!-- Journey -->
 
-            <StackPanel Grid.Column="2">
+            <Grid Grid.Row="1"
+                  Margin="0,15,0,15">
 
-                <TextBlock x:Name="ArrivalAirportText"
-                           FontSize="20"
-                           FontWeight="Bold"/>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
 
-                <TextBlock x:Name="ArrivalTimeText"/>
+                <StackPanel>
 
-            </StackPanel>
+                    <TextBlock x:Name="DepartureAirportText"
+                               FontSize="18"
+                               FontWeight="Bold"/>
+
+                    <TextBlock x:Name="DepartureTimeText"/>
+
+                </StackPanel>
+
+                <TextBlock Grid.Column="1"
+                           Text="✈"
+                           FontSize="28"
+                           Margin="20,0"
+                           VerticalAlignment="Center"/>
+
+                <StackPanel Grid.Column="2">
+
+                    <TextBlock x:Name="ArrivalAirportText"
+                               FontSize="18"
+                               FontWeight="Bold"/>
+
+                    <TextBlock x:Name="ArrivalTimeText"/>
+
+                </StackPanel>
+
+            </Grid>
+
+            <!-- Footer -->
+
+            <Grid Grid.Row="2">
+
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <TextBlock x:Name="BookingClassText"
+                           FontWeight="SemiBold"/>
+
+                <TextBlock x:Name="StatusText"
+                           Grid.Column="1"
+                           HorizontalAlignment="Center"
+                           FontWeight="SemiBold"/>
+
+                <TextBlock x:Name="AircraftText"
+                           Grid.Column="2"
+                           HorizontalAlignment="Right"
+                           FontWeight="SemiBold"/>
+
+                <TextBlock x:Name="DepartureTerminalText"
+                           Grid.Row="1"
+                           FontSize="11"
+                           Foreground="Gray"/>
+
+                <TextBlock x:Name="DurationText"
+                           Grid.Row="1"
+                           Grid.Column="1"
+                           HorizontalAlignment="Center"
+                           FontSize="11"
+                           Foreground="Gray"/>
+
+                <TextBlock x:Name="ArrivalTerminalText"
+                           Grid.Row="1"
+                           Grid.Column="2"
+                           HorizontalAlignment="Right"
+                           FontSize="11"
+                           Foreground="Gray"/>
+
+            </Grid>
 
         </Grid>
 
