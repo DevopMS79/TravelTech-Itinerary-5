@@ -89,6 +89,13 @@
                             Height="45"
                             Margin="0,5"/>
 
+                    <Button x:Name="DeveloperButton"
+                            Content="🛠 Developer"
+                            Click="DeveloperButton_Click"
+                            Height="45"
+                            Margin="0,5"
+                            Visibility="Collapsed"/>
+
                 </StackPanel>
 
             </Border>

@@ -22,5 +22,7 @@ public static class ApplicationFolderService
         Directory.CreateDirectory(Path.Combine(BasePath, "Inbox"));
         Directory.CreateDirectory(Path.Combine(BasePath, "Outbox"));
         Directory.CreateDirectory(Path.Combine(BasePath, "Temp"));
+        Directory.CreateDirectory(Path.Combine(BasePath, "Data"));
+       
     }
 }

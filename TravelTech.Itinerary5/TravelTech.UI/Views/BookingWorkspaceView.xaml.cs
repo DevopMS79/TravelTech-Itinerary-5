@@ -4,6 +4,7 @@ using TravelTech.Core.Providers;
 //using TravelTech.Core.SampleData;
 using TravelTech.Core.Services;
 using TravelTech.UI.Controls;
+using System.Linq;
 
 namespace TravelTech.UI.Views;
 
@@ -51,7 +52,8 @@ public partial class BookingWorkspaceView : UserControl
             $"Created: {booking.CreatedDate:dd MMM yyyy}";
 
         BookingStatusText.Text =
-            "CONFIRMED";
+            GetBookingStatus(booking);
+        UpdateBookingStatusAppearance(BookingStatusText.Text);
 
         foreach (var passenger in booking.Passengers)
         {
@@ -110,6 +112,86 @@ public partial class BookingWorkspaceView : UserControl
 
         ServicesGrid.ItemsSource =
             booking.Services;
+    }
+
+    private static string GetBookingStatus(TravelTech.Shared.Models.BookingModel booking)
+    {
+        if (booking.Segments.Count == 0)
+            return "NO FLIGHTS";
+
+        var statuses = booking.Segments
+            .Select(s => s.Status?.Trim().ToUpper())
+            .Where(s => !string.IsNullOrWhiteSpace(s))
+            .Distinct()
+            .ToList();
+
+        if (statuses.Count == 0)
+            return "UNKNOWN";
+
+        if (statuses.All(s => s == "HK"))
+            return "CONFIRMED";
+
+        if (statuses.All(s => s == "HX"))
+            return "CANCELLED";
+
+        if (statuses.Any(s => s == "TK"))
+            return "SCHEDULE CHANGE";
+
+        if (statuses.Any(s => s == "UC"))
+            return "UNABLE TO CONFIRM";
+
+        if (statuses.Any(s => s == "NO"))
+            return "NO ACTION";
+
+        if (statuses.Count > 1)
+            return "MIXED STATUS";
+
+        return statuses[0]!;
+    }
+
+        private void UpdateBookingStatusAppearance(string status)
+    {
+        switch (status.ToUpperInvariant())
+        {
+            case "CONFIRMED":
+                BookingStatusBorder.Background =
+                    new System.Windows.Media.SolidColorBrush(
+                        System.Windows.Media.Color.FromRgb(220, 252, 231));
+                BookingStatusText.Foreground =
+                    System.Windows.Media.Brushes.DarkGreen;
+                break;
+
+            case "SCHEDULE CHANGE":
+                BookingStatusBorder.Background =
+                    new System.Windows.Media.SolidColorBrush(
+                        System.Windows.Media.Color.FromRgb(254, 243, 199));
+                BookingStatusText.Foreground =
+                    System.Windows.Media.Brushes.DarkOrange;
+                break;
+
+            case "CANCELLED":
+                BookingStatusBorder.Background =
+                    new System.Windows.Media.SolidColorBrush(
+                        System.Windows.Media.Color.FromRgb(254, 226, 226));
+                BookingStatusText.Foreground =
+                    System.Windows.Media.Brushes.DarkRed;
+                break;
+
+            case "MIXED STATUS":
+                BookingStatusBorder.Background =
+                    new System.Windows.Media.SolidColorBrush(
+                        System.Windows.Media.Color.FromRgb(219, 234, 254));
+                BookingStatusText.Foreground =
+                    System.Windows.Media.Brushes.DarkBlue;
+                break;
+
+            default:
+                BookingStatusBorder.Background =
+                    System.Windows.Media.Brushes.LightGray;
+                BookingStatusText.Foreground =
+                    System.Windows.Media.Brushes.Black;
+                break;
+        }
     }
 
     private void LoadBooking_Click(object sender, RoutedEventArgs e)

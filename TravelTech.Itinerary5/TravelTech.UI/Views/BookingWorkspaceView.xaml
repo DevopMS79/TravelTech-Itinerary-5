@@ -39,7 +39,8 @@
 
                 </StackPanel>
 
-                <Border Grid.Column="1"
+                <Border x:Name="BookingStatusBorder"
+                        Grid.Column="1"
                         Background="#DCFCE7"
                         Padding="10,5"
                         CornerRadius="5"

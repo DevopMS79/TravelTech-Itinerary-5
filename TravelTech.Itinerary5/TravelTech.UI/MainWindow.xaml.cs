@@ -1,5 +1,6 @@
 ﻿using System.Windows;
 using TravelTech.UI.Views;
+using TravelTech.UI.Views.Developer;
 
 namespace TravelTech.UI;
 
@@ -8,6 +9,11 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+
+        DeveloperButton.Visibility =
+            TravelTech.Core.Services.DeveloperModeService.Enabled
+                ? Visibility.Visible
+                : Visibility.Collapsed;
 
         MainContent.Content = new DashboardView();
     }
@@ -30,5 +36,10 @@ public partial class MainWindow : Window
     private void SettingsButton_Click(object sender, RoutedEventArgs e)
     {
         MainContent.Content = new SettingsView();
+    }
+
+    private void DeveloperButton_Click(object sender, RoutedEventArgs e)
+    {
+        MainContent.Content = new ReferenceDataView();
     }
 }
