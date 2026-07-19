@@ -20,10 +20,18 @@ public partial class PassengerCardControl : UserControl
         if (string.IsNullOrWhiteSpace(passengerType))
             passengerType = "Passenger";
 
-        TicketText.Text =
-            string.IsNullOrWhiteSpace(ticket)
-                ? $"{passengerType} • Ticket Not Issued"
-                : $"{passengerType} • Ticket: {ticket}";
+        if (string.IsNullOrWhiteSpace(ticket))
+        {
+            TicketText.Text = $"{passengerType} • Ticket Not Issued";
+        }
+        else if (ticket == "Issued")
+        {
+            TicketText.Text = $"{passengerType} • Ticket Issued";
+        }
+        else
+        {
+            TicketText.Text = $"{passengerType} • Ticket: {ticket}";
+        }
 
         EmailText.Text =
             string.IsNullOrWhiteSpace(email)

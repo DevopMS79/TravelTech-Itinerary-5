@@ -1,16 +1,19 @@
-﻿using System.Windows;
+﻿//using System.Diagnostics;
+using System.Windows;
 using System.Windows.Controls;
 using TravelTech.Core.Providers;
 //using TravelTech.Core.SampleData;
 using TravelTech.Core.Services;
 using TravelTech.UI.Controls;
 using System.Linq;
+using TravelTech.Core.Services.Reference;
 
 namespace TravelTech.UI.Views;
 
 public partial class BookingWorkspaceView : UserControl
 {
     private readonly IBookingProvider _provider;
+    private readonly ReferenceEngine _referenceEngine;
 
     public BookingWorkspaceView()
     {
@@ -18,12 +21,26 @@ public partial class BookingWorkspaceView : UserControl
 
         _provider = ProviderFactory.Create();
 
+        _referenceEngine = new ReferenceEngine();
+
         // Wait for the user to enter a PNR.
     }
 
     private void LoadBooking(string? pnr = null)
     {
         var booking = _provider.GetBooking(pnr ?? "");
+
+        //MessageBox.Show(
+        //    $"TicketHasBeenIssued = {booking?.TicketHasBeenIssued}\n" +
+        //    $"ETicketExists = {booking?.ETicketExists}");
+
+        //var sw = Stopwatch.StartNew();
+
+        //var booking = _provider.GetBooking(pnr ?? "");
+
+        //sw.Stop();
+
+        //MessageBox.Show($"GetBooking = {sw.ElapsedMilliseconds} ms");
 
         if (booking == null)
 {
@@ -55,6 +72,8 @@ public partial class BookingWorkspaceView : UserControl
             GetBookingStatus(booking);
         UpdateBookingStatusAppearance(BookingStatusText.Text);
 
+        //var referenceEngine = new ReferenceEngine();
+
         foreach (var passenger in booking.Passengers)
         {
             var card = new PassengerCardControl();
@@ -62,18 +81,37 @@ public partial class BookingWorkspaceView : UserControl
             card.SetData(
                 $"{passenger.FirstName} {passenger.LastName}",
                 passenger.PassengerType,
-                passenger.TicketNumber,
+                booking.TicketHasBeenIssued
+                    ? (string.IsNullOrWhiteSpace(passenger.TicketNumber)
+                        ? "Issued"
+                        : passenger.TicketNumber)
+                    : "",
                 passenger.Email);
 
             PassengersPanel.Children.Add(card);
         }
 
+        dynamic previousSegment = null;
+
         foreach (var segment in booking.Segments)
         {
+            if (previousSegment != null)
+            {
+                var layover = segment.DepartureTime - previousSegment.ArrivalTime;
+
+                var layoverControl = new LayoverControl();
+
+                layoverControl.SetData(
+                    previousSegment.ToAirport,
+                    layover);
+
+                FlightsPanel.Children.Add(layoverControl);
+            }
+
             var flightCard = new FlightSegmentControl();
 
             flightCard.SetData(
-                segment.MarketingAirline,
+                _referenceEngine.GetAirlineName(segment.MarketingAirline),
                 segment.FlightNumber,
                 segment.FromAirport,
                 segment.ToAirport,
@@ -87,6 +125,8 @@ public partial class BookingWorkspaceView : UserControl
                 segment.DisplayDuration);
 
             FlightsPanel.Children.Add(flightCard);
+
+            previousSegment = segment;
         }
 
         BaseFareText.Text =

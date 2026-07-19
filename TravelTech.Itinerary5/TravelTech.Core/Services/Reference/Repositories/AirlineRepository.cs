@@ -27,7 +27,7 @@ public sealed class AirlineRepository
         CreateAirportsTable(connection);
         CreateCountriesTable(connection);
         CreateAircraftTable(connection);
-        SeedTestData();
+        SeedTestData(connection);
     }
 
     private static void CreateAirlinesTable(SqliteConnection connection)
@@ -107,12 +107,12 @@ public sealed class AirlineRepository
         command.ExecuteNonQuery();
     }
 
-    public void SeedTestData()
+    private static void SeedTestData(SqliteConnection connection)
     {
-        using var connection =
-            new SqliteConnection($"Data Source={_databasePath}");
+        //using var connection =
+            //new SqliteConnection($"Data Source={_databasePath}");
 
-        connection.Open();
+        //connection.Open();
 
         using var command = connection.CreateCommand();
 
@@ -174,5 +174,31 @@ public sealed class AirlineRepository
         }
 
         return airlines;
+    }
+
+    public string GetAirlineName(string code)
+    {
+        using var connection =
+            new SqliteConnection($"Data Source={_databasePath}");
+
+        connection.Open();
+
+        using var command = connection.CreateCommand();
+
+        command.CommandText =
+        """
+        SELECT Name
+        FROM Airlines
+        WHERE Code = $Code;
+        """;
+
+        command.Parameters.AddWithValue("$Code", code);
+
+        var result = command.ExecuteScalar();
+
+        if (result == null)
+            return code;
+
+        return result.ToString()!;
     }
 }

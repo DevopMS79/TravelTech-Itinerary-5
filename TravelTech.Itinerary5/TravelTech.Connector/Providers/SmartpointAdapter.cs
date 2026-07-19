@@ -130,7 +130,7 @@ public class SmartpointAdapter : ISmartpointAdapter
         {
             var ssr = bookingFile.ManualSsrs.FirstOrDefault();
 
-            
+
         }
 
         return contract;

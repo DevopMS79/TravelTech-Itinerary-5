@@ -22,7 +22,19 @@ namespace TravelTech.Smartpoint.Bridge.Models
 
         public string FromAirport { get; set; }
 
+        public string FromAirportName { get; set; }
+
+        public string FromCity { get; set; }
+
+        public string FromCountry { get; set; }
+
         public string ToAirport { get; set; }
+
+        public string ToAirportName { get; set; }
+
+        public string ToCity { get; set; }
+
+        public string ToCountry { get; set; }
 
         public string DepartureTerminal { get; set; }
 

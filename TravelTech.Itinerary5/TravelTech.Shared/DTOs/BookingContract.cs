@@ -8,6 +8,14 @@ public class BookingContract
 
     public DateTime CreatedDate { get; set; }
 
+    public bool TicketHasBeenIssued { get; set; }
+
+    public bool ETicketExists { get; set; }
+
+    public string TicketIssuanceType { get; set; } = "";
+
+    public DateTime? TicketActionDate { get; set; }
+
     public List<SegmentContract> Segments { get; set; } = new();
 
     public List<RemarkContract> Remarks { get; set; } = new();

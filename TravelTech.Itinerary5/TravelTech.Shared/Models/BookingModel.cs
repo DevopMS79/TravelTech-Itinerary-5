@@ -14,6 +14,14 @@ public class BookingModel
 
     public DateTime CreatedDate { get; set; }
 
+    public bool TicketHasBeenIssued { get; set; }
+
+    public bool ETicketExists { get; set; }
+
+    public string TicketIssuanceType { get; set; } = "";
+
+    public DateTime? TicketActionDate { get; set; }
+
     public DateTime? LastModifiedDate { get; set; }
 
     public string AgencyName { get; set; } = "";

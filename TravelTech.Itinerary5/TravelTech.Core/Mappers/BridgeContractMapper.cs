@@ -17,6 +17,21 @@ public static class BridgeContractMapper
         if (DateTime.TryParse(document.Booking?.CreatedDate, out var created))
             contract.CreatedDate = created;
 
+        contract.TicketHasBeenIssued =
+            document.Booking?.TicketHasBeenIssued ?? false;
+
+        contract.ETicketExists =
+            document.Booking?.ETicketExists ?? false;
+
+        contract.TicketIssuanceType =
+            document.Booking?.TicketIssuanceType ?? "";
+
+        if (DateTime.TryParse(document.Booking?.TicketActionDate, out var ticketAction))
+        {
+            contract.TicketActionDate = ticketAction;
+        }
+
+
         // ----------------------------------------------------
         // Passengers
         // ----------------------------------------------------

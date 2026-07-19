@@ -94,7 +94,11 @@
       <DependentUpon>ToolbarButton.xaml</DependentUpon>
     </Compile>
     <Compile Include="Controls\WeatherControl.cs" />
+    <Compile Include="Diagnostics\SdkExplorer.cs" />
+    <Compile Include="ReferenceData\AircraftInfo.cs" />
+    <Compile Include="ReferenceData\AirportInfo.cs" />
     <Compile Include="Services\BookingService.cs" />
+    <Compile Include="Services\ReferenceProvider.cs" />
     <Compile Include="Services\WeatherService.cs" />
     <Compile Include="ViewModels\ForecastItem.cs" />
     <Compile Include="ViewModels\WeatherItem.cs" />
@@ -155,15 +159,7 @@
   <Target Name="AfterBuild">
   </Target>
   -->
-
   <Target Name="AfterBuild">
-
-  <Copy
-      SourceFiles="$(TargetDir)Sample.SmartpointPlugin.dll"
-      DestinationFolder="C:\Program Files (x86)\TravelTechnology\TravelTechnology Itinerary"
-      OverwriteReadOnlyFiles="true"
-      SkipUnchangedFiles="false" />
-
-</Target>
-
+    <Copy SourceFiles="$(TargetDir)Sample.SmartpointPlugin.dll" DestinationFolder="C:\Program Files (x86)\TravelTechnology\TravelTechnology Itinerary" OverwriteReadOnlyFiles="true" SkipUnchangedFiles="false" />
+  </Target>
 </Project>

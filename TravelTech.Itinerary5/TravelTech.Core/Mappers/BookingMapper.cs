@@ -13,6 +13,14 @@ public static class BookingMapper
         booking.PNR = contract.PNR;
         booking.CreatedDate = contract.CreatedDate;
 
+        booking.TicketHasBeenIssued = contract.TicketHasBeenIssued;
+
+        booking.ETicketExists = contract.ETicketExists;
+
+        booking.TicketIssuanceType = contract.TicketIssuanceType;
+
+        booking.TicketActionDate = contract.TicketActionDate;
+
         foreach (var passenger in contract.Passengers)
         {
             booking.Passengers.Add(

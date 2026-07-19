@@ -1,6 +1,10 @@
-﻿using System.Linq;
+﻿using System;
+using System.Linq;
+using System.Windows;
+using Travelport.Smartpoint.Controls;
 using Travelport.TravelData;
 using TravelTech.Smartpoint.Bridge.Models;
+using TravelTech.Smartpoint.Services;
 
 namespace TravelTech.Smartpoint.Bridge.Mappers
 {
@@ -10,7 +14,9 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
         {
             var document = new BridgeDocument();
 
-            // --------------------------------------------------------
+            var references = new ReferenceProvider();
+                        
+            // --------------------------------------------------------4
             // Booking
             // --------------------------------------------------------
 
@@ -61,35 +67,49 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
 
             foreach (var segment in bookingFile.AirSegments)
             {
+                var fromAirport = references.GetAirport(segment.Origin.ToString());
+                var toAirport = references.GetAirport(segment.Destination.ToString());
+                
+                var aircraft = references.GetAircraft(segment.EquipmentType?.ToString());
+
+                //MessageBox.Show(
+                //    $"OperatingFlightName: {segment.OperatingFlightName}\n" +
+                //    $"EquipmentType: {segment.EquipmentType}\n" +
+                //    $"Carrier: {segment.Carrier}\n" +
+                //    $"FlightNumber: {segment.FlightNumber}",
+                //    "Air Segment");
+
+                MessageBox.Show(
+                    $"EquipmentType Null: {segment.EquipmentType == null}\n" +
+                    $"EquipmentType Type: {segment.EquipmentType?.GetType().FullName}\n" +
+                    $"EquipmentType ToString: {segment.EquipmentType}");
+
                 document.Segments.Add(
                     new BridgeSegment
                     {
                         MarketingAirline = segment.Carrier.ToString(),
-
                         OperatingAirline = segment.Carrier.ToString(),
-
                         FlightNumber = segment.FlightNumber.ToString(),
-
                         BookingClass = segment.BookingClass ?? "",
-
                         Status = segment.SegmentStatusCode,
 
-                        Aircraft = segment.EquipmentType?.ToString() ?? "",
+                        Aircraft = aircraft?.Name ?? segment.EquipmentType?.ToString() ?? "",
 
                         FromAirport = segment.Origin.ToString(),
+                        FromAirportName = fromAirport?.AirportName ?? "",
+                        FromCity = fromAirport?.CityName ?? "",
+                        FromCountry = fromAirport?.CountryName ?? "",
 
                         ToAirport = segment.Destination.ToString(),
+                        ToAirportName = toAirport?.AirportName ?? "",
+                        ToCity = toAirport?.CityName ?? "",
+                        ToCountry = toAirport?.CountryName ?? "",
 
                         DepartureTerminal = segment.OriginTerminal ?? "",
-
                         ArrivalTerminal = segment.DestinationTerminal ?? "",
 
-                        DepartureTime =
-                            segment.StartDateTime.ToString("yyyy-MM-ddTHH:mm:ss"),
-
-                        ArrivalTime =
-                            segment.EndDateTime
-                                .ToString("yyyy-MM-ddTHH:mm:ss"),
+                        DepartureTime = segment.StartDateTime.ToString("yyyy-MM-ddTHH:mm:ss"),
+                        ArrivalTime = segment.EndDateTime.ToString("yyyy-MM-ddTHH:mm:ss"),
                     });
             }
 
