@@ -1,5 +1,4 @@
-﻿using System.Net.NetworkInformation;
-using Travelport.TravelData;
+﻿using Travelport.TravelData;
 using Travelport.TravelData.Domain.Common;
 using Travelport.TravelData.Helpers;
 using Travelport.TravelData.UniversalApiAir;
@@ -43,6 +42,12 @@ public class SmartpointAdapter : ISmartpointAdapter
         // Segment Mapping
         // ============================================================
 
+        var firstReturnSegment = bookingFile.AirSegments
+            .OrderBy(s => s.StartDateTime)
+            .Skip(2)
+            .FirstOrDefault();
+
+        
         foreach (var segment in bookingFile.AirSegments)
         {
             contract.Segments.Add(
@@ -67,7 +72,13 @@ public class SmartpointAdapter : ISmartpointAdapter
 
                     DepartureTime = segment.StartDateTime,
 
-                    ArrivalTime = segment.StartDateTime + segment.Duration
+                    ArrivalTime = segment.StartDateTime + segment.Duration,
+
+                    IsFirstReturnSegment =
+                        firstReturnSegment != null &&
+                        segment.Origin.ToString() == firstReturnSegment.Origin.ToString() &&
+                        segment.Destination.ToString() == firstReturnSegment.Destination.ToString() &&
+                        segment.FlightNumber == firstReturnSegment.FlightNumber,
                 });
         }
 
@@ -126,12 +137,7 @@ public class SmartpointAdapter : ISmartpointAdapter
 
         // TODO TEST
 
-        foreach (var segment in bookingFile.AirSegments)
-        {
-            var ssr = bookingFile.ManualSsrs.FirstOrDefault();
-
-
-        }
+        
 
         return contract;
     }

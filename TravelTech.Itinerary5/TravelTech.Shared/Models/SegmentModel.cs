@@ -1,8 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace TravelTech.Shared.Models;
 
@@ -61,6 +57,22 @@ public class SegmentModel
     public string MealCode { get; set; } = "";
 
     public string BaggageAllowance { get; set; } = "";
+
+    // ============================================================
+    // Journey Analysis
+    // ============================================================
+
+    public int JourneyNumber { get; set; }
+
+    public bool IsConnection { get; set; }
+
+    public bool IsStopover { get; set; }
+
+    public bool IsReturnSegment { get; set; }
+
+    public bool IsFirstReturnSegment { get; set; }
+
+    public TimeSpan LayoverDuration { get; set; }
 
     // ============================================================
     // Computed

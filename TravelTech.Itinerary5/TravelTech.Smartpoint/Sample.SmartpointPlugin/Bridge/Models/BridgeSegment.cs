@@ -43,5 +43,8 @@ namespace TravelTech.Smartpoint.Bridge.Models
         public string DepartureTime { get; set; }
 
         public string ArrivalTime { get; set; }
+
+        public bool IsFirstReturnSegment { get; set; }
+
     }
 }

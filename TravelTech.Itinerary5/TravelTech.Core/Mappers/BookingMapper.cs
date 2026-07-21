@@ -67,7 +67,9 @@ public static class BookingMapper
 
                     DepartureTime = segment.DepartureTime,
 
-                    ArrivalTime = segment.ArrivalTime
+                    ArrivalTime = segment.ArrivalTime,
+
+                    IsFirstReturnSegment = segment.IsFirstReturnSegment,
                 });
         }
 

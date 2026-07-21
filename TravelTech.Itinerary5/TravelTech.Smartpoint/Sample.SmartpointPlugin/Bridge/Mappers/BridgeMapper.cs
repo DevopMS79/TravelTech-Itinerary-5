@@ -14,6 +14,8 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
         {
             var document = new BridgeDocument();
 
+                        
+
             var references = new ReferenceProvider();
                         
             // --------------------------------------------------------4
@@ -65,6 +67,13 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
             // Segments
             // --------------------------------------------------------
 
+            var firstReturnSegment = bookingFile.GetAirFirstReturnSegment();
+
+            MessageBox.Show(
+                firstReturnSegment == null
+                    ? "First Return = NULL"
+                    : $"First Return = {firstReturnSegment.Origin} -> {firstReturnSegment.Destination}");
+
             foreach (var segment in bookingFile.AirSegments)
             {
                 var fromAirport = references.GetAirport(segment.Origin.ToString());
@@ -79,10 +88,10 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                 //    $"FlightNumber: {segment.FlightNumber}",
                 //    "Air Segment");
 
-                MessageBox.Show(
-                    $"EquipmentType Null: {segment.EquipmentType == null}\n" +
-                    $"EquipmentType Type: {segment.EquipmentType?.GetType().FullName}\n" +
-                    $"EquipmentType ToString: {segment.EquipmentType}");
+                //MessageBox.Show(
+                //    $"EquipmentType Null: {segment.EquipmentType == null}\n" +
+                //    $"EquipmentType Type: {segment.EquipmentType?.GetType().FullName}\n" +
+                //    $"EquipmentType ToString: {segment.EquipmentType}");
 
                 document.Segments.Add(
                     new BridgeSegment
@@ -90,6 +99,11 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                         MarketingAirline = segment.Carrier.ToString(),
                         OperatingAirline = segment.Carrier.ToString(),
                         FlightNumber = segment.FlightNumber.ToString(),
+
+                        IsFirstReturnSegment =
+                            firstReturnSegment != null &&
+                            ReferenceEquals(segment, firstReturnSegment),
+
                         BookingClass = segment.BookingClass ?? "",
                         Status = segment.SegmentStatusCode,
 
@@ -110,6 +124,7 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
 
                         DepartureTime = segment.StartDateTime.ToString("yyyy-MM-ddTHH:mm:ss"),
                         ArrivalTime = segment.EndDateTime.ToString("yyyy-MM-ddTHH:mm:ss"),
+                                                
                     });
             }
 

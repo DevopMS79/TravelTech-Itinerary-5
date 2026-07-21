@@ -31,5 +31,7 @@ namespace TravelTech.Core.Bridge.Models
         public string DepartureTime { get; set; }
 
         public string ArrivalTime { get; set; }
+
+        public bool IsFirstReturnSegment { get; set; }
     }
 }

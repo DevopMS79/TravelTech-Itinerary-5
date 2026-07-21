@@ -7,6 +7,7 @@ using TravelTech.Core.Services;
 using TravelTech.UI.Controls;
 using System.Linq;
 using TravelTech.Core.Services.Reference;
+using TravelTech.Shared.Models;
 
 namespace TravelTech.UI.Views;
 
@@ -33,13 +34,13 @@ public partial class BookingWorkspaceView : UserControl
         //MessageBox.Show(
         //    $"TicketHasBeenIssued = {booking?.TicketHasBeenIssued}\n" +
         //    $"ETicketExists = {booking?.ETicketExists}");
-
+        //
         //var sw = Stopwatch.StartNew();
-
+        //
         //var booking = _provider.GetBooking(pnr ?? "");
-
+        //
         //sw.Stop();
-
+        //
         //MessageBox.Show($"GetBooking = {sw.ElapsedMilliseconds} ms");
 
         if (booking == null)
@@ -91,42 +92,48 @@ public partial class BookingWorkspaceView : UserControl
             PassengersPanel.Children.Add(card);
         }
 
-        dynamic previousSegment = null;
+        var journeyEngine = new JourneyEngine();
 
-        foreach (var segment in booking.Segments)
+        var journeys = journeyEngine.BuildJourneys(booking);
+
+        MessageBox.Show(
+            string.Join("\n",
+                booking.Segments.Select(s =>
+                    $"{s.FromAirport}->{s.ToAirport} | Return={s.IsFirstReturnSegment} | Conn={s.IsConnection}")));
+
+        foreach (var journey in journeys)
         {
-            if (previousSegment != null)
+            foreach (var segment in journey.Segments)
             {
-                var layover = segment.DepartureTime - previousSegment.ArrivalTime;
+                if (segment.IsConnection)
+                {
+                    var layoverControl = new LayoverControl();
 
-                var layoverControl = new LayoverControl();
+                    layoverControl.SetData(
+                        segment.FromAirport,
+                        segment.LayoverDuration);
 
-                layoverControl.SetData(
-                    previousSegment.ToAirport,
-                    layover);
+                    FlightsPanel.Children.Add(layoverControl);
+                }
 
-                FlightsPanel.Children.Add(layoverControl);
+                var flightCard = new FlightSegmentControl();
+
+                flightCard.SetData(
+                    _referenceEngine.GetAirlineName(segment.MarketingAirline),
+                    segment.FlightNumber,
+                    segment.FromAirport,
+                    segment.ToAirport,
+                    segment.DepartureTime.ToString("dd MMM yyyy\nHH:mm"),
+                    segment.ArrivalTime.ToString("dd MMM yyyy\nHH:mm"),
+                    segment.BookingClass,
+                    segment.Status,
+                    segment.Aircraft,
+                    segment.DepartureTerminal,
+                    segment.ArrivalTerminal,
+                    segment.DisplayDuration);
+
+                FlightsPanel.Children.Add(flightCard);
             }
-
-            var flightCard = new FlightSegmentControl();
-
-            flightCard.SetData(
-                _referenceEngine.GetAirlineName(segment.MarketingAirline),
-                segment.FlightNumber,
-                segment.FromAirport,
-                segment.ToAirport,
-                segment.DepartureTime.ToString("dd MMM yyyy\nHH:mm"),
-                segment.ArrivalTime.ToString("dd MMM yyyy\nHH:mm"),
-                segment.BookingClass,
-                segment.Status,
-                segment.Aircraft,
-                segment.DepartureTerminal,
-                segment.ArrivalTerminal,
-                segment.DisplayDuration);
-
-            FlightsPanel.Children.Add(flightCard);
-
-            previousSegment = segment;
         }
 
         BaseFareText.Text =

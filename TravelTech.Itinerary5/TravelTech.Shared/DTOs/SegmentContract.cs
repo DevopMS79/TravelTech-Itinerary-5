@@ -28,4 +28,6 @@ public class SegmentContract
     public DateTime DepartureTime { get; set; }
 
     public DateTime ArrivalTime { get; set; }
+
+    public bool IsFirstReturnSegment { get; set; }
 }
