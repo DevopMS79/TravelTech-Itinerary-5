@@ -1,8 +1,11 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
+using System.Text;
 using System.Windows;
 using Travelport.Smartpoint.Controls;
 using Travelport.TravelData;
+using Travelport.TravelData.UniversalApiAir;
 using TravelTech.Smartpoint.Bridge.Models;
 using TravelTech.Smartpoint.Services;
 
@@ -44,12 +47,136 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                 bookingFile.TicketIssue.ActionDateTime
                     .ToString("yyyy-MM-ddTHH:mm:ss");
 
+
+            // --------------------------------------------------------
+            // Ticket Number Lookup
+            // --------------------------------------------------------
+
+            //TEST//
+
+            //int fareIndex = 1;
+            //
+            //foreach (var fare in bookingFile.FiledFares)
+            //{
+            //    foreach (var p in fare.AdditionalPassengerInformation)
+            //    {
+            //        MessageBox.Show(
+            //            $"TicketHaveBeenIssued : {bookingFile.TicketIssue.TicketHaveBeenIssued}\n" +
+            //            $"ETicketExists        : {bookingFile.TicketIssue.ETicketExists}\n" +
+            //            $"IssuanceType         : {bookingFile.TicketIssue.IssuanceType}\n" +
+            //            $"ActionDate           : {bookingFile.TicketIssue.ActionDateTime}",
+            //            "TicketIssue");
+            //    }
+            //
+            //    fareIndex++;
+            //}
+
+            var ticketLookup = bookingFile.FiledFares
+                .SelectMany(q => q.AdditionalPassengerInformation)
+                .Where(p => p.Passenger != null)
+                .GroupBy(p => p.Passenger)
+                .ToDictionary(
+                    g => g.Key,
+                    g => g.FirstOrDefault(x => !string.IsNullOrWhiteSpace(x.TicketNumber))
+                          ?.TicketNumber ?? "");
+
+
+            // --------------------------------------------------------
+            // TKNE (Schedule Change / Reissue) Lookup
+            // --------------------------------------------------------
+
+            var tkneLookup = bookingFile.ProgrammaticSsrs
+                .Where(s =>
+                    s.Code == "TKNE" &&
+                    !string.IsNullOrWhiteSpace(s.Text))
+                .SelectMany(s => s.Passengers.Select(p => new
+                {
+                    Passenger = p,
+                    Ticket = ExtractTicketNumber(s.Text)
+                }))
+                .GroupBy(x => x.Passenger)
+                .ToDictionary(
+                    g => g.Key,
+                    g => g.Select(x => x.Ticket).FirstOrDefault());
+
+
+            // --------------------------------------------------------
+            // Document.Tickets
+            // --------------------------------------------------------
+
+            // Filed Fare tickets
+            foreach (var fare in bookingFile.FiledFares)
+            {
+                foreach (var info in fare.AdditionalPassengerInformation)
+                {
+                    if (info.Passenger == null ||
+                        string.IsNullOrWhiteSpace(info.TicketNumber))
+                    {
+                        continue;
+                    }
+
+                    document.Tickets.Add(new BridgeTicket
+                    {
+                        TicketNumber = info.TicketNumber,
+                        PassengerName =
+                            $"{info.Passenger.FirstName} {info.Passenger.LastName}".Trim(),
+                        Coupon = 0,
+                        Airline = "",
+                        Status = "Issued"
+                    });
+                }
+            }
+
+            // TKNE tickets (Schedule Change / Reissue)
+            foreach (var ssr in bookingFile.ProgrammaticSsrs.Where(s =>
+                         s.Code == "TKNE" &&
+                         !string.IsNullOrWhiteSpace(s.Text)))
+            {
+                string ticketNumber = ExtractTicketNumber(ssr.Text);
+
+                int coupon = 0;
+
+                int couponIndex = ssr.Text.IndexOf('C');
+                if (couponIndex >= 0 &&
+                    couponIndex + 1 < ssr.Text.Length)
+                {
+                    int.TryParse(ssr.Text.Substring(couponIndex + 1), out coupon);
+                }
+
+                foreach (var passenger in ssr.Passengers)
+                {
+                    document.Tickets.Add(new BridgeTicket
+                    {
+                        TicketNumber = ticketNumber,
+                        PassengerName =
+                            $"{passenger.FirstName} {passenger.LastName}".Trim(),
+                        Coupon = coupon,
+                        Airline = "",
+                        Status = ssr.StatusCode
+                    });
+                }
+            }
+
+
             // --------------------------------------------------------
             // Passengers
             // --------------------------------------------------------
 
             foreach (var passenger in bookingFile.Passengers)
             {
+                string ticketNumber = "";
+
+                if (ticketLookup.TryGetValue(passenger, out var filedFareTicket) &&
+                    !string.IsNullOrWhiteSpace(filedFareTicket))
+                {
+                    ticketNumber = filedFareTicket;
+                }
+                else if (tkneLookup.TryGetValue(passenger, out var tkneTicket) &&
+                         !string.IsNullOrWhiteSpace(tkneTicket))
+                {
+                    ticketNumber = tkneTicket;
+                }
+
                 document.Passengers.Add(
                     new BridgePassenger
                     {
@@ -58,7 +185,9 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                         MiddleName = passenger.MiddleName ?? "",
                         LastName = passenger.LastName,
                         PassengerType = passenger.PassengerType.ToString(),
-                        TicketNumber = "",
+
+                        TicketNumber = ticketNumber,
+
                         Email = ""
                     });
             }
@@ -68,11 +197,11 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
             // --------------------------------------------------------
 
             var firstReturnSegment = bookingFile.GetAirFirstReturnSegment();
-
-            MessageBox.Show(
-                firstReturnSegment == null
-                    ? "First Return = NULL"
-                    : $"First Return = {firstReturnSegment.Origin} -> {firstReturnSegment.Destination}");
+            
+            //MessageBox.Show(
+            //    firstReturnSegment == null
+            //        ? "First Return = NULL"
+            //        : $"First Return = {firstReturnSegment.Origin} -> {firstReturnSegment.Destination}");
 
             foreach (var segment in bookingFile.AirSegments)
             {
@@ -183,8 +312,9 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
             // Manual SSRs
             // --------------------------------------------------------
 
+            
             foreach (var ssr in bookingFile.ManualSsrs)
-            {
+            {                
                 document.Services.Add(
                     new BridgeService
                     {
@@ -218,6 +348,19 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
 
             
             return document;
+        }
+
+        private static string ExtractTicketNumber(string text)
+        {
+            if (string.IsNullOrWhiteSpace(text))
+                return "";
+
+            int couponIndex = text.IndexOf('C');
+
+            if (couponIndex > 0)
+                return text.Substring(0, couponIndex);
+
+            return text;
         }
 
 

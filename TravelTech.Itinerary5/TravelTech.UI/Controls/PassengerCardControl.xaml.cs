@@ -26,7 +26,7 @@ public partial class PassengerCardControl : UserControl
         }
         else if (ticket == "Issued")
         {
-            TicketText.Text = $"{passengerType} • Ticket Issued";
+            TicketText.Text = $"{passengerType} • Ticket to be Issued";
         }
         else
         {
