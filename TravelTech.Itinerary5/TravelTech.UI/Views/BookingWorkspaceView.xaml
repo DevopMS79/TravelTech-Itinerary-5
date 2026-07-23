@@ -141,17 +141,30 @@
 
                     <DataGrid.Columns>
 
-                        <DataGridTextColumn Header="Ticket Number"
-                                Binding="{Binding TicketNumber}"
-                                Width="*"/>
+                        <DataGridTextColumn
+                            Header="Ticket Number"
+                            Binding="{Binding TicketNumber}"
+                            Width="*"/>
 
-                        <DataGridTextColumn Header="Passenger"
-                                Binding="{Binding PassengerName}"
-                                Width="*"/>
+                        <DataGridTextColumn
+                            Header="Coupon"
+                            Binding="{Binding Coupon}"
+                            Width="*"/>
 
-                        <DataGridTextColumn Header="Status"
-                                Binding="{Binding Status}"
-                                Width="150"/>
+                        <DataGridTextColumn
+                            Header="Passenger"
+                            Binding="{Binding PassengerName}"
+                            Width="*"/>
+
+                        <DataGridTextColumn
+                            Header="Airline"
+                            Binding="{Binding Airline}"
+                            Width="*"/>
+
+                        <DataGridTextColumn
+                            Header="Status"
+                            Binding="{Binding Status}"
+                            Width="*"/>
 
                     </DataGrid.Columns>
 

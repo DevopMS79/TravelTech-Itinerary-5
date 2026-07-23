@@ -99,7 +99,7 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                     g => g.Key,
                     g => g.Select(x => x.Ticket).FirstOrDefault());
 
-
+                        
             // --------------------------------------------------------
             // Document.Tickets
             // --------------------------------------------------------
@@ -132,6 +132,13 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                          s.Code == "TKNE" &&
                          !string.IsNullOrWhiteSpace(s.Text)))
             {
+                //MessageBox.Show(
+                //    $"Code       : {ssr.Code}\n" +
+                //    $"VendorCode : '{ssr.VendorCode}'\n" +
+                //    $"StatusCode : {ssr.StatusCode}\n" +
+                //    $"Text       : {ssr.Text}",
+                //    "TKNE SSR");
+
                 string ticketNumber = ExtractTicketNumber(ssr.Text);
 
                 int coupon = 0;
@@ -151,9 +158,12 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                         PassengerName =
                             $"{passenger.FirstName} {passenger.LastName}".Trim(),
                         Coupon = coupon,
-                        Airline = "",
+                        Airline = ssr.Segment.Carrier.Code,
                         Status = ssr.StatusCode
                     });
+
+                    var carrier = ssr.Segment.Carrier;
+                    
                 }
             }
 

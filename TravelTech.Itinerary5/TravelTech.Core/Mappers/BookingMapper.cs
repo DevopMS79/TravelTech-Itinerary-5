@@ -79,7 +79,13 @@ public static class BookingMapper
                 new TicketModel
                 {
                     TicketNumber = ticket.TicketNumber,
+
+                    Coupon = ticket.Coupon,
+
                     PassengerName = ticket.PassengerName,
+
+                    Airline = ticket.Airline,
+
                     Status = ticket.Status
                 });
         }

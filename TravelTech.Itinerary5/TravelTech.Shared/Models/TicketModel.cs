@@ -24,6 +24,10 @@ public class TicketModel
     // Ticket Information
     // ============================================================
 
+    public int Coupon { get; set; }
+
+    public string Airline { get; set; } = "";
+
     public string PlatingCarrier { get; set; } = "";
 
     public DateTime? IssueDate { get; set; }

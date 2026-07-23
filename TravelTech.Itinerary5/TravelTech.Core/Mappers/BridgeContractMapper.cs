@@ -179,7 +179,11 @@ public static class BridgeContractMapper
                 {
                     TicketNumber = ticket.TicketNumber,
 
+                    Coupon = ticket.Coupon,
+
                     PassengerName = ticket.PassengerName,
+
+                    Airline = ticket.Airline,
 
                     Status = ticket.Status
                 });
