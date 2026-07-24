@@ -12,6 +12,8 @@ namespace TravelTech.Smartpoint.Bridge.Models
 
         public int Coupon { get; set; }
 
+        public int SegmentNumber { get; set; }
+
         public string PassengerName { get; set; }
 
         public string Airline { get; set; }

@@ -73,6 +73,8 @@ public static class BridgeContractMapper
 
                     FlightNumber = segment.FlightNumber,
 
+                    SegmentNumber = segment.SegmentNumber,
+
                     IsFirstReturnSegment = segment.IsFirstReturnSegment,
 
                     BookingClass = segment.BookingClass,

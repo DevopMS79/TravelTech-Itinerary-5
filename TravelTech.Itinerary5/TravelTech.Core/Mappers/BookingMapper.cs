@@ -49,6 +49,8 @@ public static class BookingMapper
 
                     FlightNumber = segment.FlightNumber,
 
+                    SegmentNumber = segment.SegmentNumber,
+
                     BookingClass = segment.BookingClass,
 
                     //Cabin = segment.Cabin,

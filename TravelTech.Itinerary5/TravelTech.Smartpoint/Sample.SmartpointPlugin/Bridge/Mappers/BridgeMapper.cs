@@ -157,8 +157,13 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                         TicketNumber = ticketNumber,
                         PassengerName =
                             $"{passenger.FirstName} {passenger.LastName}".Trim(),
+
                         Coupon = coupon,
+
+                        SegmentNumber = ssr.Segment.SegmentNumber,
+
                         Airline = ssr.Segment.Carrier.Code,
+
                         Status = ssr.StatusCode
                     });
 
@@ -235,6 +240,8 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                 document.Segments.Add(
                     new BridgeSegment
                     {
+                        SegmentNumber = segment.SegmentNumber,
+
                         MarketingAirline = segment.Carrier.ToString(),
                         OperatingAirline = segment.Carrier.ToString(),
                         FlightNumber = segment.FlightNumber.ToString(),

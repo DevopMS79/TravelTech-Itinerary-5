@@ -10,6 +10,8 @@ public class SegmentModel
 
     public string SegmentReference { get; set; } = "";
 
+    public int SegmentNumber { get; set; }
+
     // ============================================================
     // Airline
     // ============================================================
