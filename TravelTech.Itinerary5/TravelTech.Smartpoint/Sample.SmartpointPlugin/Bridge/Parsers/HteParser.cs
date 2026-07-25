@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 
 namespace TravelTech.Smartpoint.Bridge.Parsers
 {
@@ -9,6 +10,9 @@ namespace TravelTech.Smartpoint.Bridge.Parsers
         {
             var lookup = new Dictionary<string, string>();
 
+            string pendingTicket = null;
+            string pendingPassenger = null;
+
             foreach (var line in lines)
             {
                 if (string.IsNullOrWhiteSpace(line))
@@ -16,34 +20,66 @@ namespace TravelTech.Smartpoint.Bridge.Parsers
 
                 string text = line.Trim();
 
-                if (text.StartsWith("ELECTRONIC", StringComparison.OrdinalIgnoreCase))
+                // --------------------------------------------------
+                // MULTI PASSENGER FORMAT
+                // >*TE001 LAST/FIRST 2293006400286
+                // --------------------------------------------------
+
+                if (text.StartsWith(">*TE"))
+                {
+                    int firstSpace = text.IndexOf(' ');
+
+                    if (firstSpace < 0)
+                        continue;
+
+                    text = text.Substring(firstSpace).Trim();
+
+                    int lastSpace = text.LastIndexOf(' ');
+
+                    if (lastSpace < 0)
+                        continue;
+
+                    string passenger = text.Substring(0, lastSpace).Trim();
+                    string ticket = text.Substring(lastSpace + 1).Trim();
+
+                    string key = NormalizeHtePassenger(passenger);
+
+                    lookup[key] = ticket;
+
+                    //Debug.WriteLine($"HTE PARSED (MULTI) => [{key}] = [{ticket}]");
+
                     continue;
+                }
 
-                if (text.StartsWith("NAME", StringComparison.OrdinalIgnoreCase))
+                // --------------------------------------------------
+                // SINGLE PASSENGER FORMAT
+                // TKT: 229 3006 400286 NAME: LAST/FIRST
+                // --------------------------------------------------
+
+                if (text.StartsWith("TKT:", StringComparison.OrdinalIgnoreCase))
+                {
+                    int nameIndex = text.IndexOf("NAME:", StringComparison.OrdinalIgnoreCase);
+
+                    if (nameIndex > 0)
+                    {
+                        pendingTicket = text
+                            .Substring(4, nameIndex - 4)
+                            .Replace(" ", "")
+                            .Trim();
+
+                        pendingPassenger = text
+                            .Substring(nameIndex + 5)
+                            .Trim();
+
+                        string key = NormalizeHtePassenger(pendingPassenger);
+
+                        lookup[key] = pendingTicket;
+
+                        //Debug.WriteLine($"HTE PARSED (SINGLE) => [{key}] = [{pendingTicket}]");
+                    }
+
                     continue;
-
-                if (text.StartsWith("END", StringComparison.OrdinalIgnoreCase))
-                    continue;
-
-                if (!text.StartsWith(">*TE"))
-                    continue;
-
-                int firstSpace = text.IndexOf(' ');
-
-                if (firstSpace < 0)
-                    continue;
-
-                text = text.Substring(firstSpace).Trim();
-
-                int lastSpace = text.LastIndexOf(' ');
-
-                if (lastSpace < 0)
-                    continue;
-
-                string passenger = text.Substring(0, lastSpace).Trim();
-                string ticket = text.Substring(lastSpace + 1).Trim();
-
-                lookup[NormalizeHtePassenger(passenger)] = ticket;
+                }
             }
 
             return lookup;

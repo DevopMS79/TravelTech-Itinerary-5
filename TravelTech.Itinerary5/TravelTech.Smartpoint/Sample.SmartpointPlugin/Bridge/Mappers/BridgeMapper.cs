@@ -105,7 +105,8 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                         PassengerName =
                             $"{info.Passenger.FirstName} {info.Passenger.LastName}".Trim(),
                         Coupon = 0,
-                        Airline = "",
+                        //Airline = "",
+                        Airline = bookingFile.AirSegments.FirstOrDefault()?.Carrier.ToString() ?? "",
                         Status = "Issued"
                     });
                 }
@@ -140,7 +141,8 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
 
                         SegmentNumber = ssr.Segment.SegmentNumber,
 
-                        Airline = ssr.Segment.Carrier.Code,
+                        //Airline = ssr.Segment.Carrier.Code,
+                        Airline = bookingFile.AirSegments.FirstOrDefault()?.Carrier.ToString() ?? "",
 
                         Status = ssr.StatusCode
                     });
@@ -170,7 +172,27 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
 
             var hteLookup = HteParser.Parse(hteLines);
 
-            
+            // --------------------------------------------------------
+            // Existing Ticket Numbers in HTE
+            // --------------------------------------------------------
+
+            var existingTicketNumbers = new HashSet<string>(
+                document.Tickets
+                    .Where(t => !string.IsNullOrWhiteSpace(t.TicketNumber))
+                    .Select(t => t.TicketNumber));
+
+            //Debug.WriteLine("======================================");
+            //Debug.WriteLine($"HTE Lines Count  : {hteLines.Count}");
+            //Debug.WriteLine($"HTE Lookup Count : {hteLookup.Count}");
+            //
+            //foreach (var kv in hteLookup)
+            //{
+            //    Debug.WriteLine($"HTE LOOKUP => [{kv.Key}] = [{kv.Value}]");
+            //}
+            //
+            //Debug.WriteLine("======================================");
+
+
             // --------------------------------------------------------
             // Passengers
             // --------------------------------------------------------
@@ -183,6 +205,9 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                     passenger.LastName,
                     passenger.FirstName);
 
+                System.Diagnostics.Debug.WriteLine(
+                    $"BOOKING KEY => [{hteKey}] ({passenger.LastName}/{passenger.FirstName})");
+
                 if (ticketLookup.TryGetValue(passenger, out var filedFareTicket) &&
                     !string.IsNullOrWhiteSpace(filedFareTicket))
                 {
@@ -194,9 +219,17 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                     ticketNumber = tkneTicket;
                 }
                 else if (hteLookup.TryGetValue(hteKey, out var hteTicket) &&
-                         !string.IsNullOrWhiteSpace(hteTicket))
+                        !string.IsNullOrWhiteSpace(hteTicket))
                 {
+                    Debug.WriteLine(
+                        $"HTE MATCH SUCCESS => {hteKey} = {hteTicket}");
+
                     ticketNumber = hteTicket;
+                }
+                else
+                {
+                    Debug.WriteLine(
+                        $"HTE MATCH FAILED => {hteKey}");
                 }
 
                 var bridgePassenger = new BridgePassenger
@@ -211,6 +244,30 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                 };
 
                 document.Passengers.Add(bridgePassenger);
+            }
+
+            // --------------------------------------------------------
+            // HTE Ticket Fallback
+            // --------------------------------------------------------
+
+            foreach (var passenger in document.Passengers)
+            {
+                if (string.IsNullOrWhiteSpace(passenger.TicketNumber))
+                    continue;
+
+                if (existingTicketNumbers.Contains(passenger.TicketNumber))
+                    continue;
+
+                document.Tickets.Add(new BridgeTicket
+                {
+                    TicketNumber = passenger.TicketNumber,
+                    PassengerName = $"{passenger.FirstName} {passenger.LastName}".Trim(),
+                    Coupon = 0,
+                    Airline = bookingFile.AirSegments.FirstOrDefault()?.Carrier.ToString() ?? "",
+                    Status = "Issued"
+                });
+
+                existingTicketNumbers.Add(passenger.TicketNumber);
             }
 
 

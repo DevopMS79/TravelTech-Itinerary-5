@@ -27,7 +27,20 @@ namespace TravelTech.Smartpoint.Services
 
         public IReadOnlyList<string> GetHteLines()
         {
-            return _host.Execute("*HTE");
+            var lines = _host.Execute("*HTE");
+
+            Debug.WriteLine("======================================");
+            Debug.WriteLine("TT5 - RAW *HTE RESPONSE");
+            Debug.WriteLine("======================================");
+
+            foreach (var line in lines)
+            {
+                Debug.WriteLine($"HTE> [{line}]");
+            }
+
+            Debug.WriteLine("======================================");
+
+            return lines;
         }
     }
 }        
