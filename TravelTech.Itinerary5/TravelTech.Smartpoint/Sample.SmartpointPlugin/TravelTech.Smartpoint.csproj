@@ -87,6 +87,7 @@
     <Compile Include="Bridge\Models\BridgeSegment.cs" />
     <Compile Include="Bridge\Models\BridgeService.cs" />
     <Compile Include="Bridge\Models\BridgeTicket.cs" />
+    <Compile Include="Bridge\Parsers\HteParser.cs" />
     <Compile Include="Controls\ForecastControl.xaml.cs">
       <DependentUpon>ForecastControl.xaml</DependentUpon>
     </Compile>
@@ -98,6 +99,7 @@
     <Compile Include="ReferenceData\AircraftInfo.cs" />
     <Compile Include="ReferenceData\AirportInfo.cs" />
     <Compile Include="Services\BookingService.cs" />
+    <Compile Include="Services\HostCommandService.cs" />
     <Compile Include="Services\ReferenceProvider.cs" />
     <Compile Include="Services\WeatherService.cs" />
     <Compile Include="ViewModels\ForecastItem.cs" />

@@ -77,8 +77,7 @@
         {
             _bookingService.SetCurrentBooking(e.BookingFile);
 
-            TravelTech.Smartpoint.Diagnostics.SdkExplorer.Run();
-
+            
             var pnrViewer = sender as PnrViewerControl;
             SetWeatherPopup(e.BookingFile, pnrViewer);
         }

@@ -1,5 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.Linq;
 using System.Text;
 using System.Windows;
@@ -7,6 +9,7 @@ using Travelport.Smartpoint.Controls;
 using Travelport.TravelData;
 using Travelport.TravelData.UniversalApiAir;
 using TravelTech.Smartpoint.Bridge.Models;
+using TravelTech.Smartpoint.Bridge.Parsers;
 using TravelTech.Smartpoint.Services;
 
 namespace TravelTech.Smartpoint.Bridge.Mappers
@@ -51,26 +54,7 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
             // --------------------------------------------------------
             // Ticket Number Lookup
             // --------------------------------------------------------
-
-            //TEST//
-
-            //int fareIndex = 1;
-            //
-            //foreach (var fare in bookingFile.FiledFares)
-            //{
-            //    foreach (var p in fare.AdditionalPassengerInformation)
-            //    {
-            //        MessageBox.Show(
-            //            $"TicketHaveBeenIssued : {bookingFile.TicketIssue.TicketHaveBeenIssued}\n" +
-            //            $"ETicketExists        : {bookingFile.TicketIssue.ETicketExists}\n" +
-            //            $"IssuanceType         : {bookingFile.TicketIssue.IssuanceType}\n" +
-            //            $"ActionDate           : {bookingFile.TicketIssue.ActionDateTime}",
-            //            "TicketIssue");
-            //    }
-            //
-            //    fareIndex++;
-            //}
-
+                        
             var ticketLookup = bookingFile.FiledFares
                 .SelectMany(q => q.AdditionalPassengerInformation)
                 .Where(p => p.Passenger != null)
@@ -132,13 +116,7 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                          s.Code == "TKNE" &&
                          !string.IsNullOrWhiteSpace(s.Text)))
             {
-                //MessageBox.Show(
-                //    $"Code       : {ssr.Code}\n" +
-                //    $"VendorCode : '{ssr.VendorCode}'\n" +
-                //    $"StatusCode : {ssr.StatusCode}\n" +
-                //    $"Text       : {ssr.Text}",
-                //    "TKNE SSR");
-
+                
                 string ticketNumber = ExtractTicketNumber(ssr.Text);
 
                 int coupon = 0;
@@ -172,7 +150,27 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                 }
             }
 
+            // --------------------------------------------------------
+            // HTE Lookup
+            // --------------------------------------------------------
 
+            var bookingService = new BookingService();
+
+            ReadOnlyCollection<string> hteLines = null;
+
+            try
+            {
+                hteLines = (ReadOnlyCollection<string>)bookingService.GetHteLines();
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"HTE retrieval failed: {ex}");
+                hteLines = new ReadOnlyCollection<string>(new List<string>());
+            }
+
+            var hteLookup = HteParser.Parse(hteLines);
+
+            
             // --------------------------------------------------------
             // Passengers
             // --------------------------------------------------------
@@ -180,6 +178,10 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
             foreach (var passenger in bookingFile.Passengers)
             {
                 string ticketNumber = "";
+
+                string hteKey = HteParser.BuildBookingLookupKey(
+                    passenger.LastName,
+                    passenger.FirstName);
 
                 if (ticketLookup.TryGetValue(passenger, out var filedFareTicket) &&
                     !string.IsNullOrWhiteSpace(filedFareTicket))
@@ -191,52 +193,40 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                 {
                     ticketNumber = tkneTicket;
                 }
+                else if (hteLookup.TryGetValue(hteKey, out var hteTicket) &&
+                         !string.IsNullOrWhiteSpace(hteTicket))
+                {
+                    ticketNumber = hteTicket;
+                }
 
-                document.Passengers.Add(
-                    new BridgePassenger
-                    {
-                        Title = passenger.Prefix ?? "",
-                        FirstName = passenger.FirstName,
-                        MiddleName = passenger.MiddleName ?? "",
-                        LastName = passenger.LastName,
-                        PassengerType = passenger.PassengerType.ToString(),
+                var bridgePassenger = new BridgePassenger
+                {
+                    Title = passenger.Prefix ?? "",
+                    FirstName = passenger.FirstName,
+                    MiddleName = passenger.MiddleName ?? "",
+                    LastName = passenger.LastName,
+                    PassengerType = passenger.PassengerType.ToString(),
+                    TicketNumber = ticketNumber,
+                    Email = ""
+                };
 
-                        TicketNumber = ticketNumber,
-
-                        Email = ""
-                    });
+                document.Passengers.Add(bridgePassenger);
             }
+
 
             // --------------------------------------------------------
             // Segments
             // --------------------------------------------------------
 
             var firstReturnSegment = bookingFile.GetAirFirstReturnSegment();
-            
-            //MessageBox.Show(
-            //    firstReturnSegment == null
-            //        ? "First Return = NULL"
-            //        : $"First Return = {firstReturnSegment.Origin} -> {firstReturnSegment.Destination}");
-
+                        
             foreach (var segment in bookingFile.AirSegments)
             {
                 var fromAirport = references.GetAirport(segment.Origin.ToString());
                 var toAirport = references.GetAirport(segment.Destination.ToString());
                 
                 var aircraft = references.GetAircraft(segment.EquipmentType?.ToString());
-
-                //MessageBox.Show(
-                //    $"OperatingFlightName: {segment.OperatingFlightName}\n" +
-                //    $"EquipmentType: {segment.EquipmentType}\n" +
-                //    $"Carrier: {segment.Carrier}\n" +
-                //    $"FlightNumber: {segment.FlightNumber}",
-                //    "Air Segment");
-
-                //MessageBox.Show(
-                //    $"EquipmentType Null: {segment.EquipmentType == null}\n" +
-                //    $"EquipmentType Type: {segment.EquipmentType?.GetType().FullName}\n" +
-                //    $"EquipmentType ToString: {segment.EquipmentType}");
-
+                
                 document.Segments.Add(
                     new BridgeSegment
                     {
