@@ -79,6 +79,7 @@
   <ItemGroup>
     <Compile Include="Bridge\CurrentBookingExporter.cs" />
     <Compile Include="Bridge\Mappers\BridgeMapper.cs" />
+    <Compile Include="Bridge\Mappers\TicketStatusMapper.cs" />
     <Compile Include="Bridge\Models\BridgeBooking.cs" />
     <Compile Include="Bridge\Models\BridgeContact.cs" />
     <Compile Include="Bridge\Models\BridgeDocument.cs" />
@@ -87,6 +88,8 @@
     <Compile Include="Bridge\Models\BridgeSegment.cs" />
     <Compile Include="Bridge\Models\BridgeService.cs" />
     <Compile Include="Bridge\Models\BridgeTicket.cs" />
+    <Compile Include="Bridge\Parsers\HteCommandParser.cs" />
+    <Compile Include="Bridge\Parsers\HteCouponParser.cs" />
     <Compile Include="Bridge\Parsers\HteParser.cs" />
     <Compile Include="Controls\ForecastControl.xaml.cs">
       <DependentUpon>ForecastControl.xaml</DependentUpon>

@@ -42,5 +42,23 @@ namespace TravelTech.Smartpoint.Services
 
             return lines;
         }
+
+        public IReadOnlyList<string> GetTeLines(string command)
+        {
+            var lines = _host.Execute(command);
+
+            Debug.WriteLine("======================================");
+            Debug.WriteLine($"TT5 - RAW {command} RESPONSE");
+            Debug.WriteLine("======================================");
+
+            foreach (var line in lines)
+            {
+                Debug.WriteLine($"TE> [{line}]");
+            }
+
+            Debug.WriteLine("======================================");
+
+            return lines;
+        }
     }
 }        

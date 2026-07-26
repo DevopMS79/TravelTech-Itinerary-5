@@ -131,6 +131,12 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
 
                 foreach (var passenger in ssr.Passengers)
                 {
+                    Debug.WriteLine("================================");
+                    Debug.WriteLine("TKNE SSR FOUND");
+                    Debug.WriteLine("Text       : " + ssr.Text);
+                    Debug.WriteLine("StatusCode : " + ssr.StatusCode);
+                    Debug.WriteLine("================================");
+
                     document.Tickets.Add(new BridgeTicket
                     {
                         TicketNumber = ticketNumber,
@@ -171,6 +177,123 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
             }
 
             var hteLookup = HteParser.Parse(hteLines);
+
+            var couponLookup = HteCouponParser.Parse(hteLines);
+
+            //foreach (var coupon in couponLookup)
+            //{
+            //    Debug.WriteLine(
+            //        $"HTE COUPON => Coupon {coupon.Key} = {coupon.Value}");
+            //}
+
+            var teCommands = HteCommandParser.Parse(hteLines);
+
+            bool hteIsDirectTicket =
+                hteLines.Any(l =>
+                    l.IndexOf("TKT:", StringComparison.OrdinalIgnoreCase) >= 0);
+
+            //foreach (var te in teCommands)
+            //{
+            //    Debug.WriteLine("======================================");
+            //    Debug.WriteLine("HTE COMMAND");
+            //    Debug.WriteLine("Command    : " + te.Command);
+            //    Debug.WriteLine("Passenger  : " + te.PassengerName);
+            //    Debug.WriteLine("Ticket     : " + te.TicketNumber);
+            //    Debug.WriteLine("======================================");
+            //}
+
+            if (!hteIsDirectTicket)
+            {
+                foreach (var te in teCommands)
+                {
+                    var teLines = bookingService.GetTeLines(te.Command);
+
+                    var teCouponLookup = HteCouponParser.Parse(teLines);
+
+                    //foreach (var coupon in teCouponLookup)
+                    //{
+                    //    Debug.WriteLine("======================================");
+                    //    Debug.WriteLine("TICKET STATUS");
+                    //    Debug.WriteLine("Ticket : " + te.TicketNumber);
+                    //    Debug.WriteLine("Coupon : " + coupon.Key);
+                    //    Debug.WriteLine("Status : " + coupon.Value);
+                    //    Debug.WriteLine("======================================");
+                    //}
+
+                    var matchingTickets = document.Tickets
+                        .Where(t => string.Equals(
+                            t.TicketNumber,
+                            te.TicketNumber,
+                            StringComparison.OrdinalIgnoreCase))
+                        .ToList();
+
+                    ApplyCouponStatuses(
+                        matchingTickets,
+                        teCouponLookup,
+                        document.Tickets);
+                }
+            }
+
+            if (hteIsDirectTicket)
+            {
+                var directCouponLookup = HteCouponParser.Parse(hteLines);
+
+                string ticketNumber = "";
+                string passengerName = "";
+
+                foreach (var line in hteLines)
+                {
+                    if (string.IsNullOrWhiteSpace(ticketNumber))
+                    {
+                        var match = System.Text.RegularExpressions.Regex.Match(
+                            line,
+                            @"\b(\d{3})\s+(\d{4})\s+(\d{6})\b");
+
+                        if (match.Success)
+                        {
+                            ticketNumber =
+                                match.Groups[1].Value +
+                                match.Groups[2].Value +
+                                match.Groups[3].Value;
+                        }
+                    }
+
+                    if (string.IsNullOrWhiteSpace(passengerName) &&
+                        line.IndexOf("NAME:", StringComparison.OrdinalIgnoreCase) >= 0)
+                    {
+                        var index = line.IndexOf("NAME:", StringComparison.OrdinalIgnoreCase);
+
+                        if (index >= 0)
+                            passengerName = line.Substring(index + 5).Trim();
+                    }
+                }
+
+                var matchingTickets = document.Tickets
+                    .Where(t => string.Equals(
+                        t.TicketNumber,
+                        ticketNumber,
+                        StringComparison.OrdinalIgnoreCase))
+                    .ToList();
+
+                if (!matchingTickets.Any())
+                {
+                    var template = new BridgeTicket
+                    {
+                        TicketNumber = ticketNumber,
+                        PassengerName = passengerName,
+                        Airline = bookingFile.AirSegments.FirstOrDefault()?.Carrier.ToString() ?? "",
+                        Coupon = 0
+                    };
+
+                    document.Tickets.Add(template);
+                    matchingTickets.Add(template);
+                }
+
+                ApplyCouponStatuses(
+                    matchingTickets,
+                    directCouponLookup,
+                    document.Tickets);
+            }
 
             // --------------------------------------------------------
             // Existing Ticket Numbers in HTE
@@ -425,6 +548,39 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                 return text.Substring(0, couponIndex);
 
             return text;
+        }
+
+        private static void ApplyCouponStatuses(
+            List<BridgeTicket> matchingTickets,
+            Dictionary<int, string> couponLookup,
+            List<BridgeTicket> allTickets)
+        {
+            foreach (var coupon in couponLookup)
+            {
+                var ticket = matchingTickets
+                    .FirstOrDefault(t => t.Coupon == coupon.Key);
+
+                if (ticket == null)
+                {
+                    var template = matchingTickets.FirstOrDefault();
+
+                    if (template == null)
+                        continue;
+
+                    ticket = new BridgeTicket
+                    {
+                        TicketNumber = template.TicketNumber,
+                        PassengerName = template.PassengerName,
+                        Airline = template.Airline,
+                        SegmentNumber = coupon.Key,
+                        Coupon = coupon.Key
+                    };
+
+                    allTickets.Add(ticket);
+                }
+
+                ticket.Status = TicketStatusMapper.Map(coupon.Value);
+            }
         }
 
 
