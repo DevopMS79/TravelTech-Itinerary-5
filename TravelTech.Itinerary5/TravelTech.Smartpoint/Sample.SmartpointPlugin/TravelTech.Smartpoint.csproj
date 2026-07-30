@@ -79,6 +79,7 @@
   <ItemGroup>
     <Compile Include="Bridge\CurrentBookingExporter.cs" />
     <Compile Include="Bridge\Mappers\BridgeMapper.cs" />
+    <Compile Include="Bridge\Mappers\SdkTicketMapper.cs" />
     <Compile Include="Bridge\Mappers\TicketStatusMapper.cs" />
     <Compile Include="Bridge\Models\BridgeBooking.cs" />
     <Compile Include="Bridge\Models\BridgeContact.cs" />
@@ -88,9 +89,13 @@
     <Compile Include="Bridge\Models\BridgeSegment.cs" />
     <Compile Include="Bridge\Models\BridgeService.cs" />
     <Compile Include="Bridge\Models\BridgeTicket.cs" />
+    <Compile Include="Bridge\Parsers\HsrParser.cs" />
+    <Compile Include="Bridge\Parsers\HtdParser.cs" />
     <Compile Include="Bridge\Parsers\HteCommandParser.cs" />
     <Compile Include="Bridge\Parsers\HteCouponParser.cs" />
     <Compile Include="Bridge\Parsers\HteParser.cs" />
+    <Compile Include="Bridge\Parsers\ReferenceDataEngine.cs" />
+    <Compile Include="Bridge\Services\ReferenceDataCoordinator.cs" />
     <Compile Include="Controls\ForecastControl.xaml.cs">
       <DependentUpon>ForecastControl.xaml</DependentUpon>
     </Compile>
@@ -104,6 +109,8 @@
     <Compile Include="Services\BookingService.cs" />
     <Compile Include="Services\HostCommandService.cs" />
     <Compile Include="Services\ReferenceProvider.cs" />
+    <Compile Include="Services\SdkTicketRetrievalService.cs" />
+    <Compile Include="Services\TicketIdentityResolver.cs" />
     <Compile Include="Services\WeatherService.cs" />
     <Compile Include="ViewModels\ForecastItem.cs" />
     <Compile Include="ViewModels\WeatherItem.cs" />

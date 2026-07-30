@@ -60,5 +60,15 @@ namespace TravelTech.Smartpoint.Services
 
             return lines;
         }
+
+        public IReadOnlyList<string> GetHtdLines(string command)
+        {
+            return GetTeLines(command);
+        }
+
+        public IReadOnlyList<string> GetHsrLines(string command)
+        {
+            return GetTeLines(command);
+        }
     }
 }        

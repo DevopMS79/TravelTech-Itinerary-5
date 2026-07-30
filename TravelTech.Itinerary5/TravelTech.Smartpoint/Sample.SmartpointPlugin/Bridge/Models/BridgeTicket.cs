@@ -19,5 +19,11 @@ namespace TravelTech.Smartpoint.Bridge.Models
         public string Airline { get; set; }
 
         public string Status { get; set; }
+
+        public string OriginalIssue { get; set; } = "";
+
+        public string ExchangedFor { get; set; } = "";
+
+        public string RecordLocator { get; set; } = "";
     }
 }

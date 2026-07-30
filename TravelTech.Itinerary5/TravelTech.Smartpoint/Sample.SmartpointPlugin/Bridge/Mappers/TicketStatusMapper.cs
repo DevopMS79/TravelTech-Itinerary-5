@@ -15,32 +15,49 @@ namespace TravelTech.Smartpoint
 
             switch (status.Trim().ToUpperInvariant())
             {
+                // Single-letter SDK codes
                 case "O":
-                    return "Open";
+                    return "OPEN";
 
                 case "F":
-                    return "Flown";
+                    return "FLOWN";
 
                 case "C":
-                    return "Checked In";
+                    return "CHECKED IN";
 
                 case "E":
-                    return "Exchanged";
+                    return "EXCHANGED";
 
                 case "R":
-                    return "Refunded";
+                    return "REFUNDED";
 
                 case "V":
-                    return "Voided";
+                    return "VOID";
 
                 case "S":
-                    return "Suspended";
+                    return "SUSPENDED";
 
                 case "A":
-                    return "Airport Control";
+                    return "AIRPORT CONTROL";
 
+                // Full coupon statuses from HTE
+                case "OPEN":
+                case "USED":
+                case "VOID":
+                case "EXCH":
+                case "EXCHANGED":
+                case "REFUND":
+                case "REFUNDED":
+                case "FLOWN":
+                case "CHECKED":
+                case "CHECKEDIN":
+                case "CHECKED-IN":
+                case "SUSPENDED":
+                    return status.Trim().ToUpperInvariant();
+
+                // Preserve any future SDK status we don't explicitly know
                 default:
-                    return status;
+                    return status.Trim().ToUpperInvariant();
             }
         }
     }

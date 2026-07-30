@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.Text.RegularExpressions;
 
 namespace TravelTech.Smartpoint.Bridge.Parsers
@@ -29,7 +30,7 @@ namespace TravelTech.Smartpoint.Bridge.Parsers
 
                 Match match = Regex.Match(
                     text,
-                    @"\*(TE\d{3}).*?([A-Z0-9]{10,})$",
+                    @"\*(TE\d{3}).*?(\d{13}(?:-\d{3})?)$",
                     RegexOptions.IgnoreCase);
 
                 if (!match.Success)
@@ -61,6 +62,13 @@ namespace TravelTech.Smartpoint.Bridge.Parsers
                     PassengerName = passenger,
                     TicketNumber = ticket
                 });
+            }
+
+            Debug.WriteLine("TE COMMANDS FOUND: " + result.Count);
+
+            foreach (var item in result)
+            {
+                Debug.WriteLine($"{item.Command} -> {item.TicketNumber}");
             }
 
             return result;
