@@ -36,8 +36,7 @@ namespace TravelTech.Smartpoint.Bridge.Parsers
 
             foreach (var line in lines)
             {
-                System.Diagnostics.Debug.WriteLine("HTE PARSER => [" + line + "]");
-
+                
                 if (string.IsNullOrWhiteSpace(line))
                     continue;
 
@@ -57,8 +56,7 @@ namespace TravelTech.Smartpoint.Bridge.Parsers
                 // VOID KU ...
                 // EXCH KU ...
                 string status = parts[0];
-
-                System.Diagnostics.Debug.WriteLine("STATUS = " + status);
+                                
 
                 // Second token should normally be the airline code (KU, EK, QR, etc.)
                 if (parts[1].Length < 2 || parts[1].Length > 3)
@@ -84,10 +82,7 @@ namespace TravelTech.Smartpoint.Bridge.Parsers
         public static List<HteCouponInfo> ParseDetailed(IEnumerable<string> lines)
         {
             var coupons = new List<HteCouponInfo>();
-
-            //var sdkCache =
-                //new Dictionary<string, ETicketRetrievalResponse>();
-
+            
             string ticketNumber = "";
             string originalIssue = "";
             string exchangedFor = "";
@@ -95,8 +90,7 @@ namespace TravelTech.Smartpoint.Bridge.Parsers
 
             foreach (var line in lines)
             {
-                System.Diagnostics.Debug.WriteLine("HTE DETAIL PARSER => [" + line + "]");
-
+                
                 if (string.IsNullOrWhiteSpace(line))
                     continue;
 
@@ -156,13 +150,9 @@ namespace TravelTech.Smartpoint.Bridge.Parsers
 
                     foreach (var item in coupons)
                     {
-                        System.Diagnostics.Debug.WriteLine(
-                            $"COMPARE [{item.TicketNumber}] vs [{ticketNumber}]");
-
+                        
                         if (item.TicketNumber == ticketNumber)
-                        {
-                            System.Diagnostics.Debug.WriteLine("MATCH FOUND");
-
+                        {                            
                             item.ExchangedFor = exchangedFor;
                         }
                     }
@@ -172,8 +162,7 @@ namespace TravelTech.Smartpoint.Bridge.Parsers
 
                 if (text.StartsWith("EXCH:", StringComparison.OrdinalIgnoreCase))
                 {
-                    Debug.WriteLine("***** EXCH BLOCK *****");
-
+                    
                     int idx = text.IndexOf(':');
 
                     exchangedFor = idx >= 0
@@ -210,27 +199,16 @@ namespace TravelTech.Smartpoint.Bridge.Parsers
                     Debug.WriteLine("SKIP <4 : " + text);
                     continue;
                 }
-
-
-                Debug.WriteLine("REACHED STATUS LINE");
+                                               
 
                 string status = parts[0].ToUpperInvariant();
 
                 string couponToken = parts[parts.Length - 1];
-
-                Debug.WriteLine($"STATUS=[{status}] Airline=[{parts[1]}] Flight=[{parts[2]}] Coupon=[{couponToken}]");
-
-                Debug.WriteLine("RAW STATUS=[" + parts[0] + "]");
-                Debug.WriteLine("STATUS LEN=" + parts[0].Length);
+                                
 
                 if (status == "EXCH")
                     status = "EXCHANGED";
-
-                Debug.WriteLine("FINAL STATUS=[" + status + "]");
-
-                Debug.WriteLine(
-                    $"CHECK => Status=[{status}] Airline=[{parts[1]}] Flight=[{parts[2]}] CouponToken=[{parts[parts.Length - 1]}] Ticket=[{ticketNumber}]");
-
+                                
                 // Second token MUST be a 2-3 letter airline code.
                 // This ignores lines like:
                 // PSEUDO: ... IATA: 42210486
@@ -250,8 +228,7 @@ namespace TravelTech.Smartpoint.Bridge.Parsers
                     Debug.WriteLine("SKIP COUPON : " + text);
                     continue;
                 }
-
-                Debug.WriteLine("STATUS BEFORE ADD = [" + status + "]");
+                                
 
                 if (status == "USED" ||
                     status == "OPEN" ||
@@ -274,77 +251,9 @@ namespace TravelTech.Smartpoint.Bridge.Parsers
                         RecordLocator = recordLocator
                     });
 
-                    ETicketRetrievalResponse sdkResponse;
-
                     var sdk = new SdkTicketRetrievalService();
+                    sdk.GetTicket(ticketNumber);
 
-                    sdkResponse = sdk.GetTicket(ticketNumber);
-
-                    if (sdkResponse.ExchangeTickets == null)
-                    {
-                        Debug.WriteLine("SDK ExchangeTickets = NULL");
-                    }
-                    else
-                    {
-                        Debug.WriteLine("SDK ExchangeTickets Count = " + sdkResponse.ExchangeTickets.Count);
-
-                        int index = 1;
-
-                        foreach (Travelport.TravelData.ExchangeTicket exchangeTicket in sdkResponse.ExchangeTickets)
-                        {
-                            Debug.WriteLine("");
-                            Debug.WriteLine("===== SDK ExchangeTicket #" + index + " =====");
-                            Debug.WriteLine("OriginalTicketNumber    = " + exchangeTicket.OriginalTicketNumber);
-                            Debug.WriteLine("ConjunctiveTicketSuffix = " + exchangeTicket.ConjunctiveTicketSuffix);
-                            Debug.WriteLine("ResidualAmount          = " + exchangeTicket.ResidualAmount);
-                            Debug.WriteLine("ResidualCurrency        = " + exchangeTicket.ResidualCurrency);
-                            Debug.WriteLine("================================");
-
-                            index++;
-                        }
-                    }
-
-                    if (sdkResponse == null)
-                    {
-                        Debug.WriteLine("SDK RESPONSE = NULL");
-                    }
-                    else
-                    {
-                        Debug.WriteLine("===== SDK RESPONSE TYPE INSPECTION =====");
-
-                        var type = sdkResponse.GetType();
-
-                        foreach (var prop in type.GetProperties())
-                        {
-                            object value = null;
-
-                            try
-                            {
-                                value = prop.GetValue(sdkResponse, null);
-                            }
-                            catch
-                            {
-                            }
-
-                            Debug.WriteLine(
-                                prop.Name + " = " +
-                                (value == null ? "<null>" : value.GetType().FullName));
-                        }
-
-                        Debug.WriteLine("=======================================");
-                    }
-
-                    if (sdkResponse != null)
-                    {
-                        var mapper = new SdkTicketMapper();
-
-                        var sdkCoupons = mapper.Map(sdkResponse);
-
-                        Debug.WriteLine(
-                            $"SDK returned {sdkCoupons.Count} mapped coupon(s) for Ticket {ticketNumber}");
-                    }
-
-                    Debug.WriteLine($"COUNT={coupons.Count}");
                 }
 
                 if (coupons.Count == 0)
@@ -352,12 +261,7 @@ namespace TravelTech.Smartpoint.Bridge.Parsers
                     Debug.WriteLine("NO COUPON ADDED");
                     continue;
                 }
-
-                var info = coupons[coupons.Count - 1];
-
-                System.Diagnostics.Debug.WriteLine(
-                    $"TE RELATION => Ticket={info.TicketNumber}, Original={info.OriginalIssue}, " +
-                    $"ExchangedFor={info.ExchangedFor}, RLOC={info.RecordLocator}, Coupon={info.Coupon}");
+                                
             }
 
             Debug.WriteLine("PARSEDETAILED RETURN COUNT = " + coupons.Count);

@@ -90,27 +90,7 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
             // --------------------------------------------------------
 
             // Filed Fare tickets
-
-            Debug.WriteLine("================================");
-            Debug.WriteLine("FiledFares Count = " + bookingFile.FiledFares.Count);
-
-            int fareIndex = 0;
-
-            foreach (var fare in bookingFile.FiledFares)
-            {
-                fareIndex++;
-
-                Debug.WriteLine($"Fare #{fareIndex}");
-
-                foreach (var info in fare.AdditionalPassengerInformation)
-                {
-                    Debug.WriteLine(
-                        $"Passenger={info.Passenger?.LastName}/{info.Passenger?.FirstName} Ticket=[{info.TicketNumber}]");
-                }
-            }
-
-            Debug.WriteLine("================================");
-
+                        
             foreach (var fare in bookingFile.FiledFares)
             {
                 foreach (var info in fare.AdditionalPassengerInformation)
@@ -152,13 +132,7 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                 }
 
                 foreach (var passenger in ssr.Passengers)
-                {
-                    Debug.WriteLine("================================");
-                    Debug.WriteLine("TKNE SSR FOUND");
-                    Debug.WriteLine("Text       : " + ssr.Text);
-                    Debug.WriteLine("StatusCode : " + ssr.StatusCode);
-                    Debug.WriteLine("================================");
-
+                {                    
                     document.Tickets.Add(new BridgeTicket
                     {
                         TicketNumber = ticketNumber,
@@ -172,10 +146,7 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                         Airline = ssr.Segment?.Carrier?.ToString() ?? "",
                         
                         Status = ssr.StatusCode
-                    });
-
-                    var carrier = ssr.Segment.Carrier;
-                    
+                    });                                                            
                 }
             }
 
@@ -187,8 +158,6 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
 
             ReadOnlyCollection<string> hteLines = null;
 
-            var sw = Stopwatch.StartNew();
-
             try
             {
                 hteLines = (ReadOnlyCollection<string>)bookingService.GetHteLines();
@@ -196,12 +165,9 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
             catch (Exception ex)
             {
                 Debug.WriteLine($"HTE retrieval failed: {ex}");
-                hteLines = new ReadOnlyCollection<string>(new List<string>());
-            }
-            finally
-            {
-                sw.Stop();
-                MessageBox.Show($"HTE retrieval took {sw.ElapsedMilliseconds} ms");
+
+                hteLines = new ReadOnlyCollection<string>(
+                    new List<string>());
             }
 
             var hteLookup = HteParser.Parse(hteLines);
@@ -217,9 +183,6 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
 
             if (!hteIsDirectTicket)
             {
-                Debug.WriteLine("======================================");
-                Debug.WriteLine("TOTAL TE COMMANDS : " + teCommands.Count);
-                Debug.WriteLine("======================================");
 
                 int loop = 0;
 
@@ -230,24 +193,14 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                 {
                     loop++;
 
-                    Debug.WriteLine("======================================");
-                    Debug.WriteLine($"LOOP #{loop}");
-                    Debug.WriteLine("EXECUTING : " + te.Command);
-                    Debug.WriteLine("TICKET    : " + te.TicketNumber);
-                    Debug.WriteLine("======================================");
+                    Debug.WriteLine($"Executing {te.Command} for Ticket {te.TicketNumber}");
 
                     ReadOnlyCollection<string> teLines;
 
                     try
                     {
-                        var teTimer = Stopwatch.StartNew();
-
-                        teLines = (ReadOnlyCollection<string>)bookingService.GetTeLines(te.Command);
-
-                        teTimer.Stop();
-
-                        MessageBox.Show(
-                            $"Command: {te.Command}\n\nTime: {teTimer.ElapsedMilliseconds} ms");
+                        teLines = (ReadOnlyCollection<string>)
+                            bookingService.GetTeLines(te.Command);
                     }
                     catch (Exception ex)
                     {
@@ -255,14 +208,7 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                         Debug.WriteLine(ex.ToString());
                         continue;
                     }
-
-                    Debug.WriteLine("======================================");
-                    Debug.WriteLine($"RAW RESPONSE FOR {te.Command}");
-                    Debug.WriteLine("======================================");
-
-                    foreach (var line in teLines)
-                        Debug.WriteLine("TE> [" + line + "]");
-
+                    
                     var teCouponLookup = HteCouponParser.Parse(teLines);
                     var teCouponDetails = HteCouponParser.ParseDetailed(teLines);
 
@@ -274,62 +220,11 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
 
                     var referenceTickets = ReferenceDataEngine.Build(htdTickets, hsrTickets, teCouponDetails);
 
-
-
-                    Debug.WriteLine("======================================");
-                    Debug.WriteLine("REFERENCE DATA ENGINE");
-                    Debug.WriteLine("Tickets : " + referenceTickets.Count);
-
-                    foreach (var ticket in referenceTickets)
-                    {
-                        Debug.WriteLine(
-                            $"{ticket.TicketNumber} | " +
-                            $"C{ticket.Coupon} | " +
-                            $"Seg {ticket.SegmentNumber} | " +
-                            $"Status={ticket.Status} | " +
-                            $"Orig={ticket.OriginalIssue} | " +
-                            $"Exch={ticket.ExchangedFor}");
-                    }
-
-                    Debug.WriteLine("======================================");
-
-                    Debug.WriteLine("<<<<<<<<<<<< BRIDGE MAPPER V2 >>>>>>>>>>>>");
-                    Debug.WriteLine("======================================");
-                    Debug.WriteLine("TE COMMAND : " + te.Command);
-                    Debug.WriteLine("Ticket     : " + te.TicketNumber);
-                    Debug.WriteLine("Ticket     : " + te.TicketNumber);
-                    Debug.WriteLine("Coupons Found : " + teCouponLookup.Count);
-
-                    foreach (var kv in teCouponLookup)
-                    {
-                        Debug.WriteLine($"Coupon {kv.Key} = {kv.Value}");
-                    }
-
-                    Debug.WriteLine("======================================");
-
-
-                    string teBaseTicket = te.TicketNumber;
-
-                    int dash = teBaseTicket.IndexOf('-');
-                    if (dash > 0)
-                    {
-                        teBaseTicket = teBaseTicket.Substring(0, dash);
-                    }
-
-                    // Build identities once
-                    //var identities = TicketIdentityResolver.Build(document.Tickets);
-
+                    
                     // Locate the identity that owns this HTE ticket
 
                     var normalizedTicket = TicketIdentityResolver.NormalizeTicket(te.TicketNumber);
-
-                    Debug.WriteLine("IDENTITIES:");
-                    foreach (var i in identities)
-                    {
-                        Debug.WriteLine(
-                            $"{i.FiledFareTicket} => {string.Join(", ", i.BaseTickets)}");
-                    }
-
+                                        
                     var identity = TicketIdentityResolver.FindByBaseTicket(
                         identities,
                         normalizedTicket);
@@ -350,10 +245,7 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                     }
 
                     foreach (var detail in teCouponDetails)
-                    {
-                        Debug.WriteLine(
-                        $"DETAIL -> Ticket={detail.TicketNumber}, Coupon={detail.Coupon}, " +
-                        $"ExchangedFor=[{detail.ExchangedFor}], Original=[{detail.OriginalIssue}]");
+                    {                        
 
                         if (identity == null)
                             break;
@@ -371,30 +263,14 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                         .Where(t => identity != null &&
                                     TicketIdentityResolver.Matches(identity, t.TicketNumber))
                         .ToList();
-
-                    Debug.WriteLine("===== DOCUMENT TICKETS =====");
-
-                    foreach (var t in document.Tickets)
-                    {
-                        Debug.WriteLine(
-                            $"DOC -> Ticket=[{t.TicketNumber}] Length={t.TicketNumber?.Length} Coupon={t.Coupon}");
-                    }
-
-                    Debug.WriteLine(
-                        $"TE  -> Ticket=[{te.TicketNumber}] Length={te.TicketNumber?.Length}");
-
-                    Debug.WriteLine("Matching tickets: " + matchingTickets.Count);
-
+                    
                     ApplyCouponStatuses(
                         matchingTickets,
                         teCouponLookup,
                         document.Tickets);
 
                     foreach (var detail in teCouponDetails)
-                    {
-                        Debug.WriteLine(
-                            $"DETAIL -> Ticket={detail.TicketNumber}, Coupon={detail.Coupon}, " +
-                            $"ExchangedFor=[{detail.ExchangedFor}], Original=[{detail.OriginalIssue}]");
+                    {                        
 
                         foreach (var ticket in matchingTickets.Where(t => t.Coupon == detail.Coupon))
                         {
@@ -506,9 +382,7 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                 string hteKey = HteParser.BuildBookingLookupKey(
                     passenger.LastName,
                     passenger.FirstName);
-
-                System.Diagnostics.Debug.WriteLine(
-                    $"BOOKING KEY => [{hteKey}] ({passenger.LastName}/{passenger.FirstName})");
+                                
 
                 if (ticketLookup.TryGetValue(passenger, out var filedFareTicket) &&
                     !string.IsNullOrWhiteSpace(filedFareTicket))
@@ -586,8 +460,7 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                     var teLines = bookingService.GetTeLines(te.Command);
 
                     var teCouponLookup = HteCouponParser.Parse(teLines);
-                    var teCouponDetails = HteCouponParser.ParseDetailed(teLines);
-
+                                        
                     ApplyCouponStatuses(
                         new List<BridgeTicket> { ticket },
                         teCouponLookup,
