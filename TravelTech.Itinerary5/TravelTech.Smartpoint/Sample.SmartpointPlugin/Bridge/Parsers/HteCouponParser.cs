@@ -2,8 +2,9 @@
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
-using TravelTech.Smartpoint.Services;
+using Travelport.TravelData.Air.Response;
 using TravelTech.Smartpoint.Bridge.Mappers;
+using TravelTech.Smartpoint.Services;
 
 
 namespace TravelTech.Smartpoint.Bridge.Parsers
@@ -84,10 +85,13 @@ namespace TravelTech.Smartpoint.Bridge.Parsers
         {
             var coupons = new List<HteCouponInfo>();
 
-                string ticketNumber = "";
-                string originalIssue = "";
-                string exchangedFor = "";
-                string recordLocator = "";
+            //var sdkCache =
+                //new Dictionary<string, ETicketRetrievalResponse>();
+
+            string ticketNumber = "";
+            string originalIssue = "";
+            string exchangedFor = "";
+            string recordLocator = "";
 
             foreach (var line in lines)
             {
@@ -270,19 +274,11 @@ namespace TravelTech.Smartpoint.Bridge.Parsers
                         RecordLocator = recordLocator
                     });
 
+                    ETicketRetrievalResponse sdkResponse;
+
                     var sdk = new SdkTicketRetrievalService();
 
-                    string sdkTicketNumber = ticketNumber;
-
-                    int dashIndex = sdkTicketNumber.IndexOf('-');
-                    if (dashIndex > 0)
-                    {
-                        sdkTicketNumber = sdkTicketNumber.Substring(0, dashIndex);
-                    }
-
-
-
-                    var sdkResponse = sdk.GetTicket(sdkTicketNumber);
+                    sdkResponse = sdk.GetTicket(ticketNumber);
 
                     if (sdkResponse.ExchangeTickets == null)
                     {

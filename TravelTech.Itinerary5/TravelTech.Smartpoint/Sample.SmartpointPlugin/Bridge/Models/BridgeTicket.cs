@@ -4,6 +4,8 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
+
+
 namespace TravelTech.Smartpoint.Bridge.Models
 {
     public class BridgeTicket
@@ -25,5 +27,13 @@ namespace TravelTech.Smartpoint.Bridge.Models
         public string ExchangedFor { get; set; } = "";
 
         public string RecordLocator { get; set; } = "";
+
+        // SDK Enrichment
+        public BridgeTicketDetails TicketDetails { get; set; }
+
+        public BridgeTicketSegment Segment { get; set; }
+
+        public List<BridgeExchangeTicket> ExchangeTickets { get; set; } =
+            new List<BridgeExchangeTicket>();
     }
 }

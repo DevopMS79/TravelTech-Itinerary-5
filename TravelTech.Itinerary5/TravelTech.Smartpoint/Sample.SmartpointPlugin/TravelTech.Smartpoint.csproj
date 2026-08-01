@@ -79,16 +79,20 @@
   <ItemGroup>
     <Compile Include="Bridge\CurrentBookingExporter.cs" />
     <Compile Include="Bridge\Mappers\BridgeMapper.cs" />
+    <Compile Include="Bridge\Mappers\SdkBridgeMapper.cs" />
     <Compile Include="Bridge\Mappers\SdkTicketMapper.cs" />
     <Compile Include="Bridge\Mappers\TicketStatusMapper.cs" />
     <Compile Include="Bridge\Models\BridgeBooking.cs" />
     <Compile Include="Bridge\Models\BridgeContact.cs" />
     <Compile Include="Bridge\Models\BridgeDocument.cs" />
+    <Compile Include="Bridge\Models\BridgeExchangeTicket.cs" />
     <Compile Include="Bridge\Models\BridgePassenger.cs" />
     <Compile Include="Bridge\Models\BridgeRemark.cs" />
     <Compile Include="Bridge\Models\BridgeSegment.cs" />
     <Compile Include="Bridge\Models\BridgeService.cs" />
     <Compile Include="Bridge\Models\BridgeTicket.cs" />
+    <Compile Include="Bridge\Models\BridgeTicketDetails.cs" />
+    <Compile Include="Bridge\Models\BridgeTicketSegment.cs" />
     <Compile Include="Bridge\Parsers\HsrParser.cs" />
     <Compile Include="Bridge\Parsers\HtdParser.cs" />
     <Compile Include="Bridge\Parsers\HteCommandParser.cs" />
