@@ -53,15 +53,19 @@ public static class BookingMapper
 
                     BookingClass = segment.BookingClass,
 
-                    //Cabin = segment.Cabin,
-
+                    CabinClassName = segment.CabinClassName,
+                                        
                     Aircraft = segment.Aircraft,
 
                     Status = segment.Status,
 
                     FromAirport = segment.FromAirport,
 
+                    FromAirportName = segment.FromAirportName,
+
                     ToAirport = segment.ToAirport,
+
+                    ToAirportName = segment.ToAirportName,
 
                     DepartureTerminal = segment.DepartureTerminal,
 
@@ -88,7 +92,19 @@ public static class BookingMapper
 
                     Airline = ticket.Airline,
 
-                    Status = ticket.Status
+                    Status = ticket.Status,
+
+                    CarrierCode = ticket.CarrierCode,
+
+                    FlightNumber = ticket.FlightNumber,
+
+                    OriginAirport = ticket.OriginAirport,
+
+                    DestinationAirport = ticket.DestinationAirport,
+
+                    HasConjuctionTicket = ticket.HasConjuctionTicket,
+
+                    LastTicketNumber = ticket.LastTicketNumber
                 });
         }
 

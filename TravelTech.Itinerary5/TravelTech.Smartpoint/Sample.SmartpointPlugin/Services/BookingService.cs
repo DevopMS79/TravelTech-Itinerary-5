@@ -15,10 +15,22 @@ namespace TravelTech.Smartpoint.Services
         {
             CurrentBooking = bookingFile;
 
+            if (bookingFile == null)
+            {
+                Debug.WriteLine("========== TT5 ==========");
+                Debug.WriteLine("No active PNR. Export skipped.");
+                return;
+            }
+
             Debug.WriteLine("========== TT5 ==========");
             Debug.WriteLine($"PNR: {bookingFile.RecordLocator}");
             Debug.WriteLine($"Passengers: {bookingFile.Passengers.Count}");
             Debug.WriteLine($"Segments: {bookingFile.AirSegments.Count}");
+
+            // Guard against a previous run's cached SDK ticket responses
+            // (which may reflect a since-fixed problem like wrong PCC
+            // emulation, or simply stale data) bleeding into this run.
+            SdkTicketRetrievalService.ClearCache();
 
             Bridge.CurrentBookingExporter.Export(bookingFile);
 
@@ -71,4 +83,4 @@ namespace TravelTech.Smartpoint.Services
             return GetTeLines(command);
         }
     }
-}        
+}

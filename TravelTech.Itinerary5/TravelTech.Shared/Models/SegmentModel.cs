@@ -24,6 +24,13 @@ public class SegmentModel
 
     public string BookingClass { get; set; } = "";
 
+    public string CabinClassName { get; set; } = "";
+
+    public string DisplayBookingClass =>
+        string.IsNullOrWhiteSpace(CabinClassName)
+            ? BookingClass
+            : $"{CabinClassName} ({BookingClass})";
+
     public string Cabin { get; set; } = "";
 
     public string Aircraft { get; set; } = "";
@@ -36,7 +43,11 @@ public class SegmentModel
 
     public string FromAirport { get; set; } = "";
 
+    public string FromAirportName { get; set; }
+
     public string ToAirport { get; set; } = "";
+
+    public string ToAirportName { get; set; }
 
     public string DepartureTerminal { get; set; } = "";
 
@@ -87,4 +98,14 @@ public class SegmentModel
 
     public string DisplayFlight =>
         $"{MarketingAirline} {FlightNumber}";
+
+    public string DisplayFromAirport =>
+    string.IsNullOrWhiteSpace(FromAirportName)
+        ? FromAirport
+        : $"{FromAirport} - {FromAirportName}";
+
+    public string DisplayToAirport =>
+        string.IsNullOrWhiteSpace(ToAirportName)
+            ? ToAirport
+            : $"{ToAirport} - {ToAirportName}";
 }

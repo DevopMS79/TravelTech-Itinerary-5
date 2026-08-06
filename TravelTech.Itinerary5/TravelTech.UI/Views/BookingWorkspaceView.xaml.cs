@@ -30,24 +30,13 @@ public partial class BookingWorkspaceView : UserControl
     private void LoadBooking(string? pnr = null)
     {
         var booking = _provider.GetBooking(pnr ?? "");
-
-        //MessageBox.Show(
-        //    $"TicketHasBeenIssued = {booking?.TicketHasBeenIssued}\n" +
-        //    $"ETicketExists = {booking?.ETicketExists}");
-        //
-        //var sw = Stopwatch.StartNew();
-        //
-        //var booking = _provider.GetBooking(pnr ?? "");
-        //
-        //sw.Stop();
-        //
-        //MessageBox.Show($"GetBooking = {sw.ElapsedMilliseconds} ms");
+                
 
         if (booking == null)
-{
-    MessageBox.Show($"PNR {pnr} not found.");
-    return;
-}
+            {
+                MessageBox.Show($"PNR {pnr} not found.");
+                return;
+            }
 
         PassengersPanel.Children.Clear();
 
@@ -96,11 +85,7 @@ public partial class BookingWorkspaceView : UserControl
 
         var journeys = journeyEngine.BuildJourneys(booking);
 
-        MessageBox.Show(
-            string.Join("\n",
-                booking.Segments.Select(s =>
-                    $"{s.FromAirport}->{s.ToAirport} | Return={s.IsFirstReturnSegment} | Conn={s.IsConnection}")));
-
+        
         foreach (var journey in journeys)
         {
             foreach (var segment in journey.Segments)
@@ -121,11 +106,13 @@ public partial class BookingWorkspaceView : UserControl
                 flightCard.SetData(
                     _referenceEngine.GetAirlineName(segment.MarketingAirline),
                     segment.FlightNumber,
-                    segment.FromAirport,
-                    segment.ToAirport,
+                    //segment.FromAirport,
+                    segment.DisplayFromAirport,
+                    //segment.ToAirport,
+                    segment.DisplayToAirport,
                     segment.DepartureTime.ToString("dd MMM yyyy\nHH:mm"),
                     segment.ArrivalTime.ToString("dd MMM yyyy\nHH:mm"),
-                    segment.BookingClass,
+                    segment.DisplayBookingClass,
                     segment.Status,
                     segment.Aircraft,
                     segment.DepartureTerminal,

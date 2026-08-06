@@ -40,6 +40,9 @@ namespace TravelTech.Smartpoint
                 case "A":
                     return "AIRPORT CONTROL";
 
+                case "HK": case "KK": 
+                    return "OPEN";
+
                 // Full coupon statuses from HTE
                 case "OPEN":
                 case "USED":

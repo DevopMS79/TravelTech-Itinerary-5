@@ -1,5 +1,6 @@
 ﻿using System.IO;
 using System.Text.Json;
+using TravelTech.Core.Converters;
 
 using TravelTech.Core.Bridge.Models;
 using TravelTech.Core.Mappers;
@@ -22,19 +23,34 @@ public class BridgeImportService
         if (!File.Exists(BridgeFile))
             return null;
 
-        string json = File.ReadAllText(BridgeFile);
+        try
+        {
+            string json = File.ReadAllText(BridgeFile);
 
-        var document =
-            JsonSerializer.Deserialize<BridgeDocument>(
-                json,
-                new JsonSerializerOptions
-                {
-                    PropertyNameCaseInsensitive = true
-                });
+            var options = new JsonSerializerOptions
+            {
+                PropertyNameCaseInsensitive = true
+            };
+            // Add converters that tolerate empty/invalid date strings and common formats
+            options.Converters.Add(new NullableDateTimeConverter());
+            options.Converters.Add(new DateTimeConverter());
 
-        if (document == null)
+            var document = JsonSerializer.Deserialize<BridgeDocument>(json, options);
+
+            if (document == null)
+                return null;
+
+            return BridgeContractMapper.Map(document);
+        }
+        catch (JsonException)
+        {
+            // JSON parse error; consider logging the file contents for diagnosis
             return null;
-
-        return BridgeContractMapper.Map(document);
+        }
+        catch (IOException)
+        {
+            // I/O error reading file
+            return null;
+        }
     }
 }

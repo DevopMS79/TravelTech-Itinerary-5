@@ -1,5 +1,7 @@
 ﻿using TravelTech.Core.Bridge.Models;
 using TravelTech.Shared.DTOs;
+//using TravelTech.Smartpoint.Bridge.Models;
+
 
 namespace TravelTech.Core.Mappers;
 
@@ -79,13 +81,19 @@ public static class BridgeContractMapper
 
                     BookingClass = segment.BookingClass,
 
+                    CabinClassName = segment.CabinClassName,
+
                     Status = segment.Status,
 
                     Aircraft = segment.Aircraft,
 
-                    FromAirport = segment.FromAirport,
+                    FromAirport = segment.FromAirport,                    
 
+                    FromAirportName = segment.FromAirportName,
+                    
                     ToAirport = segment.ToAirport,
+
+                    ToAirportName = segment.ToAirportName,
 
                     DepartureTerminal = segment.DepartureTerminal,
 
@@ -101,7 +109,10 @@ public static class BridgeContractMapper
                             ? arrival
                             : DateTime.MinValue
                 });
+
         }
+
+
 
         // ----------------------------------------------------
         // Contacts
@@ -187,13 +198,25 @@ public static class BridgeContractMapper
 
                     Airline = ticket.Airline,
 
-                    Status = ticket.Status
+                    Status = ticket.Status,
+
+                    CarrierCode = ticket.Segment?.CarrierCode ?? "",
+
+                    FlightNumber = ticket.Segment?.FlightNumber ?? 0,
+
+                    OriginAirport = ticket.Segment?.OriginAirport ?? "",
+
+                    DestinationAirport = ticket.Segment?.DestinationAirport ?? "",
+
+                    HasConjuctionTicket = ticket.TicketDetails?.HasConjuctionTicket ?? false,
+
+                    LastTicketNumber = ticket.TicketDetails?.LastTicketNumber ?? ""
                 });
         }
 
 
 
         return contract;
-        
+
     }
 }

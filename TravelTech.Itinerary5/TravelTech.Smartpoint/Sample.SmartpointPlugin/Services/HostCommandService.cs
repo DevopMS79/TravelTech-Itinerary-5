@@ -11,12 +11,7 @@ namespace TravelTech.Smartpoint.Services
         public ReadOnlyCollection<string> Execute(string command)
         {
             var te = UIHelper.Instance.CurrentTEControl;
-
-            var typeName = te?.Connection?.CommunicationFactory == null
-                ? "CommunicationFactory = NULL"
-                : te.Connection.CommunicationFactory.GetType().FullName;
-
-            System.Windows.MessageBox.Show(typeName);
+                                    
 
             if (te?.Connection?.CommunicationFactory == null)
             {

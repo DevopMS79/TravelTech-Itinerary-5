@@ -17,7 +17,9 @@ namespace TravelTech.Smartpoint.Services
         public ETicketRetrievalResponse GetTicket(string ticketNumber)
         {
             if (string.IsNullOrWhiteSpace(ticketNumber))
-                throw new ArgumentNullException(nameof(ticketNumber));
+            {               
+                return null;
+            }
 
             // Normalize conjunction ticket numbers.
             int dashIndex = ticketNumber.IndexOf('-');
@@ -57,7 +59,20 @@ namespace TravelTech.Smartpoint.Services
 
             var response = factory.GetETicketRetrievalMods(request);
 
-            if (response != null)
+            // Only cache genuinely successful responses. A response can be
+            // non-null but still represent a host-side failure (e.g. wrong
+            // PCC emulation -> "RESTRICTED", or a since-corrected error) -
+            // response.TicketDetails is null and/or ErrorCode is set in
+            // that case. Caching those would permanently poison this
+            // ticket number for the rest of the plugin's lifetime, even
+            // after the underlying problem (e.g. wrong PCC) is fixed and a
+            // fresh call would succeed.
+            bool isUsableResponse =
+                response != null &&
+                response.TicketDetails != null &&
+                string.IsNullOrEmpty(response.ErrorCode);
+
+            if (isUsableResponse)
             {
                 _cache[ticketNumber] = response;
 
@@ -66,8 +81,24 @@ namespace TravelTech.Smartpoint.Services
                     DumpSdkResponse(response);
                 }
             }
+            else if (response != null && EnableSdkDiagnostics)
+            {
+                Debug.WriteLine(
+                    "SDK RESPONSE NOT CACHED (error/empty) : " +
+                    ticketNumber + " | ErrorCode=" + response.ErrorCode +
+                    " ErrorMessage=" + response.ErrorMessage);
+            }
 
             return response;
+        }
+
+        // Call this once at the start of each fresh itinerary build (not
+        // per-ticket) to guard against cross-run staleness - e.g. a ticket
+        // that was voided, reissued, or exchanged between two separate TT5
+        // runs in the same SmartPoint session.
+        public static void ClearCache()
+        {
+            _cache.Clear();
         }
 
         private static void DumpSdkResponse(

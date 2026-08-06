@@ -16,6 +16,8 @@ namespace TravelTech.Smartpoint.Bridge.Models
 
         public string BookingClass { get; set; }
 
+        public string CabinClassName { get; set; }
+
         public string Status { get; set; }
 
         public string Aircraft { get; set; }
@@ -24,13 +26,13 @@ namespace TravelTech.Smartpoint.Bridge.Models
 
         public string FromAirportName { get; set; }
 
-        public string FromCity { get; set; }
-
-        public string FromCountry { get; set; }
-
         public string ToAirport { get; set; }
 
         public string ToAirportName { get; set; }
+
+        public string FromCity { get; set; }
+
+        public string FromCountry { get; set; }        
 
         public string ToCity { get; set; }
 

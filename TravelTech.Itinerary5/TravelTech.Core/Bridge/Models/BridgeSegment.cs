@@ -16,13 +16,19 @@ namespace TravelTech.Core.Bridge.Models
 
         public string BookingClass { get; set; }
 
+        public string CabinClassName { get; set; }
+
         public string Status { get; set; }
 
         public string Aircraft { get; set; }
 
         public string FromAirport { get; set; }
 
+        public string FromAirportName { get; set; }
+
         public string ToAirport { get; set; }
+
+        public string ToAirportName { get; set; }
 
         public string DepartureTerminal { get; set; }
 

@@ -2,6 +2,7 @@
 {
     using System;
     using System.Collections.Generic;
+    using System.Diagnostics;
     using System.Linq;
     using System.Text.RegularExpressions;
     using System.Windows;
@@ -76,7 +77,7 @@
         private void OnBookingFileDisplayedHandler(object sender, BookingFileDisplayedEventArgs e)
         {
             _bookingService.SetCurrentBooking(e.BookingFile);
-
+                        
             
             var pnrViewer = sender as PnrViewerControl;
             SetWeatherPopup(e.BookingFile, pnrViewer);

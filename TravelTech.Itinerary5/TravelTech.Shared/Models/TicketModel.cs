@@ -35,6 +35,22 @@ public class TicketModel
     public string Status { get; set; } = "";
 
     // ============================================================
+    // Flight / Conjunction (which coupon this row actually covers)
+    // ============================================================
+
+    public string CarrierCode { get; set; } = "";
+
+    public int FlightNumber { get; set; }
+
+    public string OriginAirport { get; set; } = "";
+
+    public string DestinationAirport { get; set; } = "";
+
+    public bool HasConjuctionTicket { get; set; }
+
+    public string LastTicketNumber { get; set; } = "";
+
+    // ============================================================
     // Financial
     // ============================================================
 
@@ -55,4 +71,12 @@ public class TicketModel
 
     public string DisplayTicket =>
         $"{PlatingCarrier} {TicketNumber}".Trim();
+
+    public string DisplayFlight =>
+        string.IsNullOrWhiteSpace(CarrierCode)
+            ? ""
+            : $"{CarrierCode}{FlightNumber} {OriginAirport}-{DestinationAirport}";
+
+    public string ConjunctionLabel =>
+        HasConjuctionTicket ? "Conjunction" : "";
 }

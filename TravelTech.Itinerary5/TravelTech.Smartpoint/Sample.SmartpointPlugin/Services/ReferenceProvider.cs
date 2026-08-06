@@ -9,6 +9,9 @@ namespace TravelTech.Smartpoint.Services
     {
         private readonly CacheDataset _cache;
 
+        // TEMP DIAGNOSTIC
+        public int EquipmentTypeCacheCount => _cache.EquipmentType.Count();
+
         public ReferenceProvider()
         {
             _cache = new CacheDataset();
@@ -89,6 +92,36 @@ namespace TravelTech.Smartpoint.Services
                 Code = equipment.Code,
                 Name = equipment.ShortName
             };
+        }
+
+        // Fare-class-to-cabin mapping is airline-specific (e.g. "T" can be
+        // Economy on one carrier and something else on another), so this table
+        // is keyed by both the booking class code and the carrier - not just
+        // the code alone.
+        public string GetCabinClassName(string carrierCode, string bookingClassCode)
+        {
+            if (string.IsNullOrWhiteSpace(bookingClassCode))
+                return null;
+
+            bookingClassCode = bookingClassCode.Trim().ToUpperInvariant();
+
+            var match = _cache.CabinClass.FirstOrDefault(c =>
+                c.Code == bookingClassCode &&
+                (string.IsNullOrWhiteSpace(carrierCode) ||
+                 string.Equals(
+                     c.AirlineCode, carrierCode,
+                     StringComparison.OrdinalIgnoreCase)));
+
+            // Fall back to a carrier-agnostic match if nothing was found for this
+            // specific airline - some tables carry a generic/blank AirlineCode
+            // row as a default.
+            if (match == null)
+            {
+                match = _cache.CabinClass.FirstOrDefault(c =>
+                    c.Code == bookingClassCode);
+            }
+
+            return match?.Description;
         }
     }
 }

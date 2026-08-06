@@ -10,6 +10,7 @@ using Travelport.TravelData;
 using Travelport.TravelData.UniversalApiAir;
 using TravelTech.Smartpoint.Bridge.Models;
 using TravelTech.Smartpoint.Bridge.Parsers;
+using TravelTech.Smartpoint.Bridge.Parsing;
 using TravelTech.Smartpoint.Bridge.Services;
 using TravelTech.Smartpoint.Services;
 
@@ -21,10 +22,12 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
         {
             var document = new BridgeDocument();
 
-                        
+
 
             var references = new ReferenceProvider();
-                        
+
+            var availabilityService = new SdkAvailabilityService();
+
             // --------------------------------------------------------4
             // Booking
             // --------------------------------------------------------
@@ -55,7 +58,7 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
             // --------------------------------------------------------
             // Ticket Number Lookup
             // --------------------------------------------------------
-                        
+
             var ticketLookup = bookingFile.FiledFares
                 .SelectMany(q => q.AdditionalPassengerInformation)
                 .Where(p => p.Passenger != null)
@@ -90,7 +93,7 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
             // --------------------------------------------------------
 
             // Filed Fare tickets
-                        
+
             foreach (var fare in bookingFile.FiledFares)
             {
                 foreach (var info in fare.AdditionalPassengerInformation)
@@ -119,7 +122,7 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                          s.Code == "TKNE" &&
                          !string.IsNullOrWhiteSpace(s.Text)))
             {
-                
+
                 string ticketNumber = ExtractTicketNumber(ssr.Text);
 
                 int coupon = 0;
@@ -132,7 +135,7 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                 }
 
                 foreach (var passenger in ssr.Passengers)
-                {                    
+                {
                     document.Tickets.Add(new BridgeTicket
                     {
                         TicketNumber = ticketNumber,
@@ -144,9 +147,9 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                         SegmentNumber = ssr.Segment.SegmentNumber,
 
                         Airline = ssr.Segment?.Carrier?.ToString() ?? "",
-                        
-                        Status = ssr.StatusCode
-                    });                                                            
+
+                        Status = TicketStatusMapper.Map(ssr.StatusCode)
+                    });
                 }
             }
 
@@ -173,13 +176,15 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
             var hteLookup = HteParser.Parse(hteLines);
 
             var couponLookup = HteCouponParser.Parse(hteLines);
-            
+
             var teCommands = HteCommandParser.Parse(hteLines);
 
             bool hteIsDirectTicket =
                 hteLines.Any(l =>
                     l.IndexOf("TKT:", StringComparison.OrdinalIgnoreCase) >= 0);
 
+            Debug.WriteLine("hteIsDirectTicket = " + hteIsDirectTicket);
+            Debug.WriteLine("TE COMMAND COUNT = " + teCommands.Count);
 
             if (!hteIsDirectTicket)
             {
@@ -194,6 +199,7 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                     loop++;
 
                     Debug.WriteLine($"Executing {te.Command} for Ticket {te.TicketNumber}");
+                    Debug.WriteLine("TE LOOP TICKET = " + te.TicketNumber);
 
                     ReadOnlyCollection<string> teLines;
 
@@ -204,13 +210,38 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                     }
                     catch (Exception ex)
                     {
-                        Debug.WriteLine($"FAILED EXECUTING {te.Command}");
+                        Debug.WriteLine("FAILED EXECUTING " + te.Command);
                         Debug.WriteLine(ex.ToString());
-                        continue;
+                        throw;                        
                     }
-                    
+
+                    //throw new InvalidOperationException("REACHED SDK BLOCK");
+
+                    // Retrieve SDK ticket for this TE ticket
+                    var sdkService = new SdkTicketRetrievalService();
+
+                    var sdkResponse = sdkService.GetTicket(te.TicketNumber);
+
+                    // Map SDK response into Bridge models
+                    List<BridgeTicket> sdkBridgeTickets = null;
+
+                    if (sdkResponse != null)
+                    {
+                        Debug.WriteLine("BEFORE MAP");
+
+                        var sdkBridgeMapper = new SdkBridgeMapper();
+
+                        sdkBridgeTickets = sdkBridgeMapper.Map(
+                            sdkResponse,
+                            te.TicketNumber);
+
+                        Debug.WriteLine("AFTER MAP");
+                    }
+
                     var teCouponLookup = HteCouponParser.Parse(teLines);
                     var teCouponDetails = HteCouponParser.ParseDetailed(teLines);
+
+                    var conjunctionOwners = ConjunctionResolver.Parse(teLines);
 
                     var htdTickets = HtdParser.ParseDetailed(teLines);
                     Debug.WriteLine("HTD Tickets Parsed = " + htdTickets.Count);
@@ -220,11 +251,11 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
 
                     var referenceTickets = ReferenceDataEngine.Build(htdTickets, hsrTickets, teCouponDetails);
 
-                    
+
                     // Locate the identity that owns this HTE ticket
 
                     var normalizedTicket = TicketIdentityResolver.NormalizeTicket(te.TicketNumber);
-                                        
+
                     var identity = TicketIdentityResolver.FindByBaseTicket(
                         identities,
                         normalizedTicket);
@@ -242,20 +273,41 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                     {
                         // Remember the HTE alias
                         TicketIdentityResolver.AddHteTicket(identity, te.TicketNumber);
+
+                        // A conjunction ticket set spans multiple physical
+                        // documents (e.g. ...801 and ...802). Build() groups
+                        // document.Tickets by EXACT ticket number, so each
+                        // document currently becomes its own separate,
+                        // unlinked identity - nothing tells it they belong
+                        // together. conjunctionOwners already knows every
+                        // distinct document number in this set (derived from
+                        // the raw *TE text), so register each one as an
+                        // alias of this identity. Without this, matchingTickets
+                        // below only ever finds the document te.TicketNumber
+                        // happened to be retrieved for, and every other
+                        // document in the conjunction set is silently skipped.
+                        foreach (var docTicketNumber in conjunctionOwners
+                            .Select(o => o.TicketNumber)
+                            .Where(n => !string.IsNullOrWhiteSpace(n))
+                            .Distinct(StringComparer.OrdinalIgnoreCase))
+                        {
+                            TicketIdentityResolver.AddHteTicket(identity, docTicketNumber);
+                        }
                     }
 
-                    foreach (var detail in teCouponDetails)
-                    {                        
-
-                        if (identity == null)
-                            break;
-
-                        if (!string.IsNullOrWhiteSpace(detail.ExchangedFor))
-                            identity.BaseTickets.Add(TicketIdentityResolver.NormalizeTicket(detail.ExchangedFor));
-
-                        if (!string.IsNullOrWhiteSpace(detail.OriginalIssue))
-                            identity.BaseTickets.Add(TicketIdentityResolver.NormalizeTicket(detail.OriginalIssue));
-                    }
+                    // NOTE: previously this loop also added detail.ExchangedFor
+                    // and detail.OriginalIssue into identity.BaseTickets. That
+                    // conflates two different relationships: "another
+                    // document of the SAME conjunction ticket" (which
+                    // conjunctionOwners already handles above) vs. "a
+                    // completely different, earlier ticket that this one was
+                    // reissued from" (a separate transaction with its own,
+                    // independent coupon numbering). Merging the latter into
+                    // this identity caused unrelated tickets - each with
+                    // their own coupon 1/2/4 - to collide during matching.
+                    // ExchangedFor/OriginalIssue are still recorded per-ticket
+                    // below (for display) - they just no longer affect which
+                    // tickets get merged together for coupon/segment matching.
 
 
                     // Resolve all bridge tickets belonging to this identity
@@ -263,16 +315,91 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                         .Where(t => identity != null &&
                                     TicketIdentityResolver.Matches(identity, t.TicketNumber))
                         .ToList();
-                    
+
+                    Debug.WriteLine(
+                        "IDENTITY FOUND = " + (identity != null));
+
+                    Debug.WriteLine(
+                        "MATCH COUNT = " + matchingTickets.Count);
+
+                    // Backfill any coupon that conjunctionOwners (built from
+                    // the real *TE text) knows about but that has no
+                    // document.Tickets row at all. document.Tickets is
+                    // originally seeded from TKNE SSR remarks - one row per
+                    // remark - so a real coupon on a conjunction document
+                    // can simply have no corresponding row if the PNR never
+                    // carried a TKNE remark for it. Without this, that
+                    // coupon silently disappears from the itinerary even
+                    // though the host clearly reports it.
+
+                    string samplePassengerName = matchingTickets
+                        .Select(t => t.PassengerName)
+                        .FirstOrDefault(n => !string.IsNullOrWhiteSpace(n)) ?? "";
+
+                    // When identity is null (e.g. an earlier, non-conjunction ticket like
+                    // 2293006400286 that never got a document.Tickets seed row), matchingTickets
+                    // is empty here, so there's nothing to source a passenger name from. The raw
+                    // *TE text always carries "TKT: ... NAME: LAST/FIRST" on its own header line
+                    // regardless - fall back to that instead of leaving backfilled rows blank.
+
+                    if (string.IsNullOrWhiteSpace(samplePassengerName))
+                    {
+                        samplePassengerName = ExtractPassengerNameFromTeLines(teLines);
+                    }
+
+                    foreach (var owner in conjunctionOwners)
+                    {
+                        bool alreadyExists = matchingTickets.Any(t =>
+                            t.Coupon == owner.CouponNumber &&
+                            string.Equals(
+                                TicketIdentityResolver.NormalizeTicket(t.TicketNumber),
+                                TicketIdentityResolver.NormalizeTicket(owner.TicketNumber),
+                                StringComparison.OrdinalIgnoreCase));
+
+                        if (alreadyExists)
+                            continue;
+
+                        var backfilled = new BridgeTicket
+                        {
+                            TicketNumber = owner.TicketNumber,
+                            PassengerName = samplePassengerName,
+                            Coupon = owner.CouponNumber,
+                            Airline = bookingFile.AirSegments
+                                .Select(s => s.Carrier.ToString())
+                                .FirstOrDefault(name =>
+                                    name.StartsWith(owner.CarrierCode, StringComparison.OrdinalIgnoreCase))
+                                ?? owner.CarrierCode,
+                            Status = ""
+                        };
+
+                        document.Tickets.Add(backfilled);
+                        matchingTickets.Add(backfilled);
+                    }
+
                     ApplyCouponStatuses(
                         matchingTickets,
                         teCouponLookup,
                         document.Tickets);
 
                     foreach (var detail in teCouponDetails)
-                    {                        
+                    {
 
-                        foreach (var ticket in matchingTickets.Where(t => t.Coupon == detail.Coupon))
+                        var ticket = matchingTickets.FirstOrDefault(t =>
+                            t.Coupon == detail.Coupon &&
+                            string.Equals(
+                                TicketIdentityResolver.NormalizeTicket(t.TicketNumber),
+                                TicketIdentityResolver.NormalizeTicket(detail.TicketNumber),
+                                StringComparison.OrdinalIgnoreCase));
+
+                        if (ticket == null)
+                        {
+                            ticket = FindMatchingTicket(
+                                matchingTickets,
+                                detail.Coupon);
+                        }
+
+                        if (ticket == null)
+                            continue;
                         {
                             if (!string.IsNullOrWhiteSpace(detail.OriginalIssue))
                                 ticket.OriginalIssue = detail.OriginalIssue;
@@ -282,10 +409,73 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
 
                             if (!string.IsNullOrWhiteSpace(detail.RecordLocator))
                                 ticket.RecordLocator = detail.RecordLocator;
+
+                            //var mergeSdkService = new SdkTicketRetrievalService();
+                            //
+                            //var mergeSdkResponse = mergeSdkService.GetTicket(ticket.TicketNumber);
+                            //
+                            //if (mergeSdkResponse != null)
+                            //{
+                            //    var sdkBridgeMapper = new SdkBridgeMapper();
+                            //
+                            //    var mergeSdkBridgeTickets = sdkBridgeMapper.Map(mergeSdkResponse);
+                            //
+                            //    var sdkTicket = mergeSdkBridgeTickets.FirstOrDefault(t =>
+                            //        t.Coupon == ticket.Coupon);
+                            //                                    
+                            //
+                            //    if (sdkTicket != null)
+                            //    {
+                            //        ticket.TicketDetails = sdkTicket.TicketDetails;
+                            //        ticket.Segment = sdkTicket.Segment;
+                            //        ticket.ExchangeTickets = sdkTicket.ExchangeTickets;
+                            //    }
+                            //}
+
+                            var sdkTicket = FindMatchingSdkTicket(
+                                sdkBridgeTickets,
+                                ticket,
+                                conjunctionOwners);
+
+                            // Temporary fallback for conjunction tickets
+                            if (sdkTicket == null &&
+                                sdkBridgeTickets != null)
+                            {
+                                sdkTicket = sdkBridgeTickets.FirstOrDefault(x =>
+                                    x.Coupon == ticket.Coupon &&
+                                    x.Segment != null &&
+                                    string.Equals(
+                                        x.Segment.CarrierCode,
+                                        detail.Airline,
+                                        StringComparison.OrdinalIgnoreCase) &&
+                                    x.Segment.FlightNumber.ToString("0000") ==
+                                        detail.FlightNumber.PadLeft(4, '0'));
+                            }
+
+                            if (sdkTicket != null)
+                            {
+                                ticket.TicketDetails = sdkTicket.TicketDetails;
+                                ticket.Segment = sdkTicket.Segment;
+                                ticket.ExchangeTickets = sdkTicket.ExchangeTickets;
+                            }
                         }
+                        
                     }
                 }
+
+                Debug.WriteLine("===== DOCUMENT TICKETS =====");
+
+                foreach (var t in document.Tickets)
+                {
+                    Debug.WriteLine(
+                        $"Ticket=[{t.TicketNumber}]  " +
+                        $"Coupon={t.Coupon}  " +
+                        $"Passenger=[{t.PassengerName}]  " +
+                        $"Segment=[{(t.Segment == null ? "NULL" : $"{t.Segment.CarrierCode}{t.Segment.FlightNumber}")}]");
+                }
             }
+
+            Debug.WriteLine("hteIsDirectTicket = " + hteIsDirectTicket);
 
             if (hteIsDirectTicket)
             {
@@ -322,14 +512,51 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                     }
                 }
 
-                var matchingTickets = document.Tickets
-                    .Where(t => string.Equals(
-                        t.TicketNumber,
-                        ticketNumber,
-                        StringComparison.OrdinalIgnoreCase))
+                var directTicketNumbers = directCouponDetails
+                    .Select(x => TicketIdentityResolver.NormalizeTicket(x.TicketNumber))
+                    .Distinct(StringComparer.OrdinalIgnoreCase)
                     .ToList();
 
-                if (!matchingTickets.Any())
+                var matchingTickets = document.Tickets
+                    .Where(t =>
+                        directTicketNumbers.Contains(
+                            TicketIdentityResolver.NormalizeTicket(t.TicketNumber),
+                            StringComparer.OrdinalIgnoreCase))
+                    .ToList();
+
+                bool isConjunctionDirectTicket =
+                    directTicketNumbers.Count > 1;
+
+
+                if (isConjunctionDirectTicket)
+                {
+                    foreach (var detail in directCouponDetails)
+                    {
+                        bool exists = matchingTickets.Any(t =>
+                        t.Coupon == detail.Coupon &&
+                        string.Equals(
+                            TicketIdentityResolver.NormalizeTicket(t.TicketNumber),
+                            TicketIdentityResolver.NormalizeTicket(detail.TicketNumber),
+                            StringComparison.OrdinalIgnoreCase));
+
+                        if (exists)
+                            continue;
+
+                        var backfilled = new BridgeTicket
+                        {
+                            TicketNumber = TicketIdentityResolver.NormalizeTicket(detail.TicketNumber),
+                            PassengerName = passengerName,
+                            Airline = bookingFile.AirSegments.FirstOrDefault()?.Carrier.ToString() ?? "",
+                            Coupon = detail.Coupon,
+                            SegmentNumber = detail.Coupon
+                        };
+
+                        document.Tickets.Add(backfilled);
+                        matchingTickets.Add(backfilled);
+                    }
+                }
+
+                if (!matchingTickets.Any() && directCouponDetails.Count == 0)
                 {
                     var template = new BridgeTicket
                     {
@@ -343,21 +570,124 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                     matchingTickets.Add(template);
                 }
 
-                ApplyCouponStatuses(
-                    matchingTickets,
-                    directCouponLookup,
-                    document.Tickets);
+                Debug.WriteLine("===== DIRECT COUPON LOOKUP =====");
+
+                foreach (var kv in directCouponLookup)
+                {
+                    Debug.WriteLine($"Coupon={kv.Key} Status={kv.Value}");
+                }
+
+                //ApplyCouponStatuses(
+                //    matchingTickets,
+                //    directCouponLookup,
+                //    document.Tickets);
 
                 foreach (var detail in directCouponDetails)
                 {
-                    var ticket = matchingTickets.FirstOrDefault(t => t.Coupon == detail.Coupon);
+                    Debug.WriteLine(
+                        $"DETAIL: Ticket={detail.TicketNumber} Coupon={detail.Coupon} Status={detail.Status}");
+
+                    var ticket = matchingTickets.FirstOrDefault(t =>
+                        t.Coupon == detail.Coupon &&
+                        string.Equals(
+                            TicketIdentityResolver.NormalizeTicket(t.TicketNumber),
+                            TicketIdentityResolver.NormalizeTicket(detail.TicketNumber),
+                            StringComparison.OrdinalIgnoreCase));
+
+                    if (ticket != null)
+                    {
+                        Debug.WriteLine(
+                            $"DIRECT STATUS: Ticket={detail.TicketNumber} Coupon={detail.Coupon} Status={detail.Status}");
+                        ticket.Status = TicketStatusMapper.Map(detail.Status);
+                    }
+                }
+
+                Debug.WriteLine("===== STATUS AFTER APPLY =====");
+
+                foreach (var t in matchingTickets)
+                {
+                    Debug.WriteLine(
+                        $"{t.TicketNumber} CPN={t.Coupon} STATUS={t.Status}");
+                }
+
+
+                // Retrieve SDK ticket once for the direct HTE ticket
+                var sdkService = new SdkTicketRetrievalService();
+
+                var sdkResponse = sdkService.GetTicket(ticketNumber);
+
+                List<BridgeTicket> sdkBridgeTickets = null;
+
+                if (sdkResponse != null)
+                {
+                    var sdkBridgeMapper = new SdkBridgeMapper();
+
+                    sdkBridgeTickets = sdkBridgeMapper.Map(
+                        sdkResponse,
+                        ticketNumber);
+                }
+
+                Debug.WriteLine("===== MATCHING TICKETS =====");
+
+                foreach (var t in matchingTickets)
+                {
+                    Debug.WriteLine(
+                        $"{t.TicketNumber}  Coupon={t.Coupon}  Segment={t.SegmentNumber}");
+}
+
+                foreach (var detail in directCouponDetails)
+                {
+                    Debug.WriteLine(
+                        $"DETAIL -> Ticket={detail.TicketNumber} Coupon={detail.Coupon} Flight={detail.Airline}{detail.FlightNumber}");
+
+                    var ticket = matchingTickets.FirstOrDefault(t =>
+                        t.Coupon == detail.Coupon &&
+                        string.Equals(
+                            TicketIdentityResolver.NormalizeTicket(t.TicketNumber),
+                            TicketIdentityResolver.NormalizeTicket(detail.TicketNumber),
+                            StringComparison.OrdinalIgnoreCase));
 
                     if (ticket == null)
+                    {
+                        ticket = FindMatchingTicket(
+                            matchingTickets,
+                            detail.Coupon);
+                    }
+
+                    if (ticket == null)
+                    {
+                        Debug.WriteLine("MATCH -> NULL");
                         continue;
+                    }
+
+                    Debug.WriteLine("MATCH -> " + ticket.TicketNumber);
 
                     ticket.OriginalIssue = detail.OriginalIssue;
                     ticket.ExchangedFor = detail.ExchangedFor;
                     ticket.RecordLocator = detail.RecordLocator;
+
+                    if (sdkBridgeTickets != null)
+                    {
+                        var sdkTicket = sdkBridgeTickets.FirstOrDefault(x =>
+                            x.Coupon == ticket.Coupon &&
+                            x.Segment != null &&
+                            string.Equals(
+                                x.Segment.CarrierCode,
+                                detail.Airline,
+                                StringComparison.OrdinalIgnoreCase) &&
+                            x.Segment.FlightNumber.ToString("0000") ==
+                                detail.FlightNumber.PadLeft(4, '0'));
+
+                        if (sdkTicket != null)
+                        {
+                            Debug.WriteLine(
+                                $"SDK MERGE -> Ticket=[{ticket.TicketNumber}] Coupon={ticket.Coupon} Passenger=[{ticket.PassengerName}]");
+
+                            ticket.TicketDetails = sdkTicket.TicketDetails;
+                            ticket.Segment = sdkTicket.Segment;
+                            ticket.ExchangeTickets = sdkTicket.ExchangeTickets;
+                        }
+                    }
                 }
             }
 
@@ -370,7 +700,7 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                     .Where(t => !string.IsNullOrWhiteSpace(t.TicketNumber))
                     .Select(t => t.TicketNumber));
 
-            
+
             // --------------------------------------------------------
             // Passengers
             // --------------------------------------------------------
@@ -382,7 +712,7 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                 string hteKey = HteParser.BuildBookingLookupKey(
                     passenger.LastName,
                     passenger.FirstName);
-                                
+
 
                 if (ticketLookup.TryGetValue(passenger, out var filedFareTicket) &&
                     !string.IsNullOrWhiteSpace(filedFareTicket))
@@ -460,11 +790,55 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                     var teLines = bookingService.GetTeLines(te.Command);
 
                     var teCouponLookup = HteCouponParser.Parse(teLines);
-                                        
+                    var teCouponDetails = HteCouponParser.ParseDetailed(teLines);
+
+                    bool isExchangeTicket = teCouponDetails.Any(d =>
+                        !string.IsNullOrWhiteSpace(d.ExchangedFor) ||
+                        !string.IsNullOrWhiteSpace(d.OriginalIssue));
+
+                    Debug.WriteLine(
+                        $"EXCHANGE TICKET = {isExchangeTicket}");
+
                     ApplyCouponStatuses(
                         new List<BridgeTicket> { ticket },
                         teCouponLookup,
                         document.Tickets);
+
+                    var fallbackSdkService = new SdkTicketRetrievalService();
+
+                    var fallbackSdkResponse = fallbackSdkService.GetTicket(ticket.TicketNumber);
+
+                    if (fallbackSdkResponse != null)
+                    {
+                        var fallbackSdkBridgeMapper = new SdkBridgeMapper();
+
+                        var fallbackSdkBridgeTickets =
+                            fallbackSdkBridgeMapper.Map(
+                                fallbackSdkResponse,
+                                ticket.TicketNumber);
+
+                        var sdkTicket = fallbackSdkBridgeTickets.FirstOrDefault(t =>
+                            t.Coupon == ticket.Coupon);
+
+                        if (sdkTicket != null)
+                        {
+                            ticket.TicketDetails = sdkTicket.TicketDetails;
+                            ticket.Segment = sdkTicket.Segment;
+                            ticket.ExchangeTickets = sdkTicket.ExchangeTickets;
+                        }
+                    }
+
+                    foreach (var detail in teCouponDetails.Where(d => d.Coupon == ticket.Coupon))
+                    {
+                        if (!string.IsNullOrWhiteSpace(detail.OriginalIssue))
+                            ticket.OriginalIssue = detail.OriginalIssue;
+
+                        if (!string.IsNullOrWhiteSpace(detail.ExchangedFor))
+                            ticket.ExchangedFor = detail.ExchangedFor;
+
+                        if (!string.IsNullOrWhiteSpace(detail.RecordLocator))
+                            ticket.RecordLocator = detail.RecordLocator;
+                    }
                 }
             }
 
@@ -474,14 +848,104 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
             // --------------------------------------------------------
 
             var firstReturnSegment = bookingFile.GetAirFirstReturnSegment();
-                        
+
             foreach (var segment in bookingFile.AirSegments)
             {
                 var fromAirport = references.GetAirport(segment.Origin.ToString());
                 var toAirport = references.GetAirport(segment.Destination.ToString());
-                
+
+                // TEMP DIAGNOSTIC - remove once we know why Aircraft is blank.
+                System.Diagnostics.Debug.WriteLine(
+                    $"AIRCRAFT DIAGNOSTIC: Segment={segment.FlightNumber} " +
+                    $"RawEquipmentType=[{segment.EquipmentType?.ToString() ?? "NULL"}] " +
+                    $"CacheEquipmentTypeCount={references.EquipmentTypeCacheCount}");
+
                 var aircraft = references.GetAircraft(segment.EquipmentType?.ToString());
+
+                // NEW: live availability search. Unlike the plain PNR retrieval, this
+                // actually returns equipment type (confirmed via SDK docs) and rides on
+                // the same already-authenticated terminal session as everything else in
+                // this plugin - no separate UniversalAPI credentials needed.
+                //
+                // Availability search is inherently forward-looking - it answers "what's
+                // sellable right now", not "what already flew". Confirmed via testing: a
+                // past-dated segment gets rejected outright by the host (TransactionErrorCode
+                // 25), and even a same-day-but-already-departed segment returns unrelated
+                // connecting flights for the next day instead of the actual booked flight.
+                // So only bother calling this for segments that haven't departed yet -
+                // historical segments just stay blank (DecodeSection/cache fallback below
+                // will also come up empty for those, but at least we skip the
+                // guaranteed-to-fail host round-trip).
+                string availabilityAircraft = "";
+
+                if (segment.StartDateTime.Date >= DateTime.Today)
+                {
+                    try
+                    {
+                        var availabilitySegment =
+                            availabilityService.GetAvailabilitySegment(
+                                segment.Carrier,
+                                segment.FlightNumber.ToString(),
+                                segment.Origin?.ToString(),
+                                segment.Destination?.ToString(),
+                                segment.StartDateTime);
+
+                        if (availabilitySegment?.EquipmentType != null)
+                        {
+                            var availabilityAircraftInfo =
+                                references.GetAircraft(
+                                    availabilitySegment.EquipmentType.ToString());
+
+                            availabilityAircraft =
+                                availabilityAircraftInfo?.Name
+                                ?? availabilitySegment.EquipmentType.ToString();
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        Debug.WriteLine("Availability aircraft lookup failed: " + ex.Message);
+                    }
+                }
+                else
+                {
+                    Debug.WriteLine(
+                        $"AVAILABILITY: skipping past-dated segment " +
+                        $"{segment.FlightNumber} ({segment.StartDateTime:yyyy-MM-dd})");
+                }
+
+                // segment.EquipmentType comes back null for this style of PNR retrieval
+                // (confirmed via the diagnostic above), so the cache lookup above never
+                // has anything to work with. But the SDK's own DecodeSection control -
+                // the thing that renders the segment line in the terminal's PNR display -
+                // decodes Aircraft straight from the AirSegment itself using logic we
+                // don't have access to directly. It's a WPF Span, but we never render
+                // it - we just build one in memory purely to read .Aircraft off it.
                 
+                string decodedAircraft = "";
+                
+                try
+                {
+                    var decodeSection = new DecodeSection(
+                        segment,
+                        showOrigin: false,
+                        showDestination: false,
+                        showAirline: false,
+                        showFlightDetails: false,
+                        showAircraft: true,
+                        showOperatedBy: false,
+                        showTechnicalStops: false);
+                
+                    decodedAircraft = decodeSection.Aircraft ?? "";
+                }
+                catch (Exception ex)
+                {
+                    Debug.WriteLine("DecodeSection aircraft lookup failed: " + ex.Message);
+                }
+                
+                Debug.WriteLine(
+                    $"AIRCRAFT DIAGNOSTIC (DecodeSection): Segment={segment.FlightNumber} " +
+                    $"DecodedAircraft=[{decodedAircraft}]");
+
                 document.Segments.Add(
                     new BridgeSegment
                     {
@@ -496,9 +960,17 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                             ReferenceEquals(segment, firstReturnSegment),
 
                         BookingClass = segment.BookingClass ?? "",
+
+                        CabinClassName = references.GetCabinClassName(
+                            segment.Carrier?.Code, segment.BookingClass) ?? "",
+
                         Status = segment.SegmentStatusCode,
 
-                        Aircraft = aircraft?.Name ?? segment.EquipmentType?.ToString() ?? "",
+                        Aircraft = !string.IsNullOrWhiteSpace(availabilityAircraft)
+                            ? availabilityAircraft
+                            : !string.IsNullOrWhiteSpace(decodedAircraft)
+                                ? decodedAircraft
+                                : (aircraft?.Name ?? segment.EquipmentType?.ToString() ?? ""),
 
                         FromAirport = segment.Origin.ToString(),
                         FromAirportName = fromAirport?.AirportName ?? "",
@@ -515,7 +987,7 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
 
                         DepartureTime = segment.StartDateTime.ToString("yyyy-MM-ddTHH:mm:ss"),
                         ArrivalTime = segment.EndDateTime.ToString("yyyy-MM-ddTHH:mm:ss"),
-                                                
+
                     });
             }
 
@@ -574,15 +1046,15 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
             // Manual SSRs
             // --------------------------------------------------------
 
-            
+
             foreach (var ssr in bookingFile.ManualSsrs)
-            {                
+            {
                 document.Services.Add(
                     new BridgeService
                     {
                         Code = ssr.Code ?? "",
 
-                        Status = ssr.StatusCode ?? "",
+                        Status = TicketStatusMapper.Map(ssr.StatusCode),
 
                         VendorCode = ssr.VendorCode ?? "",
 
@@ -610,9 +1082,35 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
 
             document.Tickets.RemoveAll(t => t.Coupon == 0);
 
+            document.Tickets.RemoveAll(t =>
+                string.Equals(t.Status, "EXCH", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(t.Status, "EXCHANGED", StringComparison.OrdinalIgnoreCase));
+
             return document;
         }
 
+        private static string ExtractPassengerNameFromTeLines(
+            IEnumerable<string> teLines)
+        {
+            if (teLines == null)
+                return "";
+
+            foreach (var line in teLines)
+            {
+                if (string.IsNullOrWhiteSpace(line))
+                    continue;
+
+                var m = System.Text.RegularExpressions.Regex.Match(
+                    line,
+                    @"NAME:\s*(.+?)\s*$",
+                    System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+
+                if (m.Success)
+                    return m.Groups[1].Value.Trim();
+            }
+
+            return "";
+        }
         private static string ExtractTicketNumber(string text)
         {
             if (string.IsNullOrWhiteSpace(text))
@@ -626,6 +1124,111 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
             return text;
         }
 
+        private static BridgeTicket FindMatchingTicket(
+            IEnumerable<BridgeTicket> tickets,
+            int coupon)
+        {
+            if (tickets == null)
+                return null;
+
+            return tickets.FirstOrDefault(t => t.Coupon == coupon);
+        }
+
+        // Matches an SDK-derived coupon back to the correct document-level
+        // ticket. Plain coupon-number matching breaks down for conjunction
+        // tickets because coupon numbers restart at 1 on every physical
+        // document - so "coupon 1" can mean two completely different
+        // flights depending on which document it's printed on.
+        //
+        // conjunctionOwners (built by ConjunctionResolver from the raw *TE
+        // text) tells us, for a given carrier/flight/route/coupon
+        // combination, which physical document it actually belongs to. We
+        // use that as the tiebreaker whenever more than one SDK candidate
+        // shares the target's coupon number.
+        private static BridgeTicket FindMatchingSdkTicket(
+            List<BridgeTicket> sdkBridgeTickets,
+            BridgeTicket targetTicket,
+            List<ConjunctionCouponOwner> conjunctionOwners)
+        {
+            if (sdkBridgeTickets == null || targetTicket == null)
+                return null;
+
+            var candidates = sdkBridgeTickets
+                .Where(t => t.Coupon == targetTicket.Coupon)
+                .ToList();
+
+            if (candidates.Count == 0)
+                return null;
+
+            // Only one candidate - no ambiguity, no need to consult the
+            // conjunction owner map.
+            if (candidates.Count == 1)
+                return candidates[0];
+
+            Debug.WriteLine("===== SDK CANDIDATES =====");
+
+            foreach (var c in candidates)
+            {
+                Debug.WriteLine(
+                    $"{c.TicketNumber} | " +
+                    $"{c.Coupon} | " +
+                    $"{c.Segment?.CarrierCode} | " +
+                    $"{c.Segment?.FlightNumber} | " +
+                    $"{c.Segment?.OriginAirport}-{c.Segment?.DestinationAirport}");
+            }
+
+            Debug.WriteLine("==========================");
+
+            string targetTicketNumber =
+                TicketIdentityResolver.NormalizeTicket(targetTicket.TicketNumber);
+
+            Debug.WriteLine(
+                $"DISAMBIGUATE: target={targetTicketNumber} coupon={targetTicket.Coupon} candidates={candidates.Count}");
+
+            foreach (var candidate in candidates)
+            {
+                if (candidate.Segment == null)
+                {
+                    Debug.WriteLine("  candidate has NULL Segment - skipping");
+                    continue;
+                }
+
+                var owner = ConjunctionResolver.FindOwner(
+                    conjunctionOwners,
+                    candidate.Segment.CarrierCode,
+                    candidate.Segment.FlightNumber,
+                    candidate.Segment.OriginAirport,
+                    candidate.Segment.DestinationAirport,
+                    candidate.Coupon);
+
+                Debug.WriteLine(
+                    $"  candidate {candidate.Segment.CarrierCode}{candidate.Segment.FlightNumber} " +
+                    $"{candidate.Segment.OriginAirport}-{candidate.Segment.DestinationAirport} " +
+                    $"-> owner={(owner == null ? "NULL" : owner.TicketNumber)}");
+
+                if (owner == null)
+                    continue;
+
+                if (string.Equals(
+                        TicketIdentityResolver.NormalizeTicket(owner.TicketNumber),
+                        targetTicketNumber,
+                        StringComparison.OrdinalIgnoreCase))
+                {
+                    Debug.WriteLine("  -> MATCHED");
+                    return candidate;
+                }
+            }
+
+            Debug.WriteLine("  -> NO MATCH, falling back to candidates[0]");
+
+            // Fallback: couldn't confidently disambiguate. Return the first
+            // candidate rather than nothing, so the itinerary still shows
+            // something instead of a blank ticket - but this is the signal
+            // to go check the raw *TE text if data still looks off for a
+            // conjunction ticket.
+            return candidates[0];
+        }
+
         private static void ApplyCouponStatuses(
             List<BridgeTicket> matchingTickets,
             Dictionary<int, string> couponLookup,
@@ -633,12 +1236,15 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
         {
             foreach (var coupon in couponLookup)
             {
-                var ticket = matchingTickets
-                    .FirstOrDefault(t => t.Coupon == coupon.Key);
+                var ticket = FindMatchingTicket(
+                    matchingTickets,
+                    coupon.Key);
 
                 if (ticket == null)
                 {
-                    var placeholder = matchingTickets.FirstOrDefault(t => t.Coupon == 0);
+                    var placeholder = FindMatchingTicket(
+                        matchingTickets,
+                        0);
 
                     if (placeholder != null)
                     {
