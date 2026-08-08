@@ -43,29 +43,21 @@
                 </Grid.ColumnDefinitions>
 
                 <StackPanel>
-
-                    <TextBlock x:Name="DepartureAirportText"
-                               FontSize="18"
-                               FontWeight="Bold"/>
-
+                    <TextBlock x:Name="DepartureAirportText" FontSize="18" FontWeight="Bold"/>
+                    <TextBlock x:Name="DepartureTerminalText" FontSize="13" Foreground="Gray" Margin="0,5"/>
                     <TextBlock x:Name="DepartureTimeText"/>
-
                 </StackPanel>
 
                 <TextBlock Grid.Column="1"
                            Text="✈"
                            FontSize="28"
                            Margin="20,0"
-                           VerticalAlignment="Center"/>
+                           VerticalAlignment="Top"/>
 
                 <StackPanel Grid.Column="2">
-
-                    <TextBlock x:Name="ArrivalAirportText"
-                               FontSize="18"
-                               FontWeight="Bold"/>
-
+                    <TextBlock x:Name="ArrivalAirportText" FontSize="18" FontWeight="Bold"/>
+                    <TextBlock x:Name="ArrivalTerminalText" FontSize="13" Foreground="Gray" Margin="0,5"/>
                     <TextBlock x:Name="ArrivalTimeText"/>
-
                 </StackPanel>
 
             </Grid>
@@ -98,22 +90,10 @@
                            HorizontalAlignment="Right"
                            FontWeight="SemiBold"/>
 
-                <TextBlock x:Name="DepartureTerminalText"
-                           Grid.Row="1"
-                           FontSize="11"
-                           Foreground="Gray"/>
-
                 <TextBlock x:Name="DurationText"
                            Grid.Row="1"
                            Grid.Column="1"
                            HorizontalAlignment="Center"
-                           FontSize="11"
-                           Foreground="Gray"/>
-
-                <TextBlock x:Name="ArrivalTerminalText"
-                           Grid.Row="1"
-                           Grid.Column="2"
-                           HorizontalAlignment="Right"
                            FontSize="11"
                            Foreground="Gray"/>
 

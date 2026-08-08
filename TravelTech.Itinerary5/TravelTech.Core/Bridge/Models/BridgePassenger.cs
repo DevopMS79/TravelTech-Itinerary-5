@@ -21,5 +21,7 @@ namespace TravelTech.Core.Bridge.Models
         public string TicketNumber { get; set; }
 
         public string Email { get; set; }
+
+        public string FrequentFlyerNumber { get; set; }
     }
 }

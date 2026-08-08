@@ -27,4 +27,12 @@ public class TicketContract
     public bool HasConjuctionTicket { get; set; }
 
     public string LastTicketNumber { get; set; } = "";
+
+    public int BaggageAllowance { get; set; }
+
+    public string BaggageAllowanceCode { get; set; } = "";
+
+    public int BaggageWeightValue { get; set; }
+
+    public string BaggageWeightUnit { get; set; } = "";
 }

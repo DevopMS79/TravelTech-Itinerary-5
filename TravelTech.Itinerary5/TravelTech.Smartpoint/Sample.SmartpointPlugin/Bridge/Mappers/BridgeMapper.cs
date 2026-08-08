@@ -22,8 +22,6 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
         {
             var document = new BridgeDocument();
 
-
-
             var references = new ReferenceProvider();
 
             var availabilityService = new SdkAvailabilityService();
@@ -172,7 +170,7 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                 hteLines = new ReadOnlyCollection<string>(
                     new List<string>());
             }
-
+                        
             var hteLookup = HteParser.Parse(hteLines);
 
             var couponLookup = HteCouponParser.Parse(hteLines);
@@ -235,8 +233,10 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                             sdkResponse,
                             te.TicketNumber);
 
-                        Debug.WriteLine("AFTER MAP");
+                        Debug.WriteLine("AFTER MAP");                        
                     }
+
+
 
                     var teCouponLookup = HteCouponParser.Parse(teLines);
                     var teCouponDetails = HteCouponParser.ParseDetailed(teLines);
@@ -410,28 +410,7 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                             if (!string.IsNullOrWhiteSpace(detail.RecordLocator))
                                 ticket.RecordLocator = detail.RecordLocator;
 
-                            //var mergeSdkService = new SdkTicketRetrievalService();
-                            //
-                            //var mergeSdkResponse = mergeSdkService.GetTicket(ticket.TicketNumber);
-                            //
-                            //if (mergeSdkResponse != null)
-                            //{
-                            //    var sdkBridgeMapper = new SdkBridgeMapper();
-                            //
-                            //    var mergeSdkBridgeTickets = sdkBridgeMapper.Map(mergeSdkResponse);
-                            //
-                            //    var sdkTicket = mergeSdkBridgeTickets.FirstOrDefault(t =>
-                            //        t.Coupon == ticket.Coupon);
-                            //                                    
-                            //
-                            //    if (sdkTicket != null)
-                            //    {
-                            //        ticket.TicketDetails = sdkTicket.TicketDetails;
-                            //        ticket.Segment = sdkTicket.Segment;
-                            //        ticket.ExchangeTickets = sdkTicket.ExchangeTickets;
-                            //    }
-                            //}
-
+                            
                             var sdkTicket = FindMatchingSdkTicket(
                                 sdkBridgeTickets,
                                 ticket,
@@ -624,7 +603,7 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
 
                     sdkBridgeTickets = sdkBridgeMapper.Map(
                         sdkResponse,
-                        ticketNumber);
+                        ticketNumber);                    
                 }
 
                 Debug.WriteLine("===== MATCHING TICKETS =====");
@@ -746,7 +725,7 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                     LastName = passenger.LastName,
                     PassengerType = passenger.PassengerType.ToString(),
                     TicketNumber = ticketNumber,
-                    Email = ""
+                    FrequentFlyerNumber = passenger.FrequentFlyerCards?.FirstOrDefault()?.Number ?? ""
                 };
 
                 document.Passengers.Add(bridgePassenger);
@@ -877,6 +856,8 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                 // will also come up empty for those, but at least we skip the
                 // guaranteed-to-fail host round-trip).
                 string availabilityAircraft = "";
+                string availabilityOriginTerminal = "";
+                string availabilityDestinationTerminal = "";
 
                 if (segment.StartDateTime.Date >= DateTime.Today)
                 {
@@ -900,6 +881,14 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                                 availabilityAircraftInfo?.Name
                                 ?? availabilitySegment.EquipmentType.ToString();
                         }
+
+                        // Same story as EquipmentType above - the plain PNR retrieval doesn't
+                        // carry terminal info either, but the live availability response does
+                        // (confirmed: the raw response XML had StartTerminal/EndTerminal on
+                        // every AvailFlt element).
+                        availabilityOriginTerminal = availabilitySegment?.OriginTerminal ?? "";
+
+                        availabilityDestinationTerminal = availabilitySegment?.DestinationTerminal ?? "";
                     }
                     catch (Exception ex)
                     {
@@ -913,39 +902,7 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                         $"{segment.FlightNumber} ({segment.StartDateTime:yyyy-MM-dd})");
                 }
 
-                // segment.EquipmentType comes back null for this style of PNR retrieval
-                // (confirmed via the diagnostic above), so the cache lookup above never
-                // has anything to work with. But the SDK's own DecodeSection control -
-                // the thing that renders the segment line in the terminal's PNR display -
-                // decodes Aircraft straight from the AirSegment itself using logic we
-                // don't have access to directly. It's a WPF Span, but we never render
-                // it - we just build one in memory purely to read .Aircraft off it.
                 
-                string decodedAircraft = "";
-                
-                try
-                {
-                    var decodeSection = new DecodeSection(
-                        segment,
-                        showOrigin: false,
-                        showDestination: false,
-                        showAirline: false,
-                        showFlightDetails: false,
-                        showAircraft: true,
-                        showOperatedBy: false,
-                        showTechnicalStops: false);
-                
-                    decodedAircraft = decodeSection.Aircraft ?? "";
-                }
-                catch (Exception ex)
-                {
-                    Debug.WriteLine("DecodeSection aircraft lookup failed: " + ex.Message);
-                }
-                
-                Debug.WriteLine(
-                    $"AIRCRAFT DIAGNOSTIC (DecodeSection): Segment={segment.FlightNumber} " +
-                    $"DecodedAircraft=[{decodedAircraft}]");
-
                 document.Segments.Add(
                     new BridgeSegment
                     {
@@ -968,9 +925,7 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
 
                         Aircraft = !string.IsNullOrWhiteSpace(availabilityAircraft)
                             ? availabilityAircraft
-                            : !string.IsNullOrWhiteSpace(decodedAircraft)
-                                ? decodedAircraft
-                                : (aircraft?.Name ?? segment.EquipmentType?.ToString() ?? ""),
+                            : (aircraft?.Name ?? segment.EquipmentType?.ToString() ?? ""),
 
                         FromAirport = segment.Origin.ToString(),
                         FromAirportName = fromAirport?.AirportName ?? "",
@@ -982,8 +937,13 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                         ToCity = toAirport?.CityName ?? "",
                         ToCountry = toAirport?.CountryName ?? "",
 
-                        DepartureTerminal = segment.OriginTerminal ?? "",
-                        ArrivalTerminal = segment.DestinationTerminal ?? "",
+                        DepartureTerminal = !string.IsNullOrWhiteSpace(availabilityOriginTerminal)
+                            ? availabilityOriginTerminal
+                            : (segment.OriginTerminal ?? ""),
+
+                        ArrivalTerminal = !string.IsNullOrWhiteSpace(availabilityDestinationTerminal)
+                            ? availabilityDestinationTerminal
+                            : (segment.DestinationTerminal ?? ""),
 
                         DepartureTime = segment.StartDateTime.ToString("yyyy-MM-ddTHH:mm:ss"),
                         ArrivalTime = segment.EndDateTime.ToString("yyyy-MM-ddTHH:mm:ss"),
@@ -1046,9 +1006,16 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
             // Manual SSRs
             // --------------------------------------------------------
 
+            Debug.WriteLine($"MANUAL SSR COUNT = {bookingFile.ManualSsrs.Count()}");
 
             foreach (var ssr in bookingFile.ManualSsrs)
             {
+                // TEMP DIAGNOSTIC - remove once we've confirmed Meal/Wheelchair/FF
+                // SSRs are actually present in ManualSsrs and being picked up correctly.
+                Debug.WriteLine(
+                    $"MANUAL SSR: Code=[{ssr.Code}] Status=[{ssr.StatusCode}] " +
+                    $"Vendor=[{ssr.VendorCode}] Text=[{ssr.Text}]");
+
                 document.Services.Add(
                     new BridgeService
                     {

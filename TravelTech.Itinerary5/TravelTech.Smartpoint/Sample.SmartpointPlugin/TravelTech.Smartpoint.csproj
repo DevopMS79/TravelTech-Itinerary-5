@@ -94,7 +94,9 @@
     <Compile Include="Bridge\Models\BridgeTicketDetails.cs" />
     <Compile Include="Bridge\Models\BridgeTicketSegment.cs" />
     <Compile Include="Bridge\Models\ConjunctionCouponOwner.cs" />
+    <Compile Include="Bridge\Models\FqBaggageAllowance.cs" />
     <Compile Include="Bridge\Parsers\ConjunctionResolver.cs" />
+    <Compile Include="Bridge\Parsers\FqBaggageParser.cs" />
     <Compile Include="Bridge\Parsers\HsrParser.cs" />
     <Compile Include="Bridge\Parsers\HtdParser.cs" />
     <Compile Include="Bridge\Parsers\HteCommandParser.cs" />
@@ -105,6 +107,9 @@
     <Compile Include="Bridge\Services\SdkTicketInfoService.cs" />
     <Compile Include="Controls\ForecastControl.xaml.cs">
       <DependentUpon>ForecastControl.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\RefreshTT5Button.xaml.cs">
+      <DependentUpon>RefreshTT5Button.xaml</DependentUpon>
     </Compile>
     <Compile Include="Controls\ToolbarButton.xaml.cs">
       <DependentUpon>ToolbarButton.xaml</DependentUpon>
@@ -121,6 +126,7 @@
     <Compile Include="Services\TicketIdentityResolver.cs" />
     <Compile Include="Services\WeatherService.cs" />
     <Compile Include="ViewModels\ForecastItem.cs" />
+    <Compile Include="ViewModels\RefreshTT5VM.cs" />
     <Compile Include="ViewModels\WeatherItem.cs" />
     <Compile Include="Plugin.cs" />
     <Compile Include="Properties\Annotations.cs" />
@@ -150,6 +156,10 @@
   </ItemGroup>
   <ItemGroup>
     <Page Include="Controls\ForecastControl.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Controls\RefreshTT5Button.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>

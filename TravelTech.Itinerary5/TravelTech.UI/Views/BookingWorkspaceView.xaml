@@ -43,14 +43,14 @@
 
                 <Border x:Name="BookingStatusBorder"
                         Grid.Column="1"
-                        Background="#DCFCE7"
+                        Background="#F3F4F6"
                         Padding="10,5"
                         CornerRadius="5"
                         VerticalAlignment="Center">
 
                     <TextBlock x:Name="BookingStatusText"
                        FontWeight="Bold"
-                       Text="CONFIRMED"/>
+                       Text=""/>
 
                 </Border>
 
@@ -176,6 +176,11 @@
                         <DataGridTextColumn
                             Header="Status"
                             Binding="{Binding Status}"
+                            Width="*"/>
+
+                        <DataGridTextColumn
+                            Header="Baggage"
+                            Binding="{Binding DisplayBaggage}"
                             Width="*"/>
 
                     </DataGrid.Columns>

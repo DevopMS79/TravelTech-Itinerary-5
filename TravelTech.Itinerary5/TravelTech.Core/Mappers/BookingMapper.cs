@@ -34,6 +34,9 @@ public static class BookingMapper
                     PassengerType = passenger.PassengerType,
 
                     Email = passenger.Email,
+
+                    FrequentFlyerNumber = passenger.FrequentFlyerNumber,
+
                     TicketNumber = passenger.TicketNumber
                 });
         }
@@ -104,7 +107,15 @@ public static class BookingMapper
 
                     HasConjuctionTicket = ticket.HasConjuctionTicket,
 
-                    LastTicketNumber = ticket.LastTicketNumber
+                    LastTicketNumber = ticket.LastTicketNumber,
+
+                    BaggageAllowance = ticket.BaggageAllowance,
+
+                    BaggageAllowanceCode = ticket.BaggageAllowanceCode,
+
+                    BaggageWeightValue = ticket.BaggageWeightValue,
+
+                    BaggageWeightUnit = ticket.BaggageWeightUnit
                 });
         }
 

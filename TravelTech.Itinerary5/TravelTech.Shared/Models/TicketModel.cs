@@ -50,6 +50,14 @@ public class TicketModel
 
     public string LastTicketNumber { get; set; } = "";
 
+    public int BaggageAllowance { get; set; }
+
+    public string BaggageAllowanceCode { get; set; } = "";
+
+    public int BaggageWeightValue { get; set; }
+
+    public string BaggageWeightUnit { get; set; } = "";
+
     // ============================================================
     // Financial
     // ============================================================
@@ -71,6 +79,13 @@ public class TicketModel
 
     public string DisplayTicket =>
         $"{PlatingCarrier} {TicketNumber}".Trim();
+
+    public string DisplayBaggage =>
+    BaggageAllowance <= 0
+        ? ""
+        : BaggageWeightValue > 0
+            ? $"{BaggageAllowance}{BaggageAllowanceCode} ({BaggageWeightValue}{BaggageWeightUnit})"
+            : $"{BaggageAllowance}{BaggageAllowanceCode}";
 
     public string DisplayFlight =>
         string.IsNullOrWhiteSpace(CarrierCode)

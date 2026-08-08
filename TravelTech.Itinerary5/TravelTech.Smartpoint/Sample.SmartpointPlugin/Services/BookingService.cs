@@ -82,5 +82,10 @@ namespace TravelTech.Smartpoint.Services
         {
             return GetTeLines(command);
         }
+
+        //public IReadOnlyList<string> GetFqLines(string command = "FQ")
+        //{
+        //    return GetTeLines(command);
+        //}
     }
 }

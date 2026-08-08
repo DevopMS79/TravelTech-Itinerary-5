@@ -55,7 +55,9 @@ public static class BridgeContractMapper
 
                     TicketNumber = passenger.TicketNumber,
 
-                    Email = passenger.Email
+                    Email = passenger.Email,
+
+                    FrequentFlyerNumber = passenger.FrequentFlyerNumber
                 });
         }
 
@@ -210,7 +212,15 @@ public static class BridgeContractMapper
 
                     HasConjuctionTicket = ticket.TicketDetails?.HasConjuctionTicket ?? false,
 
-                    LastTicketNumber = ticket.TicketDetails?.LastTicketNumber ?? ""
+                    LastTicketNumber = ticket.TicketDetails?.LastTicketNumber ?? "",
+
+                    BaggageAllowance = int.TryParse(ticket.Segment?.BaggageAllowance, out var _baggageAllowance)
+                        ? _baggageAllowance
+                        : 0,
+
+                    BaggageAllowanceCode = ticket.Segment?.BaggageAllowanceCode ?? "",
+                    BaggageWeightValue = ticket.Segment?.BaggageWeightValue ?? 0,
+                    BaggageWeightUnit = ticket.Segment?.BaggageWeightUnit ?? ""
                 });
         }
 

@@ -31,6 +31,10 @@ namespace TravelTech.Core.Bridge.Models
 
         public string BaggageAllowanceCode { get; set; }
 
+        public int BaggageWeightValue { get; set; }
+
+        public string BaggageWeightUnit { get; set; }
+
         public string Currency { get; set; }
 
         public string CouponFare { get; set; }

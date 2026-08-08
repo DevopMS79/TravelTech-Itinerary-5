@@ -76,7 +76,9 @@ public partial class BookingWorkspaceView : UserControl
                         ? "Issued"
                         : passenger.TicketNumber)
                     : "",
-                passenger.Email);
+                !string.IsNullOrWhiteSpace(passenger.FrequentFlyerNumber)
+                    ? $"FF: {passenger.FrequentFlyerNumber}"
+                    : passenger.Email);
 
             PassengersPanel.Children.Add(card);
         }

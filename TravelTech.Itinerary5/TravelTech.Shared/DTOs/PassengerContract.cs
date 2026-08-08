@@ -18,4 +18,6 @@ public class PassengerContract
 
     // Contact
     public string Email { get; set; } = "";
+
+    public string FrequentFlyerNumber { get; set; } = "";
 }

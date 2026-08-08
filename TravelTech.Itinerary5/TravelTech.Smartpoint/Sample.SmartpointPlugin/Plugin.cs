@@ -70,17 +70,47 @@
         }
 
         /// <summary>
+        /// Adds a manual "TT5" refresh button to the PNR toolbar. Unlike the
+        /// old OnBookingFileDisplayed hook, this only exports when the agent
+        /// explicitly clicks it - that event fired on nearly every PNR action
+        /// (sell, remark, redisplay, etc.), which was making normal Smartpoint
+        /// work slower than it needed to be.
+        /// </summary>
+        private void SetTT5RefreshButton(BookingFile bf, PnrViewerControl pnrViewer)
+        {
+            if (bf != null && bf.AirSegments.Any())
+            {
+                if (!pnrViewer.PnrContextualToolbar.Any(p => p is RefreshTT5Button))
+                {
+                    var refreshButton = new RefreshTT5Button();
+                    pnrViewer.PnrContextualToolbar.Add(refreshButton);
+                }
+            }
+            else
+            {
+                if (pnrViewer.PnrContextualToolbar.Any(p => p is RefreshTT5Button))
+                {
+                    var buttonToRemove =
+                        pnrViewer.PnrContextualToolbar.FirstOrDefault(p => p is RefreshTT5Button);
+                    pnrViewer.PnrContextualToolbar.Remove(buttonToRemove);
+                }
+            }
+        }
+
+        /// <summary>
         /// Called when OnBookingFileDisplayedHandler happens.
         /// </summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="BookingFileDisplayedEventArgs"/> instance containing the event data.</param>
         private void OnBookingFileDisplayedHandler(object sender, BookingFileDisplayedEventArgs e)
         {
-            _bookingService.SetCurrentBooking(e.BookingFile);
-                        
-            
+            // TT5 export no longer runs automatically here - see
+            // SetTT5RefreshButton. This handler now only manages the weather
+            // popup and keeps the TT5 button visible/hidden in step with
+            // whether a PNR with air segments is on screen.
             var pnrViewer = sender as PnrViewerControl;
             SetWeatherPopup(e.BookingFile, pnrViewer);
+            SetTT5RefreshButton(e.BookingFile, pnrViewer);
         }
 
         /// <summary>

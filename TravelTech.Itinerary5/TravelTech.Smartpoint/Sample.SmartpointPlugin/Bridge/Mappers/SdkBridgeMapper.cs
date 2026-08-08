@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
 using Travelport.TravelData;
 using Travelport.TravelData.Air.Response;
 using TravelTech.Smartpoint.Bridge.Models;
@@ -69,7 +70,10 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
 
                     TicketDetails = details,
 
-                    Segment = MapSegment(segment),
+                    Segment = MapSegment(
+                        segment,
+                        response.BaggageInfos,
+                        response.BaggageFareQuoteInfos),
 
                     ExchangeTickets = MapExchangeTickets(response)
                 };
@@ -126,10 +130,55 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
         //**************************************//
 
         private static BridgeTicketSegment MapSegment(
-            TicketSegmentInfo segment)
+            TicketSegmentInfo segment,
+            IEnumerable<TicketBaggageInfo> baggageInfos,
+            IEnumerable<TicketBaggageFareQuoteInfo> baggageFareQuoteInfos)
         {
             if (segment == null)
                 return null;
+
+            // Weight-based allowance lives in a completely separate SDK collection
+            // from the piece-count allowance already on this segment
+            // (BaggageAllowance/BaggageAllowanceCode below). Match by coupon number
+            // falling within the baggage info's trip range. NOTE: every ticket
+            // we've tested so far uses piece-concept ("P") allowance, and weight
+            // typically only applies to weight-concept ("K") allowance - so
+            // BaggageAllowanceValue may legitimately come back 0 for most/all
+            // tickets. Logging here so this is easy to confirm either way rather
+            // than silently guessing.
+            var matchingBaggage = baggageInfos?.FirstOrDefault(b =>
+                segment.CouponNumber >= b.TripStartSegmentNumber &&
+                segment.CouponNumber <= b.TripEndSegmentNumber);
+
+            Debug.WriteLine(
+                $"BAGGAGE WEIGHT DIAGNOSTIC: Coupon={segment.CouponNumber} " +
+                $"Match={(matchingBaggage != null)} " +
+                $"Value=[{matchingBaggage?.BaggageAllowanceValue.ToString() ?? "N/A"}] " +
+                $"Unit=[{matchingBaggage?.BaggageAllowanceUnit ?? "N/A"}] " +
+                $"Type=[{matchingBaggage?.BaggageType ?? "N/A"}]");
+
+            // TEMP DIAGNOSTIC - second, untried collection on the same SDK response.
+            var matchingFareQuotes = baggageFareQuoteInfos?.Where(b =>
+                segment.CouponNumber >= b.TripStartSegmentNumber &&
+                segment.CouponNumber <= b.TripEndSegmentNumber);
+
+            if (matchingFareQuotes != null && matchingFareQuotes.Any())
+            {
+                foreach (var q in matchingFareQuotes)
+                {
+                    Debug.WriteLine(
+                        $"BAGGAGE FARE QUOTE DIAGNOSTIC: Coupon={segment.CouponNumber} " +
+                        $"BagNum=[{q.BaggageNumber}] " +
+                        $"WeightDimension=[{q.WeightDimension ?? "N/A"}] " +
+                        $"Fee=[{q.BaggageFee}]");
+                }
+            }
+            else
+            {
+                Debug.WriteLine(
+                    $"BAGGAGE FARE QUOTE DIAGNOSTIC: Coupon={segment.CouponNumber} " +
+                    $"no matching entries (collection null or empty)");
+            }
 
             return new BridgeTicketSegment
             {
@@ -156,6 +205,10 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                 BaggageAllowance = segment.BaggageAllowance,
 
                 BaggageAllowanceCode = segment.BaggageAllowanceCode,
+
+                BaggageWeightValue = matchingBaggage?.BaggageAllowanceValue ?? 0,
+
+                BaggageWeightUnit = matchingBaggage?.BaggageAllowanceUnit ?? "",
 
                 Currency = segment.Currency,
 
