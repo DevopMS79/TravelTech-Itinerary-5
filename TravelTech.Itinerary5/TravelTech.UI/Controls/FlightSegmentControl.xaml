@@ -19,15 +19,29 @@
 
             <!-- Airline -->
 
-            <StackPanel>
+            <StackPanel Orientation="Vertical">
 
-                <TextBlock x:Name="AirlineText"
-                           FontSize="18"
-                           FontWeight="Bold"/>
+                <!-- Airline header -->
+                <StackPanel Orientation="Horizontal"
+                            VerticalAlignment="Center">
 
+                    <Image x:Name="AirlineLogoImage"
+                           Width="32"
+                           Height="32"
+                           Margin="0,0,8,0"
+                           Stretch="Uniform"/>
+
+                    <TextBlock x:Name="AirlineText"
+                               FontSize="18"
+                               FontWeight="Bold"
+                               VerticalAlignment="Center"/>
+                </StackPanel>
+
+                <!-- Flight number -->
                 <TextBlock x:Name="FlightNumberText"
                            FontSize="13"
-                           Foreground="Gray"/>
+                           Foreground="Gray"
+                           Margin="0,3,0,0"/>
 
             </StackPanel>
 
@@ -43,8 +57,21 @@
                 </Grid.ColumnDefinitions>
 
                 <StackPanel>
-                    <TextBlock x:Name="DepartureAirportText" FontSize="18" FontWeight="Bold"/>
-                    <TextBlock x:Name="DepartureTerminalText" FontSize="13" Foreground="Gray" Margin="0,5"/>
+                    <TextBlock x:Name="DepartureAirportText"
+                               FontSize="18"
+                               FontWeight="Bold"/>
+
+                    <TextBlock x:Name="DepartureAirportNameText"
+                               FontSize="13"
+                               FontWeight="Bold"
+                               Foreground="Black"
+                               Margin="0,2,0,0"/>
+
+                    <TextBlock x:Name="DepartureTerminalText"
+                               FontSize="13"
+                               Foreground="Gray"
+                               Margin="0,5"/>
+
                     <TextBlock x:Name="DepartureTimeText"/>
                 </StackPanel>
 
@@ -55,8 +82,21 @@
                            VerticalAlignment="Top"/>
 
                 <StackPanel Grid.Column="2">
-                    <TextBlock x:Name="ArrivalAirportText" FontSize="18" FontWeight="Bold"/>
-                    <TextBlock x:Name="ArrivalTerminalText" FontSize="13" Foreground="Gray" Margin="0,5"/>
+                    <TextBlock x:Name="ArrivalAirportText"
+                               FontSize="18"
+                               FontWeight="Bold"/>
+
+                    <TextBlock x:Name="ArrivalAirportNameText"
+                               FontSize="13"
+                               FontWeight="Bold"
+                               Foreground="Black"
+                               Margin="0,2,0,0"/>
+
+                    <TextBlock x:Name="ArrivalTerminalText"
+                               FontSize="13"
+                               Foreground="Gray"
+                               Margin="0,5"/>
+
                     <TextBlock x:Name="ArrivalTimeText"/>
                 </StackPanel>
 

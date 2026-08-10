@@ -31,4 +31,6 @@ public class BookingContract
     public List<ContactContract> Contacts { get; set; } = new();
 
     public List<ServiceContract> Services { get; set; } = new();
+
+    public List<EmdContract> Emds { get; set; } = new();
 }

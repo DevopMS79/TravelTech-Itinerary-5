@@ -69,7 +69,7 @@ public partial class BookingWorkspaceView : UserControl
             var card = new PassengerCardControl();
 
             card.SetData(
-                $"{passenger.FirstName} {passenger.LastName}",
+                $"{passenger.LastName} {passenger.FirstName}",
                 passenger.PassengerType,
                 booking.TicketHasBeenIssued
                     ? (string.IsNullOrWhiteSpace(passenger.TicketNumber)
@@ -98,6 +98,8 @@ public partial class BookingWorkspaceView : UserControl
 
                     layoverControl.SetData(
                         segment.FromAirport,
+                        segment.FromCity,
+                        segment.FromCountry,
                         segment.LayoverDuration);
 
                     FlightsPanel.Children.Add(layoverControl);
@@ -108,10 +110,10 @@ public partial class BookingWorkspaceView : UserControl
                 flightCard.SetData(
                     _referenceEngine.GetAirlineName(segment.MarketingAirline),
                     segment.FlightNumber,
-                    //segment.FromAirport,
                     segment.DisplayFromAirport,
-                    //segment.ToAirport,
+                    segment.FromAirportName,
                     segment.DisplayToAirport,
+                    segment.ToAirportName,
                     segment.DepartureTime.ToString("dd MMM yyyy\nHH:mm"),
                     segment.ArrivalTime.ToString("dd MMM yyyy\nHH:mm"),
                     segment.DisplayBookingClass,
@@ -148,6 +150,9 @@ public partial class BookingWorkspaceView : UserControl
 
         ServicesGrid.ItemsSource =
             booking.Services;
+
+        AncillaryGrid.ItemsSource =
+            booking.Emds;
     }
 
     private static string GetBookingStatus(TravelTech.Shared.Models.BookingModel booking)

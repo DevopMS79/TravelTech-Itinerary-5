@@ -28,6 +28,8 @@ namespace TravelTech.Smartpoint.Bridge.Models
 
         public string RecordLocator { get; set; } = "";
 
+        public string SeatNumber { get; set; } = "";
+
         // SDK Enrichment
         public BridgeTicketDetails TicketDetails { get; set; }
 

@@ -87,5 +87,10 @@ namespace TravelTech.Smartpoint.Services
         //{
         //    return GetTeLines(command);
         //}
+
+        public IReadOnlyList<string> GetSdLines(string command = "*SD")
+        {
+            return GetTeLines(command);
+        }
     }
 }

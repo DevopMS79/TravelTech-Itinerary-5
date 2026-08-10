@@ -19,5 +19,7 @@ namespace TravelTech.Smartpoint.Bridge.Models
         public List<BridgeRemark> Remarks { get; set; } = new List<BridgeRemark>();
 
         public List<BridgeService> Services { get; set; } = new List<BridgeService>();
+
+        public List<BridgeEmd> Emds { get; set; } = new List<BridgeEmd>();
     }
 }

@@ -10,9 +10,16 @@ public partial class LayoverControl : UserControl
         InitializeComponent();
     }
 
-    public void SetData(string airport, TimeSpan duration)
+    public void SetData(
+    string airport,
+    string city,
+    string country,
+    TimeSpan duration)
     {
-        AirportText.Text = airport;
+        AirportText.Text =
+            string.IsNullOrWhiteSpace(city)
+                ? airport
+                : $"{airport} - {city} ({country})";
 
         DurationText.Text =
             $"{(int)duration.TotalHours}h {duration.Minutes}m";

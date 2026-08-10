@@ -69,6 +69,20 @@
             }
         }
 
+        private void AddTT5CustomToolbarButton()
+        {
+            var window = UIHelper.Instance.CurrentSmartTerminalWindow;
+
+            if (window == null || window.CustomToolbar == null)
+                return;
+
+            if (window.CustomToolbar.Any(b => b is RefreshTT5CustomButton))
+                return;
+
+            var refreshButton = new RefreshTT5CustomButton();
+            window.CustomToolbar.Add(refreshButton);
+        }
+
         /// <summary>
         /// Adds a manual "TT5" refresh button to the PNR toolbar. Unlike the
         /// old OnBookingFileDisplayed hook, this only exports when the agent
@@ -76,26 +90,26 @@
         /// (sell, remark, redisplay, etc.), which was making normal Smartpoint
         /// work slower than it needed to be.
         /// </summary>
-        private void SetTT5RefreshButton(BookingFile bf, PnrViewerControl pnrViewer)
-        {
-            if (bf != null && bf.AirSegments.Any())
-            {
-                if (!pnrViewer.PnrContextualToolbar.Any(p => p is RefreshTT5Button))
-                {
-                    var refreshButton = new RefreshTT5Button();
-                    pnrViewer.PnrContextualToolbar.Add(refreshButton);
-                }
-            }
-            else
-            {
-                if (pnrViewer.PnrContextualToolbar.Any(p => p is RefreshTT5Button))
-                {
-                    var buttonToRemove =
-                        pnrViewer.PnrContextualToolbar.FirstOrDefault(p => p is RefreshTT5Button);
-                    pnrViewer.PnrContextualToolbar.Remove(buttonToRemove);
-                }
-            }
-        }
+        //private void SetTT5RefreshButton(BookingFile bf, PnrViewerControl pnrViewer)
+        //{
+        //    if (bf != null && bf.AirSegments.Any())
+        //    {
+        //        if (!pnrViewer.PnrContextualToolbar.Any(p => p is RefreshTT5Button))
+        //        {
+        //            var refreshButton = new RefreshTT5Button();
+        //            pnrViewer.PnrContextualToolbar.Add(refreshButton);
+        //        }
+        //    }
+        //    else
+        //    {
+        //        if (pnrViewer.PnrContextualToolbar.Any(p => p is RefreshTT5Button))
+        //        {
+        //            var buttonToRemove =
+        //                pnrViewer.PnrContextualToolbar.FirstOrDefault(p => p is RefreshTT5Button);
+        //            pnrViewer.PnrContextualToolbar.Remove(buttonToRemove);
+        //        }
+        //    }
+        //}
 
         /// <summary>
         /// Called when OnBookingFileDisplayedHandler happens.
@@ -110,7 +124,7 @@
             // whether a PNR with air segments is on screen.
             var pnrViewer = sender as PnrViewerControl;
             SetWeatherPopup(e.BookingFile, pnrViewer);
-            SetTT5RefreshButton(e.BookingFile, pnrViewer);
+            //SetTT5RefreshButton(e.BookingFile, pnrViewer);
         }
 
         /// <summary>
@@ -132,6 +146,9 @@
             // update the status of the weather pop-up
             PnrViewerControl pnrViewer = UIHelper.Instance.CurrentPnrViewerControl;
             this.SetWeatherPopup(pnrViewer.BookingFile, pnrViewer);
+
+            // TT5 button on the always-visible custom toolbar, added once
+            this.AddTT5CustomToolbarButton();
         }
 
         /// <summary>

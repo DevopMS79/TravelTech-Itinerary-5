@@ -1,6 +1,5 @@
 ﻿using TravelTech.Core.Bridge.Models;
 using TravelTech.Shared.DTOs;
-//using TravelTech.Smartpoint.Bridge.Models;
 
 
 namespace TravelTech.Core.Mappers;
@@ -93,9 +92,17 @@ public static class BridgeContractMapper
 
                     FromAirportName = segment.FromAirportName,
                     
+                    FromCity = segment.FromCity,
+
+                    FromCountry = segment.FromCountry,
+
                     ToAirport = segment.ToAirport,
 
                     ToAirportName = segment.ToAirportName,
+
+                    ToCity = segment.ToCity,
+
+                    ToCountry = segment.ToCountry,
 
                     DepartureTerminal = segment.DepartureTerminal,
 
@@ -184,6 +191,29 @@ public static class BridgeContractMapper
         }
 
         // ----------------------------------------------------
+        // EMDs (Ancillary)
+        // ----------------------------------------------------
+
+        foreach (var emd in document.Emds)
+        {
+            contract.Emds.Add(
+                new EmdContract
+                {
+                    EmdNumber = emd.EmdNumber,
+                    Type = emd.Type,
+                    PassengerName = emd.PassengerName,
+                    Coupon = emd.Coupon,
+                    Rfisc = emd.Rfisc,
+                    Description = emd.Description,
+                    Value = emd.Value,
+                    IssueDate = emd.IssueDate,
+                    Status = emd.Status,
+                    AssociatedTicketNumber = emd.AssociatedTicketNumber,
+                    RawText = emd.RawText
+                });
+        }
+
+        // ----------------------------------------------------
         // Tickets
         // ----------------------------------------------------
 
@@ -193,6 +223,8 @@ public static class BridgeContractMapper
                 new TicketContract
                 {
                     TicketNumber = ticket.TicketNumber,
+
+                    SeatNumber = ticket.SeatNumber,
 
                     Coupon = ticket.Coupon,
 

@@ -49,6 +49,14 @@ public class SegmentModel
 
     public string ToAirportName { get; set; }
 
+    public string FromCity { get; set; }
+
+    public string FromCountry { get; set; }
+
+    public string ToCity { get; set; }
+
+    public string ToCountry { get; set; }
+
     public string DepartureTerminal { get; set; } = "";
 
     public string ArrivalTerminal { get; set; } = "";
@@ -100,12 +108,22 @@ public class SegmentModel
         $"{MarketingAirline} {FlightNumber}";
 
     public string DisplayFromAirport =>
-    string.IsNullOrWhiteSpace(FromAirportName)
+    string.IsNullOrWhiteSpace(FromCity)
         ? FromAirport
-        : $"{FromAirport} - {FromAirportName}";
+        : $"{FromAirport} - {FromCity} ({FromCountry})";
+        
+    public string DisplayFromAirportName =>
+        string.IsNullOrWhiteSpace(FromAirportName)
+            ? ""
+            : $"{FromAirportName} -";
+
+    public string DisplayToAirportName =>
+        string.IsNullOrWhiteSpace(ToAirportName)
+            ? ""
+            : $"{ToAirportName} -";
 
     public string DisplayToAirport =>
-        string.IsNullOrWhiteSpace(ToAirportName)
+        string.IsNullOrWhiteSpace(ToCity)
             ? ToAirport
-            : $"{ToAirport} - {ToAirportName}";
+            : $"{ToAirport} - {ToCity} ({ToCountry})";
 }

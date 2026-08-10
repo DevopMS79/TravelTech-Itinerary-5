@@ -30,6 +30,14 @@ namespace TravelTech.Core.Bridge.Models
 
         public string ToAirportName { get; set; }
 
+        public string FromCity { get; set; }
+
+        public string FromCountry { get; set; }
+
+        public string ToCity { get; set; }
+
+        public string ToCountry { get; set; }
+
         public string DepartureTerminal { get; set; }
 
         public string ArrivalTerminal { get; set; }

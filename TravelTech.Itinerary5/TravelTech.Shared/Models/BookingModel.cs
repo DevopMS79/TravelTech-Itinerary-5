@@ -56,10 +56,11 @@ public class BookingModel
 
     public List<RemarkModel> Remarks { get; set; } = new();
 
-
     public List<ContactModel> Contacts { get; set; } = new();
 
     public List<ServiceModel> Services { get; set; } = new();
+
+    public List<EmdModel> Emds { get; set; } = new();
 
     // ============================================================
     // Computed

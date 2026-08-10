@@ -106,7 +106,7 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                     {
                         TicketNumber = info.TicketNumber,
                         PassengerName =
-                            $"{info.Passenger.FirstName} {info.Passenger.LastName}".Trim(),
+                            $"{info.Passenger.LastName}/{info.Passenger.FirstName} {info.Passenger.Prefix}".Trim(),
                         Coupon = 0,
                         //Airline = "",
                         Airline = bookingFile.AirSegments.FirstOrDefault()?.Carrier.ToString() ?? "",
@@ -138,7 +138,7 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                     {
                         TicketNumber = ticketNumber,
                         PassengerName =
-                            $"{passenger.FirstName} {passenger.LastName}".Trim(),
+                            $"{passenger.LastName}/{passenger.FirstName} {passenger.Prefix}".Trim(),
 
                         Coupon = coupon,
 
@@ -1046,6 +1046,149 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                             ssr.TextMobileNumber ?? ""
                     });
             }
+
+            // --------------------------------------------------------
+            // Programmatic SSRs (SEGMENT/PASSENGER RELATED in the raw PNR text -
+            // VGML, WCHR, TKNE, etc.) - a genuinely different SDK collection from
+            // ManualSsrs above (which only covers MANUAL SSR DATA / free-text
+            // entries like SSRDOCS).
+            Debug.WriteLine($"PROGRAMMATIC SSR COUNT = {bookingFile.ProgrammaticSsrs.Count()}");
+
+            foreach (var ssr in bookingFile.ProgrammaticSsrs)
+            {
+                Debug.WriteLine(
+                    $"PROGRAMMATIC SSR: Code=[{ssr.Code}] Status=[{ssr.StatusCode}] " +
+                    $"Vendor=[{ssr.VendorCode}] Text=[{ssr.Text}]");
+
+                var passenger = ssr.Passengers?.FirstOrDefault();
+
+                document.Services.Add(
+                    new BridgeService
+                    {
+                        Code = ssr.Code ?? "",
+                        Status = ssr.StatusCode ?? "",
+                        VendorCode = ssr.VendorCode ?? "",
+                        PassengerName = passenger != null
+                            ? $"{passenger.FirstName} {passenger.LastName}".Trim()
+                            : "",
+                        RawText = ssr.Text ?? ""
+                    });
+            }
+
+            // --------------------------------------------------------
+            // OSI remarks (OTHER SUPPLEMENTARY INFORMATION / CARRIER RELATED -
+            // CTCM/CTCE contact details) - a third distinct SDK collection.
+            Debug.WriteLine($"OSI REMARK COUNT = {bookingFile.OtherSupplementaryInformationRemarks.Count()}");
+
+            foreach (var osi in bookingFile.OtherSupplementaryInformationRemarks)
+            {
+                Debug.WriteLine($"OSI REMARK: Carrier=[{osi.Carrier}] Message=[{osi.Message}]");
+
+                var message = osi.Message ?? "";
+                var parts = message.Split(new[] { ' ' }, 2);
+                var code = parts.Length > 0 ? parts[0] : "";
+                var detail = parts.Length > 1 ? parts[1] : "";
+
+                document.Services.Add(
+                    new BridgeService
+                    {
+                        Code = code,
+                        VendorCode = osi.Carrier?.ToString() ?? "",
+                        RawText = detail
+                    });
+            }
+
+            // *SD seat assignments. Done as a single pass over the complete
+            // document.Tickets list here, rather than inside either of the two
+            // ticket-building branches above - that's what caused the *FQ baggage
+            // overlay bug (only one of the two branches ever ran, so the overlay
+            // silently missed direct-ticket PNRs). Running it once, after every
+            // possible path has finished building document.Tickets, avoids that
+            // entirely.
+            try
+            {
+                var sdLines = bookingService.GetSdLines();
+                var seatAssignments = SdSeatParser.Parse(sdLines);
+
+                foreach (var ticket in document.Tickets)
+                {
+                    var lastName = (ticket.PassengerName ?? "")
+                        .Split('/')
+                        .FirstOrDefault(p => !string.IsNullOrWhiteSpace(p)) ?? "";
+
+                    var match = seatAssignments.FirstOrDefault(a =>
+                        a.SegmentNumber == ticket.Coupon &&
+                        !string.IsNullOrWhiteSpace(lastName) &&
+                        a.PassengerName.IndexOf(lastName, StringComparison.OrdinalIgnoreCase) >= 0);
+
+                    if (match != null)
+                    {
+                        ticket.SeatNumber = match.SeatNumber;
+
+                        Debug.WriteLine(
+                            $"SD SEAT OVERLAY: Ticket={ticket.TicketNumber} " +
+                            $"Coupon={ticket.Coupon} -> Seat={match.SeatNumber}");
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"SD retrieval failed: {ex}");
+            }
+
+            // --------------------------------------------------------
+            // EMDs (Electronic Miscellaneous Documents) - ASVC Fallback
+            // --------------------------------------------------------
+            if (bookingFile.ProgrammaticSsrs != null)
+            {
+                var asvcSsrs = bookingFile.ProgrammaticSsrs.Where(ssr => ssr.Code == "ASVC");
+
+                foreach (var ssr in asvcSsrs)
+                {
+                    string rawText = ssr.Text ?? "";
+                    string extractedTicket = "";
+                    string couponNumber = "1"; // Default fallback
+
+                    // 1. Extract Associated Ticket Number (/A/ followed by digits)
+                    var ticketMatch = System.Text.RegularExpressions.Regex.Match(rawText, @"/A/(\d+)");
+                    if (ticketMatch.Success)
+                    {
+                        extractedTicket = ticketMatch.Groups[1].Value;
+                    }
+
+                    // 2. Extract Coupon Number if specified in the text (e.g., C2 or /C2)
+                    var couponMatch = System.Text.RegularExpressions.Regex.Match(rawText, @"C(\d+)");
+                    if (couponMatch.Success)
+                    {
+                        couponNumber = couponMatch.Groups[1].Value;
+                    }
+
+                    // 3. Resolve the correct passenger for this specific SSR
+                    // Travelport SDK links SSRs to specific passengers in the PNR
+                    string passengerName = "";
+                    if (ssr.Passengers != null && ssr.Passengers.Any())
+                    {
+                        var p = ssr.Passengers.First();
+                        passengerName = $"{p.FirstName} {p.LastName}".Trim();
+                    }
+
+                    document.Emds.Add(new BridgeEmd
+                    {
+                        EmdNumber = extractedTicket, // Populated if the host returns an explicit EMD document number
+                        Type = rawText.Contains("PDBG") ? "EMD-A" : "EMD-S", // EMD-A for baggage/seats, EMD-S for fees
+                        PassengerName = passengerName,
+                        Coupon = int.TryParse(couponNumber, out var cpn) ? cpn : 1,
+                        Rfisc = "",
+                        Description = rawText, // Displays the exact service description for that passenger/segment
+                        Value = "",
+                        IssueDate = "",
+                        Status = ssr.StatusCode ?? "",
+                        AssociatedTicketNumber = extractedTicket,
+                        RawText = rawText
+                    });
+                }
+            }
+            // ---> END OF EMD SECTION <---
 
             document.Tickets.RemoveAll(t => t.Coupon == 0);
 

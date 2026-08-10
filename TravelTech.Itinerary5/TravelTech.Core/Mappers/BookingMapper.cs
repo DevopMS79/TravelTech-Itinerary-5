@@ -66,9 +66,17 @@ public static class BookingMapper
 
                     FromAirportName = segment.FromAirportName,
 
+                    FromCity = segment.FromCity,
+
+                    FromCountry = segment.FromCountry,
+
                     ToAirport = segment.ToAirport,
 
                     ToAirportName = segment.ToAirportName,
+
+                    ToCity = segment.ToCity,
+
+                    ToCountry = segment.ToCountry,
 
                     DepartureTerminal = segment.DepartureTerminal,
 
@@ -88,6 +96,8 @@ public static class BookingMapper
                 new TicketModel
                 {
                     TicketNumber = ticket.TicketNumber,
+
+                    SeatNumber = ticket.SeatNumber,
 
                     Coupon = ticket.Coupon,
 
@@ -185,6 +195,26 @@ public static class BookingMapper
                     Mobile = service.Mobile
                 });
         }
+
+        foreach (var emd in contract.Emds)
+        {
+            booking.Emds.Add(
+                new EmdModel
+                {
+                    EmdNumber = emd.EmdNumber,
+                    Type = emd.Type,
+                    PassengerName = emd.PassengerName,
+                    Coupon = emd.Coupon,
+                    Rfisc = emd.Rfisc,
+                    Description = emd.Description,
+                    Value = emd.Value,
+                    IssueDate = emd.IssueDate,
+                    Status = emd.Status,
+                    AssociatedTicketNumber = emd.AssociatedTicketNumber,
+                    RawText = emd.RawText
+                });
+        }
+
 
         return booking;
     }

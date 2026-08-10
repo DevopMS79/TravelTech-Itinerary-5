@@ -154,6 +154,11 @@
                             Width="*"/>
 
                         <DataGridTextColumn
+                            Header="Seat"
+                            Binding="{Binding SeatNumber}"
+                            Width="*"/>
+
+                        <DataGridTextColumn
                             Header="Passenger"
                             Binding="{Binding PassengerName}"
                             Width="*"/>
@@ -233,10 +238,32 @@
                             Binding="{Binding Status}"
                             Width="70"/>
 
+                        <DataGridTextColumn
+                            Header="Details"
+                            Binding="{Binding RawText}"
+                            Width="*"/>
+
                     </DataGrid.Columns>
 
                 </DataGrid>
 
+            </TabItem>
+
+            <!-- NEW ANCILLARY TAB -->
+            <TabItem Header="Ancillary">
+                <DataGrid x:Name="AncillaryGrid" AutoGenerateColumns="False" IsReadOnly="True">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="EMD" Binding="{Binding EmdNumber}" />
+                        <DataGridTextColumn Header="Type" Binding="{Binding Type}" />
+                        <DataGridTextColumn Header="Passenger" Binding="{Binding PassengerName}" />
+                        <DataGridTextColumn Header="Coupon" Binding="{Binding Coupon}" />
+                        <DataGridTextColumn Header="RFISC" Binding="{Binding Rfisc}" />
+                        <DataGridTextColumn Header="Description" Binding="{Binding Description}" />
+                        <DataGridTextColumn Header="Value" Binding="{Binding Value}" />
+                        <DataGridTextColumn Header="Date" Binding="{Binding IssueDate}" />
+                        <DataGridTextColumn Header="Status" Binding="{Binding Status}" />
+                    </DataGrid.Columns>
+                </DataGrid>
             </TabItem>
 
 

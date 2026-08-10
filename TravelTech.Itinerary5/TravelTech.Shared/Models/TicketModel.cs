@@ -12,6 +12,8 @@ public class TicketModel
 
     public string TicketNumber { get; set; } = "";
 
+    public string SeatNumber { get; set; } = "";
+
     // ============================================================
     // Relationships
     // ============================================================

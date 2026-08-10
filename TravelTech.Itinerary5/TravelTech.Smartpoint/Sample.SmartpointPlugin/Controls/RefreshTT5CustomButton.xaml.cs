@@ -2,9 +2,9 @@
 {
     using Sample.SmartpointPlugin.ViewModels;
 
-    public partial class RefreshTT5Button
+    public partial class RefreshTT5CustomButton
     {
-        public RefreshTT5Button()
+        public RefreshTT5CustomButton()
         {
             InitializeComponent();
 

@@ -1,0 +1,46 @@
+﻿<controls:SmartCustomToolbarButton x:Class="Sample.SmartpointPlugin.Controls.RefreshTT5CustomButton"
+                                   xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                                   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                                   xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                                   xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                                   xmlns:controls="clr-namespace:Travelport.Smartpoint.Controls;assembly=Travelport.Smartpoint"
+                                   mc:Ignorable="d"
+                                   Focusable="False">
+
+    <!-- Self-contained template - doesn't rely on any host-app StaticResource
+         style key existing, since we couldn't confirm one for this button
+         type/shape. Without an explicit Style/Template, SmartToolbarButtonBase
+         apparently renders with no visible box at all (confirmed via
+         testing - the ButtonContentDefault content alone rendered as just
+         a thin line, regardless of what was inside it). -->
+    <controls:SmartCustomToolbarButton.Template>
+        <ControlTemplate TargetType="{x:Type controls:SmartCustomToolbarButton}">
+            <Border x:Name="ButtonBorder"
+                    CornerRadius="10"
+                    Width="45"
+                    Height="20"
+                    Background="#CBCBCB"
+                    BorderBrush="#CBCBCB"
+                    BorderThickness="1">
+                <TextBlock x:Name="ButtonText" Text="TT5"
+                           FontWeight="Bold"
+                           FontSize="11"
+                           Foreground="#FF333333"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"
+                           TextAlignment="Center" />
+            </Border>
+            <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter TargetName="ButtonBorder" Property="Background" Value="#3781C3" />
+                    <Setter TargetName="ButtonText" Property="Foreground" Value="#FFFFFF" />
+
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                    <Setter TargetName="ButtonBorder" Property="Background" Value="#F15A24" />
+                </Trigger>
+            </ControlTemplate.Triggers>
+        </ControlTemplate>
+    </controls:SmartCustomToolbarButton.Template>
+
+</controls:SmartCustomToolbarButton>

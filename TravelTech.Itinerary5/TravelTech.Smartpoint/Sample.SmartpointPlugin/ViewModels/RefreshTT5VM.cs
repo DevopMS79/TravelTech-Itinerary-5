@@ -31,9 +31,15 @@
 
         private void Refresh()
         {
-            var bookingFile = PnrHelper.Instance.CurrentPnrViewerControl.BookingFile;
+            // Now used from CustomToolbar, which is always visible - unlike the
+            // old PNR-toolbar version, this can be clicked with no PNR on screen
+            // at all, so BookingFile may be null.
+            var pnrViewer = PnrHelper.Instance.CurrentPnrViewerControl;
 
-            _bookingService.SetCurrentBooking(bookingFile);
+            if (pnrViewer?.BookingFile == null)
+                return;
+
+            _bookingService.SetCurrentBooking(pnrViewer.BookingFile);
         }
     }
 }

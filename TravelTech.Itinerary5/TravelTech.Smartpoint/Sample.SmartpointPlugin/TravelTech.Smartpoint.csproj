@@ -85,6 +85,7 @@
     <Compile Include="Bridge\Models\BridgeBooking.cs" />
     <Compile Include="Bridge\Models\BridgeContact.cs" />
     <Compile Include="Bridge\Models\BridgeDocument.cs" />
+    <Compile Include="Bridge\Models\BridgeEmd.cs" />
     <Compile Include="Bridge\Models\BridgeExchangeTicket.cs" />
     <Compile Include="Bridge\Models\BridgePassenger.cs" />
     <Compile Include="Bridge\Models\BridgeRemark.cs" />
@@ -95,6 +96,7 @@
     <Compile Include="Bridge\Models\BridgeTicketSegment.cs" />
     <Compile Include="Bridge\Models\ConjunctionCouponOwner.cs" />
     <Compile Include="Bridge\Models\FqBaggageAllowance.cs" />
+    <Compile Include="Bridge\Models\SdSeatAssignment.cs" />
     <Compile Include="Bridge\Parsers\ConjunctionResolver.cs" />
     <Compile Include="Bridge\Parsers\FqBaggageParser.cs" />
     <Compile Include="Bridge\Parsers\HsrParser.cs" />
@@ -103,13 +105,14 @@
     <Compile Include="Bridge\Parsers\HteCouponParser.cs" />
     <Compile Include="Bridge\Parsers\HteParser.cs" />
     <Compile Include="Bridge\Parsers\ReferenceDataEngine.cs" />
+    <Compile Include="Bridge\Parsers\SdSeatParser.cs" />
     <Compile Include="Bridge\Services\ReferenceDataCoordinator.cs" />
     <Compile Include="Bridge\Services\SdkTicketInfoService.cs" />
     <Compile Include="Controls\ForecastControl.xaml.cs">
       <DependentUpon>ForecastControl.xaml</DependentUpon>
     </Compile>
-    <Compile Include="Controls\RefreshTT5Button.xaml.cs">
-      <DependentUpon>RefreshTT5Button.xaml</DependentUpon>
+    <Compile Include="Controls\RefreshTT5CustomButton.xaml.cs">
+      <DependentUpon>RefreshTT5CustomButton.xaml</DependentUpon>
     </Compile>
     <Compile Include="Controls\ToolbarButton.xaml.cs">
       <DependentUpon>ToolbarButton.xaml</DependentUpon>
@@ -159,7 +162,7 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="Controls\RefreshTT5Button.xaml">
+    <Page Include="Controls\RefreshTT5CustomButton.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
