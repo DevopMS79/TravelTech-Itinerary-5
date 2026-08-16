@@ -746,7 +746,7 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                 var ticket = new BridgeTicket
                 {
                     TicketNumber = passenger.TicketNumber,
-                    PassengerName = $"{passenger.FirstName} {passenger.LastName}".Trim(),
+                    PassengerName = $"{passenger.LastName} {passenger.FirstName}".Trim(),
                     Coupon = 0,
                     Airline = bookingFile.AirSegments.FirstOrDefault()?.Carrier.ToString() ?? "",
                     Status = "Issued"
@@ -1069,7 +1069,7 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                         Status = ssr.StatusCode ?? "",
                         VendorCode = ssr.VendorCode ?? "",
                         PassengerName = passenger != null
-                            ? $"{passenger.FirstName} {passenger.LastName}".Trim()
+                            ? $"{passenger.LastName} {passenger.FirstName}".Trim()
                             : "",
                         RawText = ssr.Text ?? ""
                     });

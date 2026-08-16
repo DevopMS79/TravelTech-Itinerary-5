@@ -45,7 +45,7 @@
         </Image>
     </controls:SmartPnrContextualToolbarButton.ButtonContentClick>
 
-    <controls:SmartPnrContextualToolbarButton.View>
+    <!--<controls:SmartPnrContextualToolbarButton.View>
         <controls1:WeatherControl ServiceResponse="{Binding ServiceResponse}" />
-    </controls:SmartPnrContextualToolbarButton.View>
+    </controls:SmartPnrContextualToolbarButton.View>-->
 </controls:SmartPnrContextualToolbarButton>

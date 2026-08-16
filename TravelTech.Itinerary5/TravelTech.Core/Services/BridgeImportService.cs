@@ -13,7 +13,7 @@ public class BridgeImportService
 {
     private static readonly string BridgeFile =
         Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
+            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
             "TravelTech",
             "Bridge",
             "CurrentBooking.json");
@@ -42,14 +42,20 @@ public class BridgeImportService
 
             return BridgeContractMapper.Map(document);
         }
-        catch (JsonException)
+        catch (JsonException ex)
         {
-            // JSON parse error; consider logging the file contents for diagnosis
+            System.Diagnostics.Debug.WriteLine(
+                "TT5 Bridge JSON ERROR:");
+            System.Diagnostics.Debug.WriteLine(ex.ToString());
+
             return null;
         }
-        catch (IOException)
+        catch (IOException ex)
         {
-            // I/O error reading file
+            System.Diagnostics.Debug.WriteLine(
+                "TT5 Bridge IO ERROR:");
+            System.Diagnostics.Debug.WriteLine(ex.ToString());
+
             return null;
         }
     }

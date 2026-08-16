@@ -13,7 +13,7 @@ namespace TravelTech.Smartpoint.Bridge
     {
         private static readonly string Folder =
             Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
+                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
                 "TravelTech",
                 "Bridge");
 

@@ -117,7 +117,6 @@
     <Compile Include="Controls\ToolbarButton.xaml.cs">
       <DependentUpon>ToolbarButton.xaml</DependentUpon>
     </Compile>
-    <Compile Include="Controls\WeatherControl.cs" />
     <Compile Include="Diagnostics\SdkExplorer.cs" />
     <Compile Include="ReferenceData\AircraftInfo.cs" />
     <Compile Include="ReferenceData\AirportInfo.cs" />
@@ -127,10 +126,8 @@
     <Compile Include="Services\SdkAvailabilityService.cs" />
     <Compile Include="Services\SdkTicketRetrievalService.cs" />
     <Compile Include="Services\TicketIdentityResolver.cs" />
-    <Compile Include="Services\WeatherService.cs" />
     <Compile Include="ViewModels\ForecastItem.cs" />
     <Compile Include="ViewModels\RefreshTT5VM.cs" />
-    <Compile Include="ViewModels\WeatherItem.cs" />
     <Compile Include="Plugin.cs" />
     <Compile Include="Properties\Annotations.cs" />
     <Compile Include="Properties\AssemblyInfo.cs">
@@ -146,7 +143,6 @@
       <DependentUpon>Settings.settings</DependentUpon>
       <DesignTimeSharedInput>True</DesignTimeSharedInput>
     </Compile>
-    <Compile Include="ViewModels\WeatherVM.cs" />
     <EmbeddedResource Include="Properties\Resources.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>Resources.Designer.cs</LastGenOutput>
@@ -170,19 +166,11 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="Styles\Styles.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
-  </ItemGroup>
-  <ItemGroup>
-    <Resource Include="SampleWeatherData.xml" />
-  </ItemGroup>
-  <ItemGroup>
-    <Resource Include="images\weather.png" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="Adapters\" />
+    <Folder Include="images\" />
+    <Folder Include="Styles\" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 

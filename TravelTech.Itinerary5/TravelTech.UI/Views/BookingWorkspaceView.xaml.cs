@@ -30,13 +30,15 @@ public partial class BookingWorkspaceView : UserControl
     private void LoadBooking(string? pnr = null)
     {
         var booking = _provider.GetBooking(pnr ?? "");
-                
 
         if (booking == null)
-            {
-                MessageBox.Show($"PNR {pnr} not found.");
-                return;
-            }
+        {
+            MessageBox.Show(
+                string.IsNullOrWhiteSpace(pnr)
+                    ? "No booking has been loaded from Smartpoint yet. Open a PNR in Smartpoint and click the TT5 button, then try again."
+                    : $"PNR {pnr} not found.");
+            return;
+        }
 
         PassengersPanel.Children.Clear();
 
@@ -87,7 +89,7 @@ public partial class BookingWorkspaceView : UserControl
 
         var journeys = journeyEngine.BuildJourneys(booking);
 
-        
+
         foreach (var journey in journeys)
         {
             foreach (var segment in journey.Segments)
@@ -190,7 +192,7 @@ public partial class BookingWorkspaceView : UserControl
         return statuses[0]!;
     }
 
-        private void UpdateBookingStatusAppearance(string status)
+    private void UpdateBookingStatusAppearance(string status)
     {
         switch (status.ToUpperInvariant())
         {
@@ -237,12 +239,6 @@ public partial class BookingWorkspaceView : UserControl
 
     private void LoadBooking_Click(object sender, RoutedEventArgs e)
     {
-        if (string.IsNullOrWhiteSpace(PnrTextBox.Text))
-        {
-            MessageBox.Show("Please enter a PNR.");
-            return;
-        }
-
-        LoadBooking(PnrTextBox.Text.Trim().ToUpper());
+        LoadBooking();
     }
 }

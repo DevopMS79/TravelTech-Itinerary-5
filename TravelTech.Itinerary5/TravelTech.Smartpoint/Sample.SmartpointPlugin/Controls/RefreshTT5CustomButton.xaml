@@ -16,9 +16,9 @@
     <controls:SmartCustomToolbarButton.Template>
         <ControlTemplate TargetType="{x:Type controls:SmartCustomToolbarButton}">
             <Border x:Name="ButtonBorder"
-                    CornerRadius="10"
+                    CornerRadius="50"
                     Width="45"
-                    Height="20"
+                    Height="40"
                     Background="#CBCBCB"
                     BorderBrush="#CBCBCB"
                     BorderThickness="1">
