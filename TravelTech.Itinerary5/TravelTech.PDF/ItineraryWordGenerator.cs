@@ -27,12 +27,29 @@ public static class ItineraryWordGenerator
 
         using var document = DocX.Create(outputPath);
 
+        // Match the PDF page geometry: A4 with compact/narrow margins.
+        // PDF generator uses 30pt margins, which is approximately 0.42in.
+        // Use the same compact geometry in Word so the two outputs line up.
+        // This is slightly tighter than Word's named Narrow preset (0.50in)
+        // but matches the actual PDF margin used by QuestPDF.
+        // ============================================================
+        // Page setup: A4 with narrow margins matching the PDF
+        // ============================================================
+
+        document.PageWidth = 595.28f;
+        document.PageHeight = 841.89f;
+
+        document.MarginTop = 30f;
+        document.MarginBottom = 30f;
+        document.MarginLeft = 30f;
+        document.MarginRight = 30f;
+
         // ============================================================
         // 1. Top: Logo and Agency Details
         // ============================================================
         ComposeHeader(document, agency);
 
-        document.InsertParagraph().SpacingAfter(10);
+        document.InsertParagraph().SpacingAfter(4);
 
         // ============================================================
         // 2. Passenger details with PNR Details and Status
@@ -72,35 +89,58 @@ public static class ItineraryWordGenerator
 
         if (hasLogo)
         {
-            // A 2-column, borderless table gives genuine side-by-side
-            // positioning - the previous version used two separate,
-            // stacked top-level paragraphs (logo on its own line, text on
-            // the line below), which is why the logo appeared above the
-            // agency name instead of beside it regardless of the
-            // alignment setting. Right alignment swaps which column the
-            // logo sits in; Center currently matches PDF's own behavior
-            // (PDF's ComposeHeader also treats Center the same as Left -
-            // no distinct center layout exists there either).
+            // ========================================================
+            // Header layout
+            // A4 page with 30pt margins = 535.28pt usable width.
+            //
+            // Logo on the RIGHT:
+            //   Agency details = 420pt
+            //   Logo area      = 115pt
+            //
+            // The logo paragraph is explicitly right-aligned so the
+            // image reaches the far-right side of the page.
+            // ========================================================
+
             var headerTable = document.AddTable(1, 2);
+
             headerTable.Design = TableDesign.None;
-            headerTable.AutoFit = AutoFit.ColumnWidth;
+            headerTable.AutoFit = AutoFit.Fixed;
 
-            int logoColumn = agency.LogoAlignment == LogoAlignment.Right ? 1 : 0;
-            int textColumn = logoColumn == 0 ? 1 : 0;
+            int logoColumn =
+                agency.LogoAlignment == LogoAlignment.Right ? 1 : 0;
 
-            // Explicit per-cell widths, not AutoFit.Contents - the latter
-            // doesn't reliably keep cells in their assigned left/right
-            // position in this library (confirmed: the logo rendered on
-            // the wrong side despite logoColumn being set correctly).
-            headerTable.Rows[0].Cells[logoColumn].Width = 100;
-            headerTable.Rows[0].Cells[textColumn].Width = 350;
+            int textColumn =
+                logoColumn == 0 ? 1 : 0;
 
-            var logoCell = headerTable.Rows[0].Cells[logoColumn];
-            var image = document.AddImage(agency.LogoFilePath);
-            var picture = image.CreatePicture(50, 100);
-            logoCell.Paragraphs[0].AppendPicture(picture);
+            // Full usable A4 width:
+            // 595.28pt - 30pt left - 30pt right = 535.28pt
+            //
+            // Give the agency details most of the space and reserve
+            // a compact area for the logo.
+            headerTable.Rows[0].Cells[textColumn].Width = 420;
+            headerTable.Rows[0].Cells[logoColumn].Width = 115;
 
-            ComposeAgencyTextInCell(headerTable.Rows[0].Cells[textColumn], agency);
+            var logoCell =
+                headerTable.Rows[0].Cells[logoColumn];
+
+            var logoParagraph =
+                logoCell.Paragraphs[0];
+
+            // IMPORTANT:
+            // Push the logo all the way to the right edge.
+            logoParagraph.Alignment = Alignment.right;
+
+            var image =
+                document.AddImage(agency.LogoFilePath);
+
+            var picture =
+                image.CreatePicture(50, 100);
+
+            logoParagraph.AppendPicture(picture);
+
+            ComposeAgencyTextInCell(
+                headerTable.Rows[0].Cells[textColumn],
+                agency);
 
             document.InsertTable(headerTable);
             document.InsertParagraph().SpacingAfter(4);
@@ -110,7 +150,13 @@ public static class ItineraryWordGenerator
             ComposeAgencyTextTopLevel(document, agency);
         }
 
-        document.InsertParagraph().InsertHorizontalLine(HorizontalBorderPosition.bottom, BorderStyle.Tcbs_single, 6, 1, Color.LightGray);
+        document.InsertParagraph()
+            .InsertHorizontalLine(
+                HorizontalBorderPosition.bottom,
+                BorderStyle.Tcbs_single,
+                6,
+                1,
+                Color.LightGray);
     }
 
     // With-logo case: agency text lines go into the table cell alongside
@@ -169,13 +215,50 @@ public static class ItineraryWordGenerator
 
     private static void ComposePassengers(DocX document, BookingModel booking)
     {
-        var headerLine = document.InsertParagraph();
-        headerLine.Append($"PNR: {booking.PNR}").FontSize(18).Bold();
-        headerLine.Append("     ").Append($"[{BookingStatusHelper.GetStatus(booking)}]")
-            .FontSize(11).Bold().Color(Color.DarkBlue);
+        // ============================================================
+        // PNR + Status
+        // Match PDF layout:
+        // PNR on the left, status box on the far right.
+        // ============================================================
 
-        document.InsertParagraph($"Created: {booking.CreatedDate:dd MMM yyyy}")
-            .FontSize(9).Color(Color.Gray);
+        var pnrTable = document.AddTable(1, 2);
+        pnrTable.Design = TableDesign.None;
+        pnrTable.AutoFit = AutoFit.Fixed;
+
+        // A4 width 595.28pt - 30pt left - 30pt right
+        // = 535.28pt usable width.
+        //
+        // PDF uses a 120pt status area.
+        pnrTable.Rows[0].Cells[0].Width = 415.28f;
+        pnrTable.Rows[0].Cells[1].Width = 120f;
+
+        // PNR on the left
+        var pnrParagraph =
+            pnrTable.Rows[0].Cells[0].Paragraphs[0];
+
+        pnrParagraph
+            .Append($"PNR: {booking.PNR}")
+            .FontSize(18)
+            .Bold();
+
+        // Status on the far right
+        var statusParagraph =
+            pnrTable.Rows[0].Cells[1].Paragraphs[0];
+
+        statusParagraph.Alignment = Alignment.right;
+
+        statusParagraph
+            .Append(BookingStatusHelper.GetStatus(booking))
+            .FontSize(11)
+            .Bold()
+            .Color(Color.DarkBlue);
+
+        document.InsertTable(pnrTable);
+
+        document.InsertParagraph(
+            $"Created: {booking.CreatedDate:dd MMM yyyy}")
+            .FontSize(9)
+            .Color(Color.Gray);
 
         SectionTitle(document, "Passengers");
 
@@ -197,13 +280,13 @@ public static class ItineraryWordGenerator
         }
 
         document.InsertTable(table);
-        document.InsertParagraph().SpacingAfter(10);
+        document.InsertParagraph().SpacingAfter(4);
     }
 
     private static void ComposeFlights(
-        DocX document,
-        BookingModel booking,
-        Dictionary<string, string> airlineLogoPaths)
+    DocX document,
+    BookingModel booking,
+    Dictionary<string, string> airlineLogoPaths)
     {
         SectionTitle(document, "Flight Itinerary");
 
@@ -218,98 +301,361 @@ public static class ItineraryWordGenerator
                 inReturnJourney = true;
             }
 
+            // ========================================================
+            // Journey heading
+            // ========================================================
+
             if (!inReturnJourney && !shownOutboundHeading)
             {
-                document.InsertParagraph("Outbound").FontSize(11).Bold().Color(Color.DarkBlue)
+                document.InsertParagraph("Outbound")
+                    .FontSize(11)
+                    .Bold()
+                    .Color(Color.DarkBlue)
                     .SpacingBefore(6);
+
                 shownOutboundHeading = true;
             }
             else if (inReturnJourney && !shownReturnHeading)
             {
-                document.InsertParagraph("Return").FontSize(11).Bold().Color(Color.DarkBlue)
+                document.InsertParagraph("Return")
+                    .FontSize(11)
+                    .Bold()
+                    .Color(Color.DarkBlue)
                     .SpacingBefore(10);
+
                 shownReturnHeading = true;
             }
 
+            // ========================================================
+            // Airline logo
+            // ========================================================
+
             var airlineCode = segment.MarketingAirline?
-                .Split('-', 2)[0].Trim().ToUpperInvariant() ?? "";
+                .Split('-', 2)[0]
+                .Trim()
+                .ToUpperInvariant() ?? "";
 
-            var logoPath = airlineLogoPaths.TryGetValue(
-                airlineCode, out var path)
-                ? path
-                : null;
+            var logoPath =
+                airlineLogoPaths.TryGetValue(
+                    airlineCode,
+                    out var path)
+                    ? path
+                    : null;
 
-            // Airline + flight number + class - own row above the card.
-            var flightLine = document.InsertParagraph();
-            flightLine.SpacingBefore(6);
+            // ========================================================
+            // Flight Card
+            //
+            // Row 0:
+            //   Airline / Flight | empty | Booking Class
+            //
+            // Row 1:
+            //   Departure        | Duration/Aircraft | Arrival
+            //
+            // All cells are vertically centered.
+            // ========================================================
 
-            if (!string.IsNullOrWhiteSpace(logoPath) && File.Exists(logoPath))
+            var cardTable = document.AddTable(2, 3);
+
+            cardTable.Design = TableDesign.TableGrid;
+            cardTable.AutoFit = AutoFit.Fixed;
+
+            // A4 = 595.28pt
+            // 30pt left + 30pt right margins
+            // Available width = 535.28pt
+            //
+            // Keep the card inside the available page width.
+            cardTable.SetWidths(
+                new float[]
+                {
+                205f,   // Departure / Airline
+                115f,   // Duration / Aircraft
+                210f    // Arrival / Booking Class
+                },
+                true);
+
+            // ========================================================
+            // CELL ALIGNMENT
+            //
+            // This is actual CELL vertical alignment, not paragraph
+            // alignment.
+            // ========================================================
+
+            foreach (var row in cardTable.Rows)
             {
-                var image = document.AddImage(logoPath);
-                var picture = image.CreatePicture(20, 20);
-                flightLine.AppendPicture(picture);
-                flightLine.Append("  ");
+                foreach (var cell in row.Cells)
+                {
+                    cell.VerticalAlignment =
+                        VerticalAlignment.Center;
+                }
             }
 
-            flightLine.Append($"{segment.MarketingAirline} {segment.FlightNumber}").Bold();
-            flightLine.Append("   ").Append(segment.DisplayBookingClass).FontSize(9);
+            // ========================================================
+            // TOP LEFT CELL
+            // Airline logo + airline + flight number
+            // ========================================================
 
-            // The actual "card" - a 3-column bordered table, matching the
-            // PDF's Departure | Duration/Aircraft | Arrival row layout,
-            // instead of everything squeezed onto single lines of plain
-            // text. TableGrid gives visible borders on all sides
-            // including between the 3 columns - a real, if imperfect,
-            // match for PDF's card look (PDF has an outer border only,
-            // no internal grid lines; Word's simplest genuinely-bordered
-            // table style always includes internal lines too).
-            var cardTable = document.AddTable(1, 3);
-            cardTable.Design = TableDesign.TableGrid;
-            cardTable.AutoFit = AutoFit.Contents;
+            var airlineCell =
+                cardTable.Rows[0].Cells[0];            
 
-            var depCell = cardTable.Rows[0].Cells[0];
-            var depP = depCell.Paragraphs[0];
-            depP.Append(segment.FromAirport).Bold().FontSize(13);
-            if (!string.IsNullOrWhiteSpace(segment.FromCountry))
-                depP.Append($" ({segment.FromCountry})").FontSize(9).Color(Color.Gray);
-            if (!string.IsNullOrWhiteSpace(segment.FromAirportName))
-                depCell.InsertParagraph(segment.FromAirportName).FontSize(8).Color(Color.Gray);
-            depCell.InsertParagraph($"{segment.DepartureTime:dd MMM yyyy HH:mm}").FontSize(9);
-            if (!string.IsNullOrWhiteSpace(segment.DepartureTerminal))
-                depCell.InsertParagraph($"Terminal {segment.DepartureTerminal}").FontSize(8).Color(Color.Gray);
+            // Ensure this particular cell is vertically centered
+            airlineCell.VerticalAlignment = VerticalAlignment.Center;
 
-            var midCell = cardTable.Rows[0].Cells[1];
-            midCell.Paragraphs[0].Append(segment.DisplayDuration).FontSize(8).Color(Color.Gray)
+            var airlineParagraph =
+                airlineCell.Paragraphs[0];            
+
+            airlineParagraph.Alignment =
+                Alignment.left;
+                       
+
+            if (!string.IsNullOrWhiteSpace(logoPath) &&
+                File.Exists(logoPath))
+            {
+                var image =
+                    document.AddImage(logoPath);
+
+                var picture =
+                    image.CreatePicture(20, 20);
+
+                airlineParagraph.AppendPicture(picture);
+                airlineParagraph.Append("  ");
+                airlineCell.VerticalAlignment = VerticalAlignment.Center;
+            }
+
+            airlineParagraph
+                .Append(
+                    $"{segment.MarketingAirline} {segment.FlightNumber}")
+                .Bold();
+            
+
+            // ========================================================
+            // TOP MIDDLE CELL
+            // Intentionally empty
+            // ========================================================
+
+            var topMiddleCell =
+                cardTable.Rows[0].Cells[1];
+
+            topMiddleCell
+                .Paragraphs[0]
+                .Append("");
+
+            // ========================================================
+            // TOP RIGHT CELL
+            // Booking Class
+            // ========================================================
+
+            var classCell =
+                cardTable.Rows[0].Cells[2];
+
+            // Ensure cell content is vertically centered
+            classCell.VerticalAlignment = VerticalAlignment.Center;
+
+            var classParagraph =
+                classCell.Paragraphs[0];
+
+            classParagraph.Alignment =
+                Alignment.right;
+
+            classParagraph
+                .Append(segment.DisplayBookingClass)
+                .FontSize(9);
+
+            // ========================================================
+            // BOTTOM LEFT CELL
+            // Departure
+            // ========================================================
+
+            var depCell =
+                cardTable.Rows[1].Cells[0];
+
+            var depParagraph =
+                depCell.Paragraphs[0];
+
+            depParagraph.Alignment =
+                Alignment.left;
+
+            depParagraph
+                .Append(segment.FromAirport)
+                .Bold()
+                .FontSize(13);
+
+            if (!string.IsNullOrWhiteSpace(
+                    segment.FromCountry))
+            {
+                depParagraph
+                    .Append(
+                        $" ({segment.FromCountry})")
+                    .FontSize(9)
+                    .Color(Color.Gray);
+            }
+
+            if (!string.IsNullOrWhiteSpace(
+                    segment.FromAirportName))
+            {
+                var airportName =
+                    depCell.InsertParagraph(
+                        segment.FromAirportName);
+
+                airportName
+                    .FontSize(8)
+                    .Color(Color.Gray)
+                    .Alignment = Alignment.left;
+            }
+
+            var departureDate =
+                depCell.InsertParagraph(
+                    $"{segment.DepartureTime:dd MMM yyyy HH:mm}");
+
+            departureDate
+                .FontSize(9)
+                .Alignment = Alignment.left;
+
+            if (!string.IsNullOrWhiteSpace(
+                    segment.DepartureTerminal))
+            {
+                var terminal =
+                    depCell.InsertParagraph(
+                        $"Terminal {segment.DepartureTerminal}");
+
+                terminal
+                    .FontSize(8)
+                    .Color(Color.Gray)
+                    .Alignment = Alignment.left;
+            }
+
+            // ========================================================
+            // BOTTOM MIDDLE CELL
+            // Duration + Arrow + Aircraft
+            // ========================================================
+
+            var midCell =
+                cardTable.Rows[1].Cells[1];
+
+            var durationParagraph =
+                midCell.Paragraphs[0];
+
+            durationParagraph.Alignment =
+                Alignment.center;
+
+            durationParagraph
+                .Append(segment.DisplayDuration)
+                .FontSize(8)
+                .Color(Color.Gray);
+
+            var arrowParagraph =
+                midCell.InsertParagraph("→");
+
+            arrowParagraph
+                .FontSize(14)
                 .Alignment = Alignment.center;
-            midCell.InsertParagraph("→").FontSize(14).Alignment = Alignment.center;
-            if (!string.IsNullOrWhiteSpace(segment.Aircraft))
-                midCell.InsertParagraph(segment.Aircraft).FontSize(8).Color(Color.Gray)
-                    .Alignment = Alignment.center;
 
-            var arrCell = cardTable.Rows[0].Cells[2];
-            var arrP = arrCell.Paragraphs[0];
-            arrP.Append(segment.ToAirport).Bold().FontSize(13);
-            if (!string.IsNullOrWhiteSpace(segment.ToCountry))
-                arrP.Append($" ({segment.ToCountry})").FontSize(9).Color(Color.Gray);
-            if (!string.IsNullOrWhiteSpace(segment.ToAirportName))
-                arrCell.InsertParagraph(segment.ToAirportName).FontSize(8).Color(Color.Gray);
-            arrCell.InsertParagraph($"{segment.ArrivalTime:dd MMM yyyy HH:mm}").FontSize(9);
-            if (!string.IsNullOrWhiteSpace(segment.ArrivalTerminal))
-                arrCell.InsertParagraph($"Terminal {segment.ArrivalTerminal}").FontSize(8).Color(Color.Gray);
+            if (!string.IsNullOrWhiteSpace(
+                    segment.Aircraft))
+            {
+                var aircraftParagraph =
+                    midCell.InsertParagraph(
+                        segment.Aircraft);
+
+                aircraftParagraph
+                    .FontSize(8)
+                    .Color(Color.Gray)
+                    .Alignment = Alignment.center;
+            }
+
+            // ========================================================
+            // BOTTOM RIGHT CELL
+            // Arrival
+            //
+            // Content remains right aligned so that the final text
+            // finishes exactly at the right edge of the flight card.
+            // ========================================================
+
+            var arrCell =
+                cardTable.Rows[1].Cells[2];
+
+            var arrParagraph =
+                arrCell.Paragraphs[0];
+
+            arrParagraph.Alignment =
+                Alignment.right;
+
+            arrParagraph
+                .Append(segment.ToAirport)
+                .Bold()
+                .FontSize(13);
+
+            if (!string.IsNullOrWhiteSpace(
+                    segment.ToCountry))
+            {
+                arrParagraph
+                    .Append(
+                        $" ({segment.ToCountry})")
+                    .FontSize(9)
+                    .Color(Color.Gray);
+            }
+
+            if (!string.IsNullOrWhiteSpace(
+                    segment.ToAirportName))
+            {
+                var airportName =
+                    arrCell.InsertParagraph(
+                        segment.ToAirportName);
+
+                airportName
+                    .FontSize(8)
+                    .Color(Color.Gray)
+                    .Alignment = Alignment.right;
+            }
+
+            var arrivalDate =
+                arrCell.InsertParagraph(
+                    $"{segment.ArrivalTime:dd MMM yyyy HH:mm}");
+
+            arrivalDate
+                .FontSize(9)
+                .Alignment = Alignment.right;
+
+            if (!string.IsNullOrWhiteSpace(
+                    segment.ArrivalTerminal))
+            {
+                var terminal =
+                    arrCell.InsertParagraph(
+                        $"Terminal {segment.ArrivalTerminal}");
+
+                terminal
+                    .FontSize(8)
+                    .Color(Color.Gray)
+                    .Alignment = Alignment.right;
+            }
+
+            // ========================================================
+            // Insert complete flight card
+            // ========================================================
 
             document.InsertTable(cardTable);
 
+            // ========================================================
+            // Layover
+            // ========================================================
+
             if (segment.IsConnection)
             {
-                var layoverPlace = string.IsNullOrWhiteSpace(segment.ToCity)
-                    ? segment.ToAirport
-                    : $"{segment.ToCity} ({segment.ToAirport})";
+                var layoverPlace =
+                    string.IsNullOrWhiteSpace(
+                        segment.ToCity)
+                        ? segment.ToAirport
+                        : $"{segment.ToCity} ({segment.ToAirport})";
 
                 document.InsertParagraph(
-                    $"Layover in {layoverPlace}: {segment.LayoverDuration.Hours}h {segment.LayoverDuration.Minutes}m")
-                    .FontSize(8).Color(Color.DarkOrange);
+                    $"Layover in {layoverPlace}: " +
+                    $"{segment.LayoverDuration.Hours}h " +
+                    $"{segment.LayoverDuration.Minutes}m")
+                    .FontSize(8)
+                    .Color(Color.DarkOrange);
             }
 
-            document.InsertParagraph().SpacingAfter(8);
+            document.InsertParagraph()
+                .SpacingAfter(4);
         }
     }
 
@@ -389,7 +735,7 @@ public static class ItineraryWordGenerator
             document.InsertTable(emdTable);
         }
 
-        document.InsertParagraph().SpacingAfter(10);
+        document.InsertParagraph().SpacingAfter(4);
     }
 
     private static void ComposeFare(DocX document, BookingModel booking)
@@ -431,7 +777,7 @@ public static class ItineraryWordGenerator
 
     private static void SectionTitle(DocX document, string title)
     {
-        document.InsertParagraph(title).FontSize(13).Bold().Color(Color.DarkBlue)
-            .SpacingBefore(10).SpacingAfter(6);
+        document.InsertParagraph(title).FontSize(13).Bold().Color(Color.FromArgb(46, 134, 193))
+            .SpacingBefore(6).SpacingAfter(3);
     }
 }
