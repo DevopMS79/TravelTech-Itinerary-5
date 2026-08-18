@@ -1,0 +1,79 @@
+﻿<Window x:Class="TravelTech.UI.Views.ItineraryPreviewWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Itinerary Preview"
+        Width="560" Height="360"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize">
+
+    <Grid Margin="20">
+
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="Itinerary Preview"
+                   FontSize="20"
+                   FontWeight="Bold"
+                   Margin="0,0,0,15"/>
+
+        <StackPanel Grid.Row="1" Margin="0,0,0,15">
+            <TextBlock Text="Template"/>
+            <ComboBox x:Name="TemplateComboBox"
+                      Height="32"
+                      Margin="0,5,0,0"
+                      SelectedIndex="0">
+                <ComboBoxItem Content="Standard (matches app layout)"/>
+            </ComboBox>
+        </StackPanel>
+
+        <CheckBox x:Name="ShowFareCheckBox"
+                  Grid.Row="2"
+                  Content="Include Fare Details"
+                  Margin="0,0,0,10"
+                  IsChecked="True"/>
+
+        <CheckBox x:Name="SeparatePerPassengerCheckBox"
+                  Grid.Row="2"
+                  Content="Print Each Passenger Separately"
+                  Margin="0,25,0,20"/>
+
+        <TextBlock x:Name="StatusText"
+                   Grid.Row="3"
+                   Foreground="Gray"
+                   TextWrapping="Wrap"
+                   Margin="0,0,0,10"/>
+
+        <StackPanel Grid.Row="5"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Right">
+
+            <Button Content="Preview PDF"
+                    Width="100" Height="36"
+                    Margin="0,0,10,0"
+                    Click="PreviewPdfButton_Click"/>
+
+            <Button Content="Preview Word"
+                    Width="100" Height="36"
+                    Margin="0,0,10,0"
+                    Click="PreviewWordButton_Click"/>
+
+            <Button Content="Save as PDF"
+                    Width="100" Height="36"
+                    Margin="0,0,10,0"
+                    Click="SavePdfButton_Click"/>
+
+            <Button Content="Save as Word"
+                    Width="100" Height="36"
+                    Click="SaveWordButton_Click"/>
+
+        </StackPanel>
+
+    </Grid>
+
+</Window>

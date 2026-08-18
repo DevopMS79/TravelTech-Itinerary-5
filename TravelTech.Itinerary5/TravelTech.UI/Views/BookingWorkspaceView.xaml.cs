@@ -16,6 +16,10 @@ public partial class BookingWorkspaceView : UserControl
     private readonly IBookingProvider _provider;
     private readonly ReferenceEngine _referenceEngine;
 
+    // Kept so the Preview button (see PreviewButton_Click) has a booking
+    // to work with without re-reading the JSON file again.
+    private BookingModel? _currentBooking;
+
     public BookingWorkspaceView()
     {
         InitializeComponent();
@@ -39,6 +43,8 @@ public partial class BookingWorkspaceView : UserControl
                     : $"PNR {pnr} not found.");
             return;
         }
+
+        _currentBooking = booking;
 
         PassengersPanel.Children.Clear();
 
@@ -157,40 +163,8 @@ public partial class BookingWorkspaceView : UserControl
             booking.Emds;
     }
 
-    private static string GetBookingStatus(TravelTech.Shared.Models.BookingModel booking)
-    {
-        if (booking.Segments.Count == 0)
-            return "NO FLIGHTS";
-
-        var statuses = booking.Segments
-            .Select(s => s.Status?.Trim().ToUpper())
-            .Where(s => !string.IsNullOrWhiteSpace(s))
-            .Distinct()
-            .ToList();
-
-        if (statuses.Count == 0)
-            return "UNKNOWN";
-
-        if (statuses.All(s => s == "HK"))
-            return "CONFIRMED";
-
-        if (statuses.All(s => s == "HX"))
-            return "CANCELLED";
-
-        if (statuses.Any(s => s == "TK"))
-            return "SCHEDULE CHANGE";
-
-        if (statuses.Any(s => s == "UC"))
-            return "UNABLE TO CONFIRM";
-
-        if (statuses.Any(s => s == "NO"))
-            return "NO ACTION";
-
-        if (statuses.Count > 1)
-            return "MIXED STATUS";
-
-        return statuses[0]!;
-    }
+    private static string GetBookingStatus(TravelTech.Shared.Models.BookingModel booking) =>
+        TravelTech.Shared.Models.BookingStatusHelper.GetStatus(booking);
 
     private void UpdateBookingStatusAppearance(string status)
     {
@@ -240,5 +214,25 @@ public partial class BookingWorkspaceView : UserControl
     private void LoadBooking_Click(object sender, RoutedEventArgs e)
     {
         LoadBooking();
+    }
+
+    private void PreviewButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_currentBooking == null)
+        {
+            MessageBox.Show(
+                "Load a PNR first before previewing the itinerary.",
+                "TravelTech",
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
+            return;
+        }
+
+        var previewWindow = new ItineraryPreviewWindow(_currentBooking)
+        {
+            Owner = System.Windows.Window.GetWindow(this)
+        };
+
+        previewWindow.ShowDialog();
     }
 }

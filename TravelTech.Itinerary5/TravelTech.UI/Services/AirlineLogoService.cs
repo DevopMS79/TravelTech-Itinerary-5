@@ -48,6 +48,24 @@ public sealed class AirlineLogoService
         }
     }
 
+    // Same lookup as GetLocalLogo, but returns the file path itself
+    // rather than a loaded WPF BitmapImage - for callers (like
+    // AirlineLogoResolver.GetLogoFilePathAsync) that need a plain path to
+    // hand to a non-WPF library.
+    public string? GetLocalLogoPath(string airlineCode)
+    {
+        if (string.IsNullOrWhiteSpace(airlineCode))
+            return null;
+
+        string code = airlineCode.Trim().ToUpperInvariant();
+
+        string filePath = Path.Combine(
+            _cacheFolder,
+            $"{code}.png");
+
+        return File.Exists(filePath) ? filePath : null;
+    }
+
     public async Task<BitmapImage?> DownloadAndCacheLogoAsync(
         string airlineCode)
     {
