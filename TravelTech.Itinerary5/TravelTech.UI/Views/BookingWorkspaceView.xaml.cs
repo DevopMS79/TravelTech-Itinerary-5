@@ -136,16 +136,16 @@ public partial class BookingWorkspaceView : UserControl
         }
 
         BaseFareText.Text =
-            $"Base Fare : {booking.Fare.BaseFare}";
+            $"Base Fare : {booking.Fare.Currency} {booking.Fare.BaseFare:N3}";
 
         TaxesText.Text =
-            $"Taxes : {booking.Fare.Taxes}";
+            $"Taxes : {booking.Fare.Currency} {booking.Fare.Taxes:N3}";
 
         ServiceChargeText.Text =
-            $"Service Charge : {booking.Fare.ServiceCharge}";
+            $"Service Charge : {booking.Fare.Currency} {booking.Fare.ServiceCharge:N3}";
 
         TotalFareText.Text =
-            $"Total Fare : {booking.Fare.TotalFare}";
+            $"Total Fare : {booking.Fare.Currency} {booking.Fare.TotalFare:N3}";
 
         TicketsGrid.ItemsSource =
             booking.Tickets;

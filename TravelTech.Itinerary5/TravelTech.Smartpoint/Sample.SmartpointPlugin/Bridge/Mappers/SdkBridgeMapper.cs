@@ -45,6 +45,7 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                     Debug.WriteLine(
                         $"{prop.Name} = {(value ?? "<null>")}");
                 }
+                
 
                 var details = MapTicketDetails(response);
 
@@ -89,7 +90,7 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
         //**************************************//
 
         private static BridgeTicketDetails MapTicketDetails(
-            ETicketRetrievalResponse response)
+    ETicketRetrievalResponse response)
         {
             if (response?.TicketDetails == null)
                 return null;
@@ -97,25 +98,113 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
             var details = new BridgeTicketDetails
             {
                 TicketNumber = response.TicketDetails.TicketNumber,
-                FullName = response.TicketDetails.FullName,
-                AirlineCode = response.TicketDetails.AirlineCode,
-                LastTicketNumber = response.TicketDetails.LastTicketNumber,
-                ItineraryInvoiceNumber = response.TicketDetails.ItineraryInvoiceNumber,
-                Currency = response.TicketDetails.Currency,
-                Fare = response.TicketDetails.Fare,
-                TicketType = response.TicketDetails.TicketType,
-                VendorIssueDate = response.TicketDetails.VendorIssueDate,
 
-                // TicketInformation has no direct conjunction flag - infer it
-                // by comparing the base ticket number to the last ticket
-                // number in the set. They differ only when there's more than
-                // one document.
-                HasConjuctionTicket = !string.IsNullOrWhiteSpace(response.TicketDetails.LastTicketNumber) &&
+                FullName = response.TicketDetails.FullName,
+
+                AirlineCode = response.TicketDetails.AirlineCode,
+
+                LastTicketNumber = response.TicketDetails.LastTicketNumber,
+
+                ItineraryInvoiceNumber =
+                    response.TicketDetails.ItineraryInvoiceNumber,
+
+                Currency =
+                    response.TicketDetails.Currency,
+
+                Fare =
+                    response.TicketDetails.Fare,
+
+                TicketType =
+                    response.TicketDetails.TicketType,
+
+                VendorIssueDate =
+                    response.TicketDetails.VendorIssueDate,
+
+                // TicketInformation has no direct conjunction flag.
+                // Infer it by comparing the base ticket number with
+                // the last ticket number in the set.
+                HasConjuctionTicket =
+                    !string.IsNullOrWhiteSpace(
+                        response.TicketDetails.LastTicketNumber) &&
                     !string.Equals(
                         response.TicketDetails.TicketNumber,
                         response.TicketDetails.LastTicketNumber,
                         StringComparison.OrdinalIgnoreCase)
             };
+
+            // --------------------------------------------------------
+            // Fare information from Travelport GeneralQuoteDetails
+            // --------------------------------------------------------
+
+            var quote = response.GeneralQuoteDetails;
+
+            if (quote != null)
+            {
+                details.BaseFareCurrency =
+                    quote.BaseFareCurrency;
+
+                details.EquivalentCurrency =
+                    quote.EquivalentCurrency;
+
+                details.TotalCurrency =
+                    quote.TotalCurrency;
+
+                // Base Fare
+                if (decimal.TryParse(
+                    quote.BaseFare,
+                    System.Globalization.NumberStyles.Any,
+                    System.Globalization.CultureInfo.InvariantCulture,
+                    out var baseFare))
+                {
+                    details.BaseFare =
+                        baseFare /
+                        (decimal)Math.Pow(
+                            10,
+                            quote.BaseFareDecimal);
+                }
+
+                // Equivalent Fare
+                if (decimal.TryParse(
+                    quote.EquivalentAmount,
+                    System.Globalization.NumberStyles.Any,
+                    System.Globalization.CultureInfo.InvariantCulture,
+                    out var equivalentFare))
+                {
+                    details.EquivalentFare =
+                        equivalentFare /
+                        (decimal)Math.Pow(
+                            10,
+                            quote.EquivalentDecimal);
+                }
+
+                // Total Fare
+                if (decimal.TryParse(
+                    quote.TotalFare,
+                    System.Globalization.NumberStyles.Any,
+                    System.Globalization.CultureInfo.InvariantCulture,
+                    out var totalFare))
+                {
+                    details.TotalFare =
+                        totalFare /
+                        (decimal)Math.Pow(
+                            10,
+                            quote.TotalFareDecimal);
+                }
+
+                // Taxes
+                if (quote.Taxes != null)
+                {
+                    foreach (var tax in quote.Taxes)
+                    {
+                        details.Taxes +=
+                            (decimal)tax.Amount;
+                    }
+                }
+            }
+
+            // --------------------------------------------------------
+            // Full ticket number
+            // --------------------------------------------------------
 
             details.FullTicketNumber =
                 (details.AirlineCode ?? "") +

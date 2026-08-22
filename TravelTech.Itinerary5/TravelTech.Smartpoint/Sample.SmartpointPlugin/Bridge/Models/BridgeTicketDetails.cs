@@ -26,6 +26,20 @@ namespace TravelTech.Smartpoint.Bridge.Models
 
         public string Fare { get; set; }
 
+        public string BaseFareCurrency { get; set; }
+
+        public decimal BaseFare { get; set; }
+
+        public string EquivalentCurrency { get; set; }
+
+        public decimal EquivalentFare { get; set; }
+
+        public string TotalCurrency { get; set; }
+
+        public decimal TotalFare { get; set; }
+
+        public decimal Taxes { get; set; }
+
         public string TicketType { get; set; }
 
         public DateTime VendorIssueDate { get; set; }

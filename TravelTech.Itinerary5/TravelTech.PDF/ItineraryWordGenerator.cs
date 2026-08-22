@@ -327,6 +327,31 @@ public static class ItineraryWordGenerator
             }
 
             // ========================================================
+            // Layover (shown BEFORE this segment's own card, since a
+            // layover happens at this segment's departure airport - it's
+            // where the previous flight landed and this one is now
+            // departing from after the wait. Matches the live UI's
+            // BookingWorkspaceView.LoadBooking exactly, which inserts
+            // LayoverControl before the flight card for the same reason.)
+            // ========================================================
+
+            if (segment.IsConnection)
+            {
+                var layoverPlace =
+                    string.IsNullOrWhiteSpace(
+                        segment.FromCity)
+                        ? segment.FromAirport
+                        : $"{segment.FromCity} ({segment.FromAirport})";
+
+                document.InsertParagraph(
+                    $"Layover in {layoverPlace}: " +
+                    $"{segment.LayoverDuration.Hours}h " +
+                    $"{segment.LayoverDuration.Minutes}m")
+                    .FontSize(8)
+                    .Color(Color.DarkOrange);
+            }
+
+            // ========================================================
             // Airline logo
             // ========================================================
 
@@ -395,17 +420,17 @@ public static class ItineraryWordGenerator
             // ========================================================
 
             var airlineCell =
-                cardTable.Rows[0].Cells[0];            
+                cardTable.Rows[0].Cells[0];
 
             // Ensure this particular cell is vertically centered
             airlineCell.VerticalAlignment = VerticalAlignment.Center;
 
             var airlineParagraph =
-                airlineCell.Paragraphs[0];            
+                airlineCell.Paragraphs[0];
 
             airlineParagraph.Alignment =
                 Alignment.left;
-                       
+
 
             if (!string.IsNullOrWhiteSpace(logoPath) &&
                 File.Exists(logoPath))
@@ -425,7 +450,7 @@ public static class ItineraryWordGenerator
                 .Append(
                     $"{segment.MarketingAirline} {segment.FlightNumber}")
                 .Bold();
-            
+
 
             // ========================================================
             // TOP MIDDLE CELL
@@ -507,7 +532,8 @@ public static class ItineraryWordGenerator
                     $"{segment.DepartureTime:dd MMM yyyy HH:mm}");
 
             departureDate
-                .FontSize(9)
+                .FontSize(12)
+                .Bold()
                 .Alignment = Alignment.left;
 
             if (!string.IsNullOrWhiteSpace(
@@ -612,7 +638,8 @@ public static class ItineraryWordGenerator
                     $"{segment.ArrivalTime:dd MMM yyyy HH:mm}");
 
             arrivalDate
-                .FontSize(9)
+                .FontSize(12)
+                .Bold()
                 .Alignment = Alignment.right;
 
             if (!string.IsNullOrWhiteSpace(
@@ -629,30 +656,44 @@ public static class ItineraryWordGenerator
             }
 
             // ========================================================
+            // Prevent this card's table from splitting across a page
+            // boundary. Confirmed via Xceed's own release notes:
+            // paragraph.KeepWithNextParagraph() inside table cells is the
+            // documented mechanism for keeping a table's rows together
+            // across pages - same root cause as the PDF generator's
+            // missing-terminal bug (QuestPDF's Column silently splits
+            // children across pages by default; Word tables do the same
+            // unless told otherwise). Applied to every paragraph in every
+            // cell except the very last one in the whole table, since the
+            // last paragraph has nothing after it to be kept with.
+            // ========================================================
+
+            var allCells = cardTable.Rows
+                .SelectMany(r => r.Cells)
+                .ToList();
+
+            for (int cellIndex = 0; cellIndex < allCells.Count; cellIndex++)
+            {
+                var paragraphs = allCells[cellIndex].Paragraphs;
+
+                for (int paraIndex = 0; paraIndex < paragraphs.Count; paraIndex++)
+                {
+                    bool isVeryLastParagraph =
+                        cellIndex == allCells.Count - 1 &&
+                        paraIndex == paragraphs.Count - 1;
+
+                    if (!isVeryLastParagraph)
+                    {
+                        paragraphs[paraIndex].KeepWithNextParagraph();
+                    }
+                }
+            }
+
+            // ========================================================
             // Insert complete flight card
             // ========================================================
 
             document.InsertTable(cardTable);
-
-            // ========================================================
-            // Layover
-            // ========================================================
-
-            if (segment.IsConnection)
-            {
-                var layoverPlace =
-                    string.IsNullOrWhiteSpace(
-                        segment.ToCity)
-                        ? segment.ToAirport
-                        : $"{segment.ToCity} ({segment.ToAirport})";
-
-                document.InsertParagraph(
-                    $"Layover in {layoverPlace}: " +
-                    $"{segment.LayoverDuration.Hours}h " +
-                    $"{segment.LayoverDuration.Minutes}m")
-                    .FontSize(8)
-                    .Color(Color.DarkOrange);
-            }
 
             document.InsertParagraph()
                 .SpacingAfter(4);
@@ -742,20 +783,58 @@ public static class ItineraryWordGenerator
     {
         SectionTitle(document, "Fare Summary");
 
-        FareRow(document, "Base Fare", booking.Fare.BaseFare, booking.Fare.Currency);
-        FareRow(document, "Taxes", booking.Fare.Taxes, booking.Fare.Currency);
-        FareRow(document, "Service Charge", booking.Fare.ServiceCharge, booking.Fare.Currency);
+        // 2-column table (label | right-aligned value), matching PDF's
+        // ComposeFare structure exactly: Base Fare / Taxes / Service
+        // Charge rows, a divider line, then a bold Total Fare row.
+        var fareTable = document.AddTable(5, 2);
+        fareTable.Design = TableDesign.None;
+        fareTable.AutoFit = AutoFit.ColumnWidth;
 
-        document.InsertParagraph().InsertHorizontalLine(HorizontalBorderPosition.bottom, BorderStyle.Tcbs_single, 6, 1, Color.LightGray);
+        fareTable.Rows[0].Cells[0].Width = 385;
+        fareTable.Rows[0].Cells[1].Width = 120;
 
-        var totalLine = document.InsertParagraph();
-        totalLine.Append("Total Fare: ").Bold();
-        totalLine.Append(booking.Fare.DisplayTotal).Bold().FontSize(12);
+        for (int r = 1; r < 5; r++)
+        {
+            fareTable.Rows[r].Cells[0].Width = 385;
+            fareTable.Rows[r].Cells[1].Width = 120;
+        }
+
+        FareRow(fareTable, 0, "Base Fare", booking.Fare.BaseFare, booking.Fare.Currency);
+        FareRow(fareTable, 1, "Taxes", booking.Fare.Taxes, booking.Fare.Currency);
+        FareRow(fareTable, 2, "Service Charge", booking.Fare.ServiceCharge, booking.Fare.Currency);
+
+        // Divider row - a single-cell merged row with just a bottom
+        // border, standing in for PDF's LineHorizontal divider.
+        fareTable.Rows[3].MergeCells(0, 1);
+        fareTable.Rows[3].Cells[0].Paragraphs[0]
+            .InsertHorizontalLine(HorizontalBorderPosition.bottom, BorderStyle.Tcbs_single, 6, 1, Color.LightGray);
+
+        fareTable.Rows[4].Cells[0].Paragraphs[0].Append("Total Fare").Bold();
+        fareTable.Rows[4].Cells[1].Paragraphs[0].Append(booking.Fare.DisplayTotal)
+            .Bold().FontSize(12);
+        fareTable.Rows[4].Cells[1].Paragraphs[0].Alignment = Alignment.right;
+
+        // Single outer border, no internal grid lines - matches PDF's
+        // plain bordered box (no dividers between individual rows).
+        var outerBorder = new Xceed.Document.NET.Border(
+            BorderStyle.Tcbs_single, BorderSize.one, 0, Color.LightGray);
+
+        fareTable.SetBorder(TableBorderType.Top, outerBorder);
+        fareTable.SetBorder(TableBorderType.Bottom, outerBorder);
+        fareTable.SetBorder(TableBorderType.Left, outerBorder);
+        fareTable.SetBorder(TableBorderType.Right, outerBorder);
+        fareTable.SetBorder(TableBorderType.InsideH, new Xceed.Document.NET.Border(BorderStyle.Tcbs_none, BorderSize.one, 0, Color.White));
+        fareTable.SetBorder(TableBorderType.InsideV, new Xceed.Document.NET.Border(BorderStyle.Tcbs_none, BorderSize.one, 0, Color.White));
+
+        document.InsertTable(fareTable);
     }
 
-    private static void FareRow(DocX document, string label, decimal value, string currency)
+    private static void FareRow(Table table, int rowIndex, string label, decimal value, string currency)
     {
-        document.InsertParagraph($"{label}: {currency} {value:N2}").FontSize(10);
+        table.Rows[rowIndex].Cells[0].Paragraphs[0].Append(label).FontSize(10);
+        var valueParagraph = table.Rows[rowIndex].Cells[1].Paragraphs[0];
+        valueParagraph.Append($"{currency} {value:N2}").FontSize(10);
+        valueParagraph.Alignment = Alignment.right;
     }
 
     private static string ResolveDisplayName(string rawPassengerName, BookingModel booking)

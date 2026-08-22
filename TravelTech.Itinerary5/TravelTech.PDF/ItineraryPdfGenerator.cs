@@ -226,7 +226,19 @@ public static class ItineraryPdfGenerator
                     shownReturnHeading = true;
                 }
 
-                column.Item().PaddingTop(6).Border(1).BorderColor(Colors.Grey.Lighten2)
+                if (segment.IsConnection)
+                {
+                    var layoverPlace = string.IsNullOrWhiteSpace(segment.FromCity)
+                        ? segment.FromAirport
+                        : $"{segment.FromCity} ({segment.FromAirport})";
+
+                    column.Item().PaddingTop(6).Background(Colors.Amber.Lighten4)
+                        .Padding(4).AlignCenter()
+                        .Text($"Layover in {layoverPlace}: {segment.LayoverDuration.Hours}h {segment.LayoverDuration.Minutes}m")
+                        .FontSize(8);
+                }
+
+                column.Item().PaddingTop(6).ShowEntire().Border(1).BorderColor(Colors.Grey.Lighten2)
                     .Padding(10).Column(seg =>
                     {
                         seg.Item().Height(30).Row(row =>
@@ -269,7 +281,7 @@ public static class ItineraryPdfGenerator
                                         .FontSize(8).FontColor(Colors.Grey.Darken1);
                                 c.Item().Text(
                                     $"{segment.DepartureTime:dd MMM yyyy HH:mm}")
-                                    .FontSize(9);
+                                    .FontSize(11).Bold();
                                 if (!string.IsNullOrWhiteSpace(segment.DepartureTerminal))
                                     c.Item().Text($"Terminal {segment.DepartureTerminal}")
                                         .FontSize(8).FontColor(Colors.Grey.Darken1);
@@ -300,24 +312,12 @@ public static class ItineraryPdfGenerator
                                         .FontSize(8).FontColor(Colors.Grey.Darken1);
                                 c.Item().AlignRight().Text(
                                     $"{segment.ArrivalTime:dd MMM yyyy HH:mm}")
-                                    .FontSize(9);
+                                    .FontSize(11).Bold();
                                 if (!string.IsNullOrWhiteSpace(segment.ArrivalTerminal))
                                     c.Item().AlignRight().Text($"Terminal {segment.ArrivalTerminal}")
                                         .FontSize(8).FontColor(Colors.Grey.Darken1);
                             });
                         });
-
-                        if (segment.IsConnection)
-                        {
-                            var layoverPlace = string.IsNullOrWhiteSpace(segment.ToCity)
-                                ? segment.ToAirport
-                                : $"{segment.ToCity} ({segment.ToAirport})";
-
-                            seg.Item().PaddingTop(6).Background(Colors.Amber.Lighten4)
-                                .Padding(4).AlignCenter()
-                                .Text($"Layover in {layoverPlace}: {segment.LayoverDuration.Hours}h {segment.LayoverDuration.Minutes}m")
-                                .FontSize(8);
-                        }
                     });
             }
         });

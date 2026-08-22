@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace TravelTech.Smartpoint.Bridge.Models
+﻿namespace TravelTech.Smartpoint.Bridge.Models
 {
     public class BridgeBooking
     {
@@ -23,5 +17,19 @@ namespace TravelTech.Smartpoint.Bridge.Models
         public string TicketIssuanceType { get; set; } = "";
 
         public string TicketActionDate { get; set; } = "";
+
+        // --------------------------------------------------------
+        // Fare
+        // --------------------------------------------------------
+
+        public decimal BaseFare { get; set; }
+
+        public decimal Taxes { get; set; }
+
+        public decimal ServiceCharge { get; set; }
+
+        public decimal TotalFare { get; set; }
+
+        public string Currency { get; set; } = "";
     }
 }

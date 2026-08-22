@@ -22,6 +22,50 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
         {
             var document = new BridgeDocument();
 
+            // ============================================================
+            // DIAGNOSTIC: FILED FARE OBJECT
+            // ============================================================
+
+            Debug.WriteLine("===== FILED FARE DIAGNOSTIC =====");
+
+            foreach (var quote in bookingFile.FiledFares)
+            {
+                Debug.WriteLine(
+                    $"FILED FARE QUOTE: " +
+                    $"Number={quote.Number} " +
+                    $"Fares={quote.Fares?.Count ?? 0}");
+
+                foreach (var fare in quote.Fares)
+                {
+                    Debug.WriteLine("===== AIR FILED FARE PROPERTY INSPECTION =====");
+
+                    foreach (var prop in typeof(AirFiledFare).GetProperties())
+                    {
+                        try
+                        {
+                            var value = prop.GetValue(fare);
+
+                            Debug.WriteLine(
+                                $"PROPERTY: {prop.Name} = [{value ?? "<null>"}]");
+                        }
+                        catch (Exception ex)
+                        {
+                            Debug.WriteLine(
+                                $"PROPERTY: {prop.Name} = <ERROR: {ex.Message}>");
+                        }
+                    }
+
+                    Debug.WriteLine(
+                        $"AIR FILED FARE: " +
+                        $"BaseAmount=[{fare.BaseAmount}] " +
+                        $"FareTaxes=[{fare.FareTaxes}] " +
+                        $"Taxes=[{fare.Taxes?.Count ?? 0}] " +
+                        $"Fees=[{fare.Fees?.Count ?? 0}]");
+                }
+            }
+
+            Debug.WriteLine("===== END FILED FARE DIAGNOSTIC =====");
+
             var references = new ReferenceProvider();
 
             var availabilityService = new SdkAvailabilityService();
@@ -212,6 +256,11 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                         Debug.WriteLine(ex.ToString());
                         throw;                        
                     }
+                                        
+
+                    ApplyFareFromTeLines(
+                        teLines,
+                        document.Booking);
 
                     //throw new InvalidOperationException("REACHED SDK BLOCK");
 
@@ -460,6 +509,40 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
             {
                 var directCouponLookup = HteCouponParser.Parse(hteLines);
                 var directCouponDetails = HteCouponParser.ParseDetailed(hteLines);
+
+                var directFiledFare =
+    bookingFile.FiledFares
+        .SelectMany(q => q.Fares)
+        .FirstOrDefault();
+
+                if (directFiledFare != null)
+                {
+                    document.Booking.BaseFare =
+                        (decimal)directFiledFare.BaseAmount;
+
+                    document.Booking.Taxes =
+                        (decimal)directFiledFare.TaxAmount;
+
+                    document.Booking.TotalFare =
+                        (decimal)directFiledFare.TotalAmount;
+
+                    document.Booking.Currency =
+                        directFiledFare.TotalAmountCurrency;
+
+                    Debug.WriteLine(
+                        "DIRECT FILED FARE APPLIED: " +
+                        $"Base=[{directFiledFare.BaseAmount}] " +
+                        $"Taxes=[{directFiledFare.TaxAmount}] " +
+                        $"Total=[{directFiledFare.TotalAmount}] " +
+                        $"Currency=[{directFiledFare.TotalAmountCurrency}]");
+                }
+                else
+                {
+                    Debug.WriteLine(
+                        "DIRECT FILED FARE: No AirFiledFare found.");
+                }
+
+                Debug.WriteLine("===== DIRECT TE COMMAND DIAGNOSTIC =====");
 
                 string ticketNumber = "";
                 string passengerName = "";
@@ -1190,6 +1273,64 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
             }
             // ---> END OF EMD SECTION <---
 
+            // ------------------------------------------------------------
+            // Booking Fare
+            // Use the first ticket that contains a valid total fare.
+            // Do not sum ticket fares because multiple coupons/tickets
+            // can represent the same booking fare.
+            // ------------------------------------------------------------
+
+            Debug.WriteLine("===== FINAL BOOKING FARE DIAGNOSTIC =====");
+
+            foreach (var ticket in document.Tickets)
+            {
+                Debug.WriteLine(
+                    $"FINAL FARE TICKET: " +
+                    $"Ticket=[{ticket.TicketNumber}] " +
+                    $"Coupon=[{ticket.Coupon}] " +
+                    $"HasDetails=[{ticket.TicketDetails != null}] " +
+                    $"Base=[{ticket.TicketDetails?.BaseFare}] " +
+                    $"Equivalent=[{ticket.TicketDetails?.EquivalentFare}] " +
+                    $"Taxes=[{ticket.TicketDetails?.Taxes}] " +
+                    $"Total=[{ticket.TicketDetails?.TotalFare}] " +
+                    $"Currency=[{ticket.TicketDetails?.TotalCurrency}]");
+            }
+
+            Debug.WriteLine(
+                $"BOOKING BEFORE FINAL FARE: " +
+                $"Base=[{document.Booking.BaseFare}] " +
+                $"Taxes=[{document.Booking.Taxes}] " +
+                $"Total=[{document.Booking.TotalFare}] " +
+                $"Currency=[{document.Booking.Currency}]");
+
+            Debug.WriteLine("===== END FINAL BOOKING FARE DIAGNOSTIC =====");
+
+            var fareTicket = document.Tickets
+                .FirstOrDefault(t =>
+                    t.TicketDetails != null &&
+                    t.TicketDetails.TotalFare > 0);
+
+            if (fareTicket?.TicketDetails != null)
+            {
+                var fareDetails = fareTicket.TicketDetails;
+
+                document.Booking.BaseFare =
+                    fareDetails.EquivalentFare > 0
+                        ? fareDetails.EquivalentFare
+                        : fareDetails.BaseFare;
+
+                document.Booking.Taxes =
+                    fareDetails.Taxes;
+
+                document.Booking.TotalFare =
+                    fareDetails.TotalFare;
+
+                document.Booking.Currency =
+                    !string.IsNullOrWhiteSpace(fareDetails.EquivalentCurrency)
+                        ? fareDetails.EquivalentCurrency
+                        : fareDetails.TotalCurrency;
+            }
+
             document.Tickets.RemoveAll(t => t.Coupon == 0);
 
             document.Tickets.RemoveAll(t =>
@@ -1387,6 +1528,137 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
             }
         }
 
+        private static void ApplyFareFromTeLines(
+            IEnumerable<string> teLines,
+            BridgeBooking booking)
+        {
+            if (teLines == null || booking == null)
+                return;
 
+            decimal baseFare = 0m;
+            decimal taxes = 0m;
+            decimal totalFare = 0m;
+            string currency = "";
+
+            foreach (var line in teLines)
+            {
+                if (string.IsNullOrWhiteSpace(line))
+                    continue;
+
+                string text = line.Trim();
+
+                // --------------------------------------------------------
+                // FARE line
+                //
+                // Example:
+                // FARE GBP   258.00 TAX 6.700GB TAX 6.500UB TAX 5.900XT
+                //
+                // We only extract the original fare here.
+                // Taxes are extracted separately from the same line.
+                // --------------------------------------------------------
+
+                var fareMatch = System.Text.RegularExpressions.Regex.Match(
+                    text,
+                    @"^FARE\s+([A-Z]{3})\s+([0-9]+(?:\.[0-9]+)?)",
+                    System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+
+                if (fareMatch.Success)
+                {
+                    currency =
+                        fareMatch.Groups[1].Value.ToUpperInvariant();
+
+                    decimal.TryParse(
+                        fareMatch.Groups[2].Value,
+                        System.Globalization.NumberStyles.Any,
+                        System.Globalization.CultureInfo.InvariantCulture,
+                        out baseFare);
+
+                    // Extract every TAX amount from this same FARE line.
+                    var taxMatches =
+                        System.Text.RegularExpressions.Regex.Matches(
+                            text,
+                            @"TAX\s+([0-9]+(?:\.[0-9]+)?)[A-Z]{2,3}",
+                            System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+
+                    foreach (
+                        System.Text.RegularExpressions.Match taxMatch
+                        in taxMatches)
+                    {
+                        if (decimal.TryParse(
+                            taxMatch.Groups[1].Value,
+                            System.Globalization.NumberStyles.Any,
+                            System.Globalization.CultureInfo.InvariantCulture,
+                            out var tax))
+                        {
+                            taxes += tax;
+                        }
+                    }
+
+                    continue;
+                }
+
+                // --------------------------------------------------------
+                // TOTAL line
+                //
+                // Example:
+                // TOTAL KWD 127.100
+                // --------------------------------------------------------
+
+                var totalMatch =
+                    System.Text.RegularExpressions.Regex.Match(
+                        text,
+                        @"^TOTAL\s+([A-Z]{3})\s+([0-9]+(?:\.[0-9]+)?)",
+                        System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+
+                if (totalMatch.Success)
+                {
+                    currency =
+                        totalMatch.Groups[1].Value.ToUpperInvariant();
+
+                    decimal.TryParse(
+                        totalMatch.Groups[2].Value,
+                        System.Globalization.NumberStyles.Any,
+                        System.Globalization.CultureInfo.InvariantCulture,
+                        out totalFare);
+
+                    continue;
+                }
+
+                // --------------------------------------------------------
+                // EQUIV line
+                //
+                // Example:
+                // EQUIV KWD 108.000
+                //
+                // This is the equivalent fare in the payment currency.
+                // --------------------------------------------------------
+
+                var equivMatch =
+                    System.Text.RegularExpressions.Regex.Match(
+                        text,
+                        @"^EQUIV\s+([A-Z]{3})\s+([0-9]+(?:\.[0-9]+)?)",
+                        System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+
+                if (equivMatch.Success)
+                {
+                    currency =
+                        equivMatch.Groups[1].Value.ToUpperInvariant();
+
+                    if (decimal.TryParse(
+                        equivMatch.Groups[2].Value,
+                        System.Globalization.NumberStyles.Any,
+                        System.Globalization.CultureInfo.InvariantCulture,
+                        out var equivalentFare))
+                    {
+                        baseFare = equivalentFare;
+                    }
+                }
+            }
+
+            booking.BaseFare = baseFare;
+            booking.Taxes = taxes;
+            booking.TotalFare = totalFare;
+            booking.Currency = currency;
+        }
     }
 }

@@ -15,6 +15,19 @@ public static class BridgeContractMapper
 
         contract.PNR = document.Booking?.PNR ?? "";
 
+        contract.BaseFare =
+            document.Booking?.BaseFare ?? 0m;
+
+        contract.Taxes =
+            document.Booking?.Taxes ?? 0m;
+
+        contract.ServiceCharge =
+            document.Booking?.ServiceCharge ?? 0m;
+
+        contract.Currency =
+            document.Booking?.Currency ?? "";
+
+
         if (DateTime.TryParse(document.Booking?.CreatedDate, out var created))
             contract.CreatedDate = created;
 

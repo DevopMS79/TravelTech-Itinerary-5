@@ -131,9 +131,14 @@ public static class BookingMapper
 
         booking.Fare = new FareModel
         {
+            Currency = contract.Currency,
+
             BaseFare = contract.BaseFare,
+
             Taxes = contract.Taxes,
+
             ServiceCharge = contract.ServiceCharge,
+
             TotalFare =
                 contract.BaseFare +
                 contract.Taxes +
