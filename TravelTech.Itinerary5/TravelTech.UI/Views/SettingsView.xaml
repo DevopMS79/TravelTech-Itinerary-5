@@ -23,35 +23,17 @@
                 Height="40"
                 Margin="0,5"/>
 
-            <Button x:Name="BrandingButton"
-                Content="Branding"
-                Click="BrandingButton_Click"
-                Height="40"
-                Margin="0,5"/>
-
             <Button x:Name="FareButton"
             Content="Fare Display"
             Click="FareButton_Click"
                 Height="40"
-                Margin="0,5"/>
-
-            <Button x:Name="TemplatesButton"
-                Content="Templates"
-                Click="TemplateButton_Click"                
-                Height="40"
-                Margin="0,5"/>
+                Margin="0,5"/>            
 
             <Button x:Name="EmailButton"
                 Content="Email"
                 Click="EmailButton_Click"                    
                 Height="40"
-                Margin="0,5"/>
-
-            <Button x:Name="PDFButton"
-                Content="PDF"
-                Click="PdfButton_Click"                
-                Height="40"
-                Margin="0,5"/>
+                Margin="0,5"/>            
 
         </StackPanel>
 

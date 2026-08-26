@@ -13,6 +13,22 @@ namespace TravelTech.PDF;
 public class ItineraryPdfOptions
 {
     public bool ShowFare { get; set; } = true;
+
+    public bool AllowFareEditing { get; set; }
+
+    public MarkupType MarkupType { get; set; } = MarkupType.FixedAmount;
+
+    public decimal MarkupValue { get; set; }
+
+    // Computed, never modifies the original booking.Fare.TotalFare -
+    // per the explicit requirement to keep the real Travelport fare
+    // untouched. Original Fare + Markup = Selling Fare.
+    public decimal CalculateMarkupAmount(decimal originalFare) =>
+        AllowFareEditing
+            ? (MarkupType == MarkupType.Percentage
+                ? originalFare * (MarkupValue / 100m)
+                : MarkupValue)
+            : 0m;
 }
 
 public static class ItineraryPdfGenerator
@@ -43,20 +59,31 @@ public static class ItineraryPdfGenerator
                 page.Margin(30);
                 page.DefaultTextStyle(x => x.FontSize(10).FontFamily("Arial"));
 
-                page.Header().Element(c => ComposeHeader(c, agency, booking));
-
-                page.Content().PaddingTop(15).Column(column =>
+                // Deliberately NOT using page.Header() here - that's
+                // QuestPDF's mechanism for a RUNNING header that repeats
+                // on every page, which caused the agency logo/name banner
+                // to reappear on page 2, 3, etc. Word's ComposeHeader is
+                // just a normal paragraph/table at the top of the
+                // document body, so it only ever appears once - moving
+                // this into page.Content() as the first item matches
+                // that same "once, on page 1 only" behavior.
+                page.Content().Column(column =>
                 {
-                    column.Spacing(15);
+                    column.Item().Element(c => ComposeHeader(c, agency, booking));
 
-                    column.Item().Element(c => ComposePassengers(c, booking));
-                    column.Item().Element(c => ComposeFlights(c, booking, airlineLogoPaths));
-                    column.Item().Element(c => ComposeTickets(c, booking));
-
-                    if (options.ShowFare)
+                    column.Item().PaddingTop(15).Column(innerColumn =>
                     {
-                        column.Item().Element(c => ComposeFare(c, booking));
-                    }
+                        innerColumn.Spacing(15);
+
+                        innerColumn.Item().Element(c => ComposePassengers(c, booking));
+                        innerColumn.Item().Element(c => ComposeFlights(c, booking, airlineLogoPaths));
+                        innerColumn.Item().Element(c => ComposeTickets(c, booking));
+
+                        if (options.ShowFare)
+                        {
+                            innerColumn.Item().Element(c => ComposeFare(c, booking, options));
+                        }
+                    });
                 });
 
                 page.Footer().AlignCenter().Text(
@@ -92,12 +119,12 @@ public static class ItineraryPdfGenerator
                 if (hasLogo && agency.LogoAlignment == LogoAlignment.Right)
                 {
                     row.RelativeItem().Column(c => ComposeAgencyText(c, agency));
-                    row.ConstantItem(100).Height(50)
+                    row.ConstantItem(250).Height(80)
                         .Image(agency.LogoFilePath).FitArea();
                 }
                 else if (hasLogo)
                 {
-                    row.ConstantItem(100).Height(50)
+                    row.ConstantItem(250).Height(80)
                         .Image(agency.LogoFilePath).FitArea();
                     row.RelativeItem().PaddingLeft(10)
                         .Column(c => ComposeAgencyText(c, agency));
@@ -108,7 +135,7 @@ public static class ItineraryPdfGenerator
                 }
             });
 
-            column.Item().PaddingTop(10).LineHorizontal(1).LineColor(Colors.Grey.Lighten2);
+            column.Item().PaddingTop(0).LineHorizontal(1).LineColor(Colors.Grey.Lighten2);
         });
     }
 
@@ -437,26 +464,49 @@ public static class ItineraryPdfGenerator
     // ============================================================
     // 5. Fare Details (if checked)
     // ============================================================
-    private static void ComposeFare(IContainer container, BookingModel booking)
+    private static void ComposeFare(
+        IContainer container, BookingModel booking, ItineraryPdfOptions options)
     {
         container.Column(column =>
         {
             column.Item().Element(c => SectionTitle(c, "Fare Summary"));
 
+            var markupAmount = options.CalculateMarkupAmount(booking.Fare.TotalFare);
+            var finalTotal = booking.Fare.TotalFare + markupAmount;
+
             column.Item().Border(1).BorderColor(Colors.Grey.Lighten2).Padding(10)
                 .Column(c =>
                 {
+                    // Original PNR fare - never modified, always shown
+                    // exactly as Travelport returned it.
                     FareRow(c, "Base Fare", booking.Fare.BaseFare, booking.Fare.Currency);
                     FareRow(c, "Taxes", booking.Fare.Taxes, booking.Fare.Currency);
-                    FareRow(c, "Service Charge", booking.Fare.ServiceCharge, booking.Fare.Currency);
+
+                    // Markup shown as a line item in the same running
+                    // addition as Base Fare/Taxes, not as a separate
+                    // block after an already-finalized Total - so the
+                    // breakdown reads as Base + Taxes + Markup = Selling
+                    // Fare, all in one sum.
+                    if (options.AllowFareEditing)
+                    {
+                        var markupLabel = options.MarkupType == MarkupType.Percentage
+                            ? $"Service Charges ({options.MarkupValue:0.##}%)"
+                            : "Service Charges";
+
+                        FareRow(c, markupLabel, markupAmount, booking.Fare.Currency);
+                    }
 
                     c.Item().PaddingTop(6).LineHorizontal(1).LineColor(Colors.Grey.Lighten2);
 
                     c.Item().PaddingTop(6).Row(row =>
                     {
-                        row.RelativeItem().Text("Total Fare").Bold();
+                        var totalLabel = options.AllowFareEditing ? "Selling Fare" : "Total Fare";
+                        var totalColor = options.AllowFareEditing ? Colors.Blue.Darken2 : Colors.Black;
+
+                        row.RelativeItem().Text(totalLabel).Bold().FontSize(12).FontColor(totalColor);
                         row.ConstantItem(120).AlignRight()
-                            .Text(booking.Fare.DisplayTotal).Bold().FontSize(12);
+                            .Text($"{booking.Fare.Currency} {finalTotal:N2}")
+                            .Bold().FontSize(12).FontColor(totalColor);
                     });
                 });
         });

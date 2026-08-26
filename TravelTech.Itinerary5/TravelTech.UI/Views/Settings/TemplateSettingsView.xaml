@@ -2,11 +2,61 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <Grid>
-        <TextBlock Text="Template Settings"
-                   FontSize="28"
-                   HorizontalAlignment="Center"
-                   VerticalAlignment="Center"/>
+    <Grid Margin="20">
+
+        <StackPanel Width="500">
+
+            <TextBlock Text="Templates"
+                       FontSize="24"
+                       FontWeight="Bold"
+                       Margin="0,0,0,10"/>
+
+            <TextBlock Text="Choose the default template used when generating a PDF/Word itinerary."
+                       FontSize="12"
+                       Foreground="Gray"
+                       Margin="0,0,0,20"/>
+
+            <ItemsControl x:Name="TemplateList">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border BorderBrush="#DDDDDD"
+                                BorderThickness="1"
+                                CornerRadius="4"
+                                Padding="15"
+                                Margin="0,0,0,10">
+                            <StackPanel Orientation="Horizontal">
+                                <RadioButton GroupName="TemplateSelection"
+                                             VerticalAlignment="Top"
+                                             IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                             Margin="0,3,10,0"/>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Name}"
+                                               FontWeight="Bold"
+                                               FontSize="14"/>
+                                    <TextBlock Text="{Binding Description}"
+                                               FontSize="11"
+                                               Foreground="Gray"
+                                               TextWrapping="Wrap"
+                                               Margin="0,4,0,0"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <Button Content="Save as Default"
+                    Width="180"
+                    Height="40"
+                    Margin="0,10,0,0"
+                    Click="SaveButton_Click"/>
+
+            <TextBlock x:Name="StatusText"
+                       Margin="0,15,0,0"
+                       Foreground="Gray"/>
+
+        </StackPanel>
+
     </Grid>
 
 </UserControl>

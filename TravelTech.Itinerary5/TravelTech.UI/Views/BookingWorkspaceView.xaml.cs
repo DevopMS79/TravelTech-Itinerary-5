@@ -135,17 +135,55 @@ public partial class BookingWorkspaceView : UserControl
             }
         }
 
+        var fareSettings = TravelTech.Core.Services.SettingsFileService.Load().Fare;
+
+        FareSummaryGroupBox.Visibility =
+            fareSettings.ShowFare ? Visibility.Visible : Visibility.Collapsed;
+
         BaseFareText.Text =
             $"Base Fare : {booking.Fare.Currency} {booking.Fare.BaseFare:N3}";
 
         TaxesText.Text =
             $"Taxes : {booking.Fare.Currency} {booking.Fare.Taxes:N3}";
 
-        ServiceChargeText.Text =
-            $"Service Charge : {booking.Fare.Currency} {booking.Fare.ServiceCharge:N3}";
+        //ServiceChargeText.Text =
+            //$"Service Charge : {booking.Fare.Currency} {booking.Fare.ServiceCharge:N3}";
 
-        TotalFareText.Text =
-            $"Total Fare : {booking.Fare.Currency} {booking.Fare.TotalFare:N3}";
+        // Same markup calculation as the Preview generators
+        // (ItineraryPdfOptions.CalculateMarkupAmount) - kept in sync
+        // manually since this panel doesn't share that class directly,
+        // but the formula and settings source are identical: original
+        // booking.Fare.TotalFare is never modified, markup is calculated
+        // on top of it separately. Shown as a line item alongside Base
+        // Fare/Taxes (not a separate block after the total), with the
+        // final total switching to "Selling Fare" when editing is on -
+        // matches Preview's layout exactly.
+        if (fareSettings.AllowFareEditing)
+        {
+            var markupAmount = fareSettings.MarkupType == TravelTech.Shared.Models.MarkupType.Percentage
+                ? booking.Fare.TotalFare * (fareSettings.MarkupValue / 100m)
+                : fareSettings.MarkupValue;
+
+            var finalTotal = booking.Fare.TotalFare + markupAmount;
+
+            var markupLabel = fareSettings.MarkupType == TravelTech.Shared.Models.MarkupType.Percentage
+                ? $"Service Charges ({fareSettings.MarkupValue:0.##}%)"
+                : "Service Charges";
+
+            MarkupText.Text = $"{markupLabel} : {booking.Fare.Currency} {markupAmount:N3}";
+            MarkupText.Visibility = Visibility.Visible;
+
+            TotalFareText.Text = $"Selling Fare : {booking.Fare.Currency} {finalTotal:N3}";
+            TotalFareText.Foreground = System.Windows.Media.Brushes.RoyalBlue;
+        }
+        else
+        {
+            TotalFareText.Text =
+                $"Total Fare : {booking.Fare.Currency} {booking.Fare.TotalFare:N3}";
+            TotalFareText.Foreground = System.Windows.Media.Brushes.Black;
+
+            MarkupText.Visibility = Visibility.Collapsed;
+        }
 
         TicketsGrid.ItemsSource =
             booking.Tickets;

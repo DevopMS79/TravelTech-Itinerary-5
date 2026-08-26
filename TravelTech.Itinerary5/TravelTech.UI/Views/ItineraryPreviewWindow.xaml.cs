@@ -26,15 +26,31 @@ public partial class ItineraryPreviewWindow : Window
 
         _booking = booking;
 
-        var fareSettings = SettingsFileService.Load().Fare;
-        ShowFareCheckBox.IsChecked = !fareSettings.HideFareCompletely;
+        var settings = SettingsFileService.Load();
+
+        ShowFareCheckBox.IsChecked = settings.Fare.ShowFare;
+
+        // Only "Standard" exists right now, but this reads from the same
+        // catalog the Settings > Templates screen uses, so a new
+        // template just needs adding there - nothing here changes.
+        TemplateComboBox.ItemsSource = TravelTech.Shared.Models.TemplateCatalog.Templates;
+        TemplateComboBox.SelectedItem = TravelTech.Shared.Models.TemplateCatalog.Templates
+            .FirstOrDefault(t => t.Id == settings.Template.DefaultTemplateId)
+            ?? TravelTech.Shared.Models.TemplateCatalog.Templates.FirstOrDefault();
     }
 
-    private ItineraryPdfOptions BuildOptions() =>
-        new ItineraryPdfOptions
+    private ItineraryPdfOptions BuildOptions()
+    {
+        var fareSettings = SettingsFileService.Load().Fare;
+
+        return new ItineraryPdfOptions
         {
-            ShowFare = ShowFareCheckBox.IsChecked == true
+            ShowFare = ShowFareCheckBox.IsChecked == true,
+            AllowFareEditing = fareSettings.AllowFareEditing,
+            MarkupType = fareSettings.MarkupType,
+            MarkupValue = fareSettings.MarkupValue
         };
+    }
 
     // Resolves a logo for every distinct marketing airline across all
     // segments, once, before generation starts - QuestPDF/DocX generation

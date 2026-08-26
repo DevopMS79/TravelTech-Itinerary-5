@@ -27,16 +27,14 @@
             <ComboBox x:Name="TemplateComboBox"
                       Height="32"
                       Margin="0,5,0,0"
-                      SelectedIndex="0">
-                <ComboBoxItem Content="Standard (matches app layout)"/>
-            </ComboBox>
+                      DisplayMemberPath="Name"/>
         </StackPanel>
 
         <CheckBox x:Name="ShowFareCheckBox"
                   Grid.Row="2"
                   Content="Include Fare Details"
                   Margin="0,0,0,10"
-                  IsChecked="False"/>
+                  IsChecked="True"/>
 
         <CheckBox x:Name="SeparatePerPassengerCheckBox"
                   Grid.Row="2"

@@ -81,7 +81,7 @@
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="250"/>
                 <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="150"/>
+                <ColumnDefinition Width="185"/>
             </Grid.ColumnDefinitions>
 
             <GroupBox Header="Passengers"
@@ -105,7 +105,8 @@
 
             </GroupBox>
 
-            <GroupBox Header="Fare Summary"
+            <GroupBox x:Name="FareSummaryGroupBox"
+                      Header="Fare Summary"
                       Grid.Column="2">
 
                 <StackPanel Margin="10">
@@ -116,9 +117,14 @@
 
                     <TextBlock x:Name="ServiceChargeText"/>
 
+                    <TextBlock x:Name="MarkupText"
+                               Margin="0,10,0,0"/>
+
                     <TextBlock x:Name="TotalFareText"
                                FontWeight="Bold"
                                Margin="0,10,0,0"/>
+
+                    
 
                 </StackPanel>
 
@@ -249,42 +255,15 @@
             <TabItem Header="Ancillary">
                 <DataGrid x:Name="AncillaryGrid" AutoGenerateColumns="False" IsReadOnly="True">
                     <DataGrid.Columns>
-                        <DataGridTextColumn 
-                            Header="EMD" 
-                            Binding="{Binding EmdNumber}" 
-                            Width="180"/>
-                        <DataGridTextColumn 
-                            Header="Type" 
-                            Binding="{Binding Type}" 
-                            Width="70"/>
-                        <DataGridTextColumn 
-                            Header="Passenger" 
-                            Binding="{Binding PassengerName}" 
-                            Width="180"/>
-                        <DataGridTextColumn 
-                            Header="Coupon" 
-                            Binding="{Binding Coupon}" 
-                            Width="70"/>
-                        <DataGridTextColumn 
-                            Header="RFISC" 
-                            Binding="{Binding Rfisc}" 
-                            Width="100"/>
-                        <DataGridTextColumn 
-                            Header="Description" 
-                            Binding="{Binding Description}" 
-                            Width="*"/>
-                        <DataGridTextColumn 
-                            Header="Value" 
-                            Binding="{Binding Value}" 
-                            Width="100"/>
-                        <DataGridTextColumn 
-                            Header="Date" 
-                            Binding="{Binding IssueDate}" 
-                            Width="100"/>
-                        <DataGridTextColumn 
-                            Header="Status" 
-                            Binding="{Binding Status}" 
-                            Width="100" />
+                        <DataGridTextColumn Header="EMD" Binding="{Binding EmdNumber}" />
+                        <DataGridTextColumn Header="Type" Binding="{Binding Type}" />
+                        <DataGridTextColumn Header="Passenger" Binding="{Binding PassengerName}" />
+                        <DataGridTextColumn Header="Coupon" Binding="{Binding Coupon}" />
+                        <DataGridTextColumn Header="RFISC" Binding="{Binding Rfisc}" />
+                        <DataGridTextColumn Header="Description" Binding="{Binding Description}" />
+                        <DataGridTextColumn Header="Value" Binding="{Binding Value}" />
+                        <DataGridTextColumn Header="Date" Binding="{Binding IssueDate}" />
+                        <DataGridTextColumn Header="Status" Binding="{Binding Status}" />
                     </DataGrid.Columns>
                 </DataGrid>
             </TabItem>

@@ -50,7 +50,6 @@ public static class ItineraryWordGenerator
         ComposeHeader(document, agency);
 
         document.InsertParagraph().SpacingAfter(4);
-
         // ============================================================
         // 2. Passenger details with PNR Details and Status
         // ============================================================
@@ -71,7 +70,7 @@ public static class ItineraryWordGenerator
         // ============================================================
         if (options.ShowFare)
         {
-            ComposeFare(document, booking);
+            ComposeFare(document, booking, options);
         }
 
         document.InsertParagraph()
@@ -118,7 +117,7 @@ public static class ItineraryWordGenerator
             // Give the agency details most of the space and reserve
             // a compact area for the logo.
             headerTable.Rows[0].Cells[textColumn].Width = 420;
-            headerTable.Rows[0].Cells[logoColumn].Width = 115;
+            headerTable.Rows[0].Cells[logoColumn].Width = 300;
 
             var logoCell =
                 headerTable.Rows[0].Cells[logoColumn];
@@ -134,7 +133,7 @@ public static class ItineraryWordGenerator
                 document.AddImage(agency.LogoFilePath);
 
             var picture =
-                image.CreatePicture(50, 100);
+                image.CreatePicture(80, 200);
 
             logoParagraph.AppendPicture(picture);
 
@@ -346,9 +345,11 @@ public static class ItineraryWordGenerator
                 document.InsertParagraph(
                     $"Layover in {layoverPlace}: " +
                     $"{segment.LayoverDuration.Hours}h " +
-                    $"{segment.LayoverDuration.Minutes}m")
-                    .FontSize(8)
-                    .Color(Color.DarkOrange);
+                    $"{segment.LayoverDuration.Minutes}m")                    
+                    .FontSize(12)
+                    .Bold()
+                    .Color(Color.DarkOrange)
+                    .Alignment = Alignment.center;
             }
 
             // ========================================================
@@ -779,40 +780,62 @@ public static class ItineraryWordGenerator
         document.InsertParagraph().SpacingAfter(4);
     }
 
-    private static void ComposeFare(DocX document, BookingModel booking)
+    private static void ComposeFare(
+        DocX document, BookingModel booking, ItineraryPdfOptions options)
     {
         SectionTitle(document, "Fare Summary");
 
-        // 2-column table (label | right-aligned value), matching PDF's
-        // ComposeFare structure exactly: Base Fare / Taxes / Service
-        // Charge rows, a divider line, then a bold Total Fare row.
-        var fareTable = document.AddTable(5, 2);
+        var markupAmount = options.CalculateMarkupAmount(booking.Fare.TotalFare);
+        var finalTotal = booking.Fare.TotalFare + markupAmount;
+
+        // Base Fare + Taxes + (Markup, if editing on) + divider + Total
+        var lineItemCount = 2 + (options.AllowFareEditing ? 1 : 0);
+        var totalRows = lineItemCount + 2; // +1 divider, +1 total
+
+        var fareTable = document.AddTable(totalRows, 2);
         fareTable.Design = TableDesign.None;
         fareTable.AutoFit = AutoFit.ColumnWidth;
 
-        fareTable.Rows[0].Cells[0].Width = 385;
-        fareTable.Rows[0].Cells[1].Width = 120;
-
-        for (int r = 1; r < 5; r++)
+        for (int r = 0; r < totalRows; r++)
         {
             fareTable.Rows[r].Cells[0].Width = 385;
             fareTable.Rows[r].Cells[1].Width = 120;
         }
 
-        FareRow(fareTable, 0, "Base Fare", booking.Fare.BaseFare, booking.Fare.Currency);
-        FareRow(fareTable, 1, "Taxes", booking.Fare.Taxes, booking.Fare.Currency);
-        FareRow(fareTable, 2, "Service Charge", booking.Fare.ServiceCharge, booking.Fare.Currency);
+        int currentRow = 0;
 
-        // Divider row - a single-cell merged row with just a bottom
-        // border, standing in for PDF's LineHorizontal divider.
-        fareTable.Rows[3].MergeCells(0, 1);
-        fareTable.Rows[3].Cells[0].Paragraphs[0]
+        // Original PNR fare - never modified, always shown exactly as
+        // Travelport returned it.
+        FareRow(fareTable, currentRow++, "Base Fare", booking.Fare.BaseFare, booking.Fare.Currency);
+        FareRow(fareTable, currentRow++, "Taxes", booking.Fare.Taxes, booking.Fare.Currency);
+
+        // Markup shown as a line item in the same running addition as
+        // Base Fare/Taxes, not as a separate block after an
+        // already-finalized Total - breakdown reads as Base + Taxes +
+        // Markup = Selling Fare, all in one sum.
+        if (options.AllowFareEditing)
+        {
+            var markupLabel = options.MarkupType == MarkupType.Percentage
+                ? $"Service Charges ({options.MarkupValue:0.##}%)"
+                : "Service Charges";
+
+            FareRow(fareTable, currentRow++, markupLabel, markupAmount, booking.Fare.Currency);
+        }
+
+        fareTable.Rows[currentRow].MergeCells(0, 1);
+        fareTable.Rows[currentRow].Cells[0].Paragraphs[0]
             .InsertHorizontalLine(HorizontalBorderPosition.bottom, BorderStyle.Tcbs_single, 6, 1, Color.LightGray);
+        currentRow++;
 
-        fareTable.Rows[4].Cells[0].Paragraphs[0].Append("Total Fare").Bold();
-        fareTable.Rows[4].Cells[1].Paragraphs[0].Append(booking.Fare.DisplayTotal)
-            .Bold().FontSize(12);
-        fareTable.Rows[4].Cells[1].Paragraphs[0].Alignment = Alignment.right;
+        var totalLabel = options.AllowFareEditing ? "Selling Fare" : "Total Fare";
+        var totalColor = options.AllowFareEditing ? Color.DarkBlue : Color.Black;
+
+        fareTable.Rows[currentRow].Cells[0].Paragraphs[0]
+            .Append(totalLabel).Bold().Color(totalColor);
+        var totalValueParagraph = fareTable.Rows[currentRow].Cells[1].Paragraphs[0];
+        totalValueParagraph.Append($"{booking.Fare.Currency} {finalTotal:N2}")
+            .Bold().FontSize(12).Color(totalColor);
+        totalValueParagraph.Alignment = Alignment.right;
 
         // Single outer border, no internal grid lines - matches PDF's
         // plain bordered box (no dividers between individual rows).
