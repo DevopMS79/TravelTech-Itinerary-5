@@ -529,7 +529,7 @@ public static class ItineraryWordGenerator
 
             var departureDate =
                 depCell.InsertParagraph(
-                    $"{segment.DepartureTime:dd MMM yyyy HH:mm}");
+                    $"{segment.DepartureTime:ddd, dd MMM yyyy HH:mm}");
 
             departureDate
                 .FontSize(12)
@@ -635,7 +635,7 @@ public static class ItineraryWordGenerator
 
             var arrivalDate =
                 arrCell.InsertParagraph(
-                    $"{segment.ArrivalTime:dd MMM yyyy HH:mm}");
+                    $"{segment.ArrivalTime:ddd, dd MMM yyyy HH:mm}");
 
             arrivalDate
                 .FontSize(12)

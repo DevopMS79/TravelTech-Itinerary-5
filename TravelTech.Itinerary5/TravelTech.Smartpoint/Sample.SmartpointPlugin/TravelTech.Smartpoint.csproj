@@ -169,8 +169,16 @@
   </ItemGroup>
   <ItemGroup>
     <Folder Include="Adapters\" />
-    <Folder Include="images\" />
     <Folder Include="Styles\" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="images\tt5icon.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="images\tt5icon2.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="images\TT5Dashboard.jpg" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 

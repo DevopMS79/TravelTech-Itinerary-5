@@ -12,5 +12,15 @@
             DataContext = vm;
             Command = vm.RefreshCommand;
         }
+
+        private void ButtonIcon_IsMouseCapturedChanged(object sender, System.Windows.DependencyPropertyChangedEventArgs e)
+        {
+
+        }
+
+        private void ButtonIcon_MouseEnter(object sender, System.Windows.Input.MouseEventArgs e)
+        {
+
+        }
     }
 }

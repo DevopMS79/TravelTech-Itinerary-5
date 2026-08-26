@@ -280,7 +280,7 @@ public static class ItineraryPdfGenerator
                                     c.Item().Text(segment.FromAirportName)
                                         .FontSize(8).FontColor(Colors.Grey.Darken1);
                                 c.Item().Text(
-                                    $"{segment.DepartureTime:dd MMM yyyy HH:mm}")
+                                    $"{segment.DepartureTime:ddd, dd MMM yyyy HH:mm}")
                                     .FontSize(11).Bold();
                                 if (!string.IsNullOrWhiteSpace(segment.DepartureTerminal))
                                     c.Item().Text($"Terminal {segment.DepartureTerminal}")
@@ -311,7 +311,7 @@ public static class ItineraryPdfGenerator
                                     c.Item().AlignRight().Text(segment.ToAirportName)
                                         .FontSize(8).FontColor(Colors.Grey.Darken1);
                                 c.Item().AlignRight().Text(
-                                    $"{segment.ArrivalTime:dd MMM yyyy HH:mm}")
+                                    $"{segment.ArrivalTime:ddd, dd MMM yyyy HH:mm}")
                                     .FontSize(11).Bold();
                                 if (!string.IsNullOrWhiteSpace(segment.ArrivalTerminal))
                                     c.Item().AlignRight().Text($"Terminal {segment.ArrivalTerminal}")

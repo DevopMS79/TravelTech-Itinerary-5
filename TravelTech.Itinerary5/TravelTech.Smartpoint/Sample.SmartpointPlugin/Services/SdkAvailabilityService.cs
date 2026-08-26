@@ -82,8 +82,19 @@ namespace TravelTech.Smartpoint.Services
                 originCode, destinationCode, departureDate)
             {
                 NumberOfPassengers = 1,
-                ClassOfService = ClassOfService.Economy
+                ClassOfService = ClassOfService.Economy,
+                WidenSearch = true,
+                AllowSimilarClass = true
             };
+
+            // Search across common cabin class codes, rather than being limited
+            // to Economy only.
+            foreach (var classCode in new[] { 'Y', 'J', 'C', 'F' })
+            {
+                search.SpecificClasses.Add(classCode);
+            }
+
+
 
             Debug.WriteLine("================================");
             Debug.WriteLine("AVAILABILITY SDK REQUEST");
@@ -113,6 +124,43 @@ namespace TravelTech.Smartpoint.Services
                 string.Equals(
                     s.FlightNumber.ToString(), flightNumber,
                     StringComparison.OrdinalIgnoreCase));
+
+            // Fallback: the ticketed marketing flight number sometimes
+            // doesn't appear as its own entry in the availability
+            // response at all (confirmed via a real PNR - SV389 never
+            // showed up in 16 results for that exact route/date). But
+            // several of the returned flights carry their own
+            // CodeshareInfo/OperatingCarrier data (confirmed in the raw
+            // response XML, e.g. an MH-marketed flight explicitly showing
+            // "OperatingCarrier: SAUDI ARABIAN AIRLINES" with an
+            // operating flight number). Scan the same already-fetched
+            // response for any entry whose OWN operating-carrier/flight
+            // matches what we searched for - no second host call needed,
+            // just checking data we already received.
+            if (matched == null && response?.Segments != null)
+            {
+                var codeshareMatch = response.Segments.FirstOrDefault(s =>
+                    s.CodeshareInfo?.OperatingCarrier != null &&
+                    string.Equals(
+                        s.CodeshareInfo.OperatingCarrier.Code
+                            ?? s.CodeshareInfo.OperatingCarrier.ToString(),
+                        carrierCode,
+                        StringComparison.OrdinalIgnoreCase) &&
+                    string.Equals(
+                        s.CodeshareInfo.OperatingFlightNumber,
+                        flightNumber,
+                        StringComparison.OrdinalIgnoreCase));
+
+                if (codeshareMatch != null)
+                {
+                    matched = codeshareMatch;
+
+                    Debug.WriteLine(
+                        $"AVAILABILITY: matched {carrierCode}{flightNumber} via " +
+                        $"CodeshareInfo on a different marketing entry " +
+                        $"({codeshareMatch.Carrier}{codeshareMatch.FlightNumber})");
+                }
+            }
 
             if (matched != null)
             {

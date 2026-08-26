@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using System.Windows;
 using Microsoft.Win32;
 using TravelTech.Core.Services;
+using TravelTech.Email;
 using TravelTech.PDF;
 using TravelTech.Shared.Models;
 
@@ -118,9 +119,13 @@ public partial class ItineraryPreviewWindow : Window
 
     // Ticket/Service/Emd passenger names come from the SDK in
     // "SURNAME/FIRSTNAME PREFIX" form, while PassengerModel.FullName is
-    // built as "Title FirstName MiddleName LastName" - match on surname
-    // only, same approach used for Seat matching earlier, since matching
-    // the full formatted string both ways is too brittle.
+    // built as "Title FirstName MiddleName LastName". Matching on surname
+    // alone silently matched every passenger sharing a surname (common
+    // for families and group PNRs, confirmed as a real, frequent case -
+    // not an edge case) - now requires both surname AND first name to
+    // match, which resolves that collision in the overwhelming majority
+    // of real bookings, since group members sharing a surname almost
+    // always still have different first names.
     private static bool MatchesPassenger(string recordPassengerName, PassengerModel passenger)
     {
         if (string.IsNullOrWhiteSpace(recordPassengerName) ||
@@ -129,8 +134,29 @@ public partial class ItineraryPreviewWindow : Window
             return false;
         }
 
-        return recordPassengerName.IndexOf(
-            passenger.LastName, StringComparison.OrdinalIgnoreCase) >= 0;
+        var parts = recordPassengerName.Split('/');
+        var recordSurname = parts.Length > 0 ? parts[0].Trim() : "";
+        var recordRemainder = parts.Length > 1 ? parts[1].Trim() : "";
+
+        bool surnameMatches = recordSurname.Equals(
+            passenger.LastName, StringComparison.OrdinalIgnoreCase);
+
+        if (!surnameMatches)
+            return false;
+
+        // First name check - the record's remainder is "FIRSTNAME PREFIX"
+        // (e.g. "MUSTAFA MR"), so check whether it starts with the
+        // passenger's first name rather than requiring an exact full
+        // match, since prefix/title formatting can vary slightly.
+        if (string.IsNullOrWhiteSpace(passenger.FirstName))
+        {
+            // No first name to disambiguate with - fall back to
+            // surname-only (better than refusing to match at all).
+            return true;
+        }
+
+        return recordRemainder.StartsWith(
+            passenger.FirstName, StringComparison.OrdinalIgnoreCase);
     }
 
     private async void PreviewPdfButton_Click(object sender, RoutedEventArgs e)
@@ -369,5 +395,86 @@ public partial class ItineraryPreviewWindow : Window
         }
 
         return value.Replace(" ", "_").Replace("/", "_");
+    }
+
+    private async void SendEmailButton_Click(object sender, RoutedEventArgs e)
+    {
+        var recipientWindow = new RecipientEmailWindow { Owner = this };
+
+        if (recipientWindow.ShowDialog() != true)
+            return;
+
+        var recipientEmail = recipientWindow.RecipientEmail;
+
+        var choiceWindow = new SendEmailChoiceWindow { Owner = this };
+
+        if (choiceWindow.ShowDialog() != true || choiceWindow.Choice == SendEmailChoice.Cancelled)
+            return;
+
+        try
+        {
+            StatusText.Text = "Preparing itinerary...";
+
+            var agency = SettingsFileService.Load().Agency;
+            var outputs = BuildOutputSet();
+            var logos = await ResolveAirlineLogosAsync(_booking);
+
+            Directory.CreateDirectory(PreviewFolder);
+
+            var attachmentPaths = new List<string>();
+
+            foreach (var (label, booking) in outputs)
+            {
+                var pdfBytes = ItineraryPdfGenerator.Generate(booking, agency, BuildOptions(), logos);
+
+                var filePath = Path.Combine(
+                    PreviewFolder, $"Itinerary_{booking.PNR}_{MakeFileSafe(label)}.pdf");
+
+                File.WriteAllBytes(filePath, pdfBytes);
+                attachmentPaths.Add(filePath);
+            }
+
+            var subject = $"Your Itinerary - {_booking.PNR}";
+
+            var bodyText =
+                $"Dear {(_booking.Passengers.FirstOrDefault()?.FullName ?? "Traveller")},\r\n\r\n" +
+                $"Please find attached your travel itinerary for booking {_booking.PNR}.\r\n\r\n" +
+                "Regards,\r\n" +
+                (string.IsNullOrWhiteSpace(agency.AgencyName) ? "Your Travel Agency" : agency.AgencyName);
+
+            if (choiceWindow.Choice == SendEmailChoice.Outlook)
+            {
+                var result = OutlookLauncher.Send(recipientEmail, subject, bodyText, attachmentPaths);
+
+                StatusText.Text = result.Success
+                    ? (result.AttachmentsIncluded
+                        ? "Opened in Outlook with attachment(s) ready to send."
+                        : "Opened in your default mail app. Please attach the file(s) manually before sending.")
+                    : "Could not open an email client: " + result.ErrorMessage;
+            }
+            else
+            {
+                var emailSettings = SettingsFileService.Load().Email;
+
+                StatusText.Text = "Sending email...";
+
+                var result = await SmtpEmailSender.SendAsync(
+                    emailSettings, recipientEmail, subject, bodyText, attachmentPaths);
+
+                StatusText.Text = result.Success
+                    ? "Email sent successfully to " + recipientEmail
+                    : "Failed to send email: " + result.ErrorMessage +
+                      (emailSettings.IsConfigured ? "" : " (Check Settings > Email for SMTP configuration.)");
+            }
+        }
+        catch (Exception ex)
+        {
+            StatusText.Text = "";
+            MessageBox.Show(
+                "Could not send itinerary: " + ex.Message,
+                "TravelTech",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+        }
     }
 }

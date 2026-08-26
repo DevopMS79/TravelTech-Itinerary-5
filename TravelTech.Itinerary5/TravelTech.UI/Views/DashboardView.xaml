@@ -6,7 +6,37 @@
              xmlns:local="clr-namespace:TravelTech.UI.Views"
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="800">
+
     <Grid>
-            
+
+        <StackPanel HorizontalAlignment="Center"
+                    VerticalAlignment="Center">
+
+            <Image Source="/Assets/TT5Dashboard.png"                  
+                   Stretch="Uniform"
+                   Margin="0,0,0,30"/>
+
+            <!--<TextBlock Text="TravelTech Itinerary 5"
+                       FontSize="26"
+                       FontWeight="Bold"
+                       HorizontalAlignment="Center"
+                       Margin="0,0,0,8"/>
+
+            <TextBlock Text="Load a PNR from Smartpoint to get started"
+                       FontSize="13"
+                       Foreground="Gray"
+                       HorizontalAlignment="Center"
+                       Margin="0,0,0,25"/>
+
+            <Button x:Name="OpenPnrButton"
+                    Content="Open PNR"
+                    Width="200"
+                    Height="50"
+                    FontSize="15"
+                    FontWeight="Bold"
+                    Click="OpenPnrButton_Click"/>-->
+
+        </StackPanel>
+
     </Grid>
 </UserControl>

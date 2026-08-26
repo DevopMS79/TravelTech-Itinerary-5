@@ -20,9 +20,19 @@ namespace TravelTech.UI.Views
     /// </summary>
     public partial class DashboardView : UserControl
     {
+        // MainWindow subscribes to this to switch its content, same
+        // pattern as BookingsButton_Click etc. - keeps DashboardView from
+        // needing to know anything about MainWindow's internal layout.
+        public event EventHandler? OpenPnrRequested;
+
         public DashboardView()
         {
             InitializeComponent();
+        }
+
+        private void OpenPnrButton_Click(object sender, RoutedEventArgs e)
+        {
+            OpenPnrRequested?.Invoke(this, EventArgs.Empty);
         }
     }
 }

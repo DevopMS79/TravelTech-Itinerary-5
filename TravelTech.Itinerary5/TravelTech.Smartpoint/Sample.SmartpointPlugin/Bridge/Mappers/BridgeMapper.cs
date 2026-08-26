@@ -214,7 +214,7 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                 hteLines = new ReadOnlyCollection<string>(
                     new List<string>());
             }
-                        
+
             var hteLookup = HteParser.Parse(hteLines);
 
             var couponLookup = HteCouponParser.Parse(hteLines);
@@ -254,9 +254,9 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                     {
                         Debug.WriteLine("FAILED EXECUTING " + te.Command);
                         Debug.WriteLine(ex.ToString());
-                        throw;                        
+                        throw;
                     }
-                                        
+
 
                     ApplyFareFromTeLines(
                         teLines,
@@ -282,7 +282,7 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                             sdkResponse,
                             te.TicketNumber);
 
-                        Debug.WriteLine("AFTER MAP");                        
+                        Debug.WriteLine("AFTER MAP");
                     }
 
 
@@ -459,7 +459,7 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                             if (!string.IsNullOrWhiteSpace(detail.RecordLocator))
                                 ticket.RecordLocator = detail.RecordLocator;
 
-                            
+
                             var sdkTicket = FindMatchingSdkTicket(
                                 sdkBridgeTickets,
                                 ticket,
@@ -487,7 +487,7 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                                 ticket.ExchangeTickets = sdkTicket.ExchangeTickets;
                             }
                         }
-                        
+
                     }
                 }
 
@@ -686,7 +686,7 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
 
                     sdkBridgeTickets = sdkBridgeMapper.Map(
                         sdkResponse,
-                        ticketNumber);                    
+                        ticketNumber);
                 }
 
                 Debug.WriteLine("===== MATCHING TICKETS =====");
@@ -695,7 +695,7 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                 {
                     Debug.WriteLine(
                         $"{t.TicketNumber}  Coupon={t.Coupon}  Segment={t.SegmentNumber}");
-}
+                }
 
                 foreach (var detail in directCouponDetails)
                 {
@@ -800,10 +800,13 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                         $"HTE MATCH FAILED => {hteKey}");
                 }
 
+                var (splitFirstName, splitTitle) = SplitEmbeddedTitle(
+                    passenger.FirstName, passenger.Prefix);
+
                 var bridgePassenger = new BridgePassenger
                 {
-                    Title = passenger.Prefix ?? "",
-                    FirstName = passenger.FirstName,
+                    Title = splitTitle,
+                    FirstName = splitFirstName,
                     MiddleName = passenger.MiddleName ?? "",
                     LastName = passenger.LastName,
                     PassengerType = passenger.PassengerType.ToString(),
@@ -829,7 +832,7 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                 var ticket = new BridgeTicket
                 {
                     TicketNumber = passenger.TicketNumber,
-                    PassengerName = $"{passenger.LastName} {passenger.FirstName}".Trim(),
+                    PassengerName = $"{passenger.LastName}/{passenger.FirstName} {passenger.Title}".Trim(),
                     Coupon = 0,
                     Airline = bookingFile.AirSegments.FirstOrDefault()?.Carrier.ToString() ?? "",
                     Status = "Issued"
@@ -985,7 +988,7 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                         $"{segment.FlightNumber} ({segment.StartDateTime:yyyy-MM-dd})");
                 }
 
-                
+
                 document.Segments.Add(
                     new BridgeSegment
                     {
@@ -1109,7 +1112,7 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                         VendorCode = ssr.VendorCode ?? "",
 
                         PassengerName =
-                            $"{ssr.TextFirstName} {ssr.TextLastName}".Trim(),
+                            $"{ssr.TextLastName}/{ssr.TextFirstName}".Trim(),
 
                         RawText = ssr.Text ?? "",
 
@@ -1152,7 +1155,7 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                         Status = ssr.StatusCode ?? "",
                         VendorCode = ssr.VendorCode ?? "",
                         PassengerName = passenger != null
-                            ? $"{passenger.LastName} {passenger.FirstName}".Trim()
+                            ? $"{passenger.LastName}/{passenger.FirstName} {passenger.Prefix}".Trim()
                             : "",
                         RawText = ssr.Text ?? ""
                     });
@@ -1252,8 +1255,22 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                     if (ssr.Passengers != null && ssr.Passengers.Any())
                     {
                         var p = ssr.Passengers.First();
-                        passengerName = $"{p.FirstName} {p.LastName}".Trim();
+                        passengerName = $"{p.LastName} {p.FirstName}".Trim();
                     }
+
+                    // Extract just the baggage weight/allowance phrase
+                    // (e.g. "UPTO88LB40KG BAGGAGE") for Description,
+                    // instead of showing the entire raw ASVC line. Falls
+                    // back to the full raw text for non-baggage ASVC
+                    // types (e.g. seat assignment requests), so nothing
+                    // goes silently blank for those.
+                    var baggageMatch = System.Text.RegularExpressions.Regex.Match(
+                        rawText, @"(UPTO\d+LB\s*/?\s*\d+KG\s*BAGGAGE)",
+                        System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+
+                    string description = baggageMatch.Success
+                        ? baggageMatch.Groups[1].Value
+                        : rawText;
 
                     document.Emds.Add(new BridgeEmd
                     {
@@ -1262,7 +1279,7 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                         PassengerName = passengerName,
                         Coupon = int.TryParse(couponNumber, out var cpn) ? cpn : 1,
                         Rfisc = "",
-                        Description = rawText, // Displays the exact service description for that passenger/segment
+                        Description = description,
                         Value = "",
                         IssueDate = "",
                         Status = ssr.StatusCode ?? "",
@@ -1338,6 +1355,50 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                 string.Equals(t.Status, "EXCHANGED", StringComparison.OrdinalIgnoreCase));
 
             return document;
+        }
+
+        // Confirmed via a real PNR: the SDK's Passenger.Prefix can come
+        // back empty while Passenger.FirstName carries the title embedded
+        // at the end instead (e.g. FirstName="CHRISTINE MRS", Prefix="").
+        // Detects and strips a trailing recognized title from FirstName
+        // in that case, moving it into Title - only when Prefix/Title
+        // itself was genuinely empty, so a real, correctly-split
+        // Prefix/FirstName pair from the SDK is never second-guessed or
+        // altered.
+        private static readonly string[] KnownTitles =
+        {
+            "MR", "MRS", "MS", "MISS", "MSTR", "DR", "PROF", "REV", "SIR", "LADY"
+        };
+
+        private static (string FirstName, string Title) SplitEmbeddedTitle(
+            string firstName, string prefix)
+        {
+            if (!string.IsNullOrWhiteSpace(prefix))
+            {
+                // Already correctly split by the SDK - leave it alone.
+                return (firstName ?? "", prefix);
+            }
+
+            if (string.IsNullOrWhiteSpace(firstName))
+                return (firstName ?? "", "");
+
+            var words = firstName.Trim().Split(
+                new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+
+            if (words.Length < 2)
+                return (firstName, "");
+
+            var lastWord = words[words.Length - 1];
+
+            if (KnownTitles.Contains(lastWord, StringComparer.OrdinalIgnoreCase))
+            {
+                var remainingFirstName = string.Join(
+                    " ", words.Take(words.Length - 1));
+
+                return (remainingFirstName, lastWord.ToUpperInvariant());
+            }
+
+            return (firstName, "");
         }
 
         private static string ExtractPassengerNameFromTeLines(

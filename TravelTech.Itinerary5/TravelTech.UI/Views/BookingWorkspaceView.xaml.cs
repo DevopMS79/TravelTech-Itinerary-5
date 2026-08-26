@@ -77,7 +77,7 @@ public partial class BookingWorkspaceView : UserControl
             var card = new PassengerCardControl();
 
             card.SetData(
-                $"{passenger.LastName} {passenger.FirstName}",
+                passenger.FullName,
                 passenger.PassengerType,
                 booking.TicketHasBeenIssued
                     ? (string.IsNullOrWhiteSpace(passenger.TicketNumber)
@@ -122,8 +122,8 @@ public partial class BookingWorkspaceView : UserControl
                     segment.FromAirportName,
                     segment.DisplayToAirport,
                     segment.ToAirportName,
-                    segment.DepartureTime.ToString("dd MMM yyyy\nHH:mm"),
-                    segment.ArrivalTime.ToString("dd MMM yyyy\nHH:mm"),
+                    segment.DepartureTime.ToString("ddd, dd MMM yyyy\nHH:mm"),
+                    segment.ArrivalTime.ToString("ddd, dd MMM yyyy\nHH:mm"),
                     segment.DisplayBookingClass,
                     segment.Status,
                     segment.Aircraft,
