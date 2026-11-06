@@ -1235,8 +1235,16 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                     string extractedTicket = "";
                     string couponNumber = "1"; // Default fallback
 
-                    // 1. Extract Associated Ticket Number (/A/ followed by digits)
-                    var ticketMatch = System.Text.RegularExpressions.Regex.Match(rawText, @"/A/(\d+)");
+                    // 1. Extract Associated Ticket/EMD Number.
+                    // Different carriers/hosts use different separator characters before
+                    // this number - confirmed two real variants already ("/A/0791941761884C1"
+                    // vs a bare "//9101941762937C1"), and there's no reliable way to
+                    // enumerate every one a given carrier might use. Anchoring on the
+                    // NUMBER'S OWN SHAPE instead - a 13-digit document number immediately
+                    // followed by its coupon suffix (C1, C2, etc.) - works regardless of
+                    // what precedes it (slash, space, letter, or anything else).
+                    var ticketMatch = System.Text.RegularExpressions.Regex.Match(
+                        rawText, @"(\d{13})C\d+\s*$");
                     if (ticketMatch.Success)
                     {
                         extractedTicket = ticketMatch.Groups[1].Value;
@@ -1258,18 +1266,20 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                         passengerName = $"{p.LastName} {p.FirstName}".Trim();
                     }
 
-                    // Extract just the baggage weight/allowance phrase
-                    // (e.g. "UPTO88LB40KG BAGGAGE") for Description,
-                    // instead of showing the entire raw ASVC line. Falls
-                    // back to the full raw text for non-baggage ASVC
-                    // types (e.g. seat assignment requests), so nothing
-                    // goes silently blank for those.
-                    var baggageMatch = System.Text.RegularExpressions.Regex.Match(
-                        rawText, @"(UPTO\d+LB\s*/?\s*\d+KG\s*BAGGAGE)",
+                    // Extract just the baggage weight/allowance phrase (e.g.
+                    // "UPTO88LB40KG BAGGAGE", "10 KGS EXCESS BAGGAGE") for Description,
+                    // instead of showing the entire raw ASVC line. Anchors on the LAST "/"
+                    // before the word BAGGAGE and captures whatever descriptive text sits
+                    // between them - deliberately NOT tied to specific wording (UPTO, LB,
+                    // KG vs KGS, word order), since different carriers/hosts phrase this
+                    // differently. Falls back to the full raw text for non-baggage ASVC
+                    // types, so nothing goes silently blank for those.
+                    var baggageMatches = System.Text.RegularExpressions.Regex.Matches(
+                        rawText, @"/([A-Z0-9\s.]*BAGGAGE)",
                         System.Text.RegularExpressions.RegexOptions.IgnoreCase);
 
-                    string description = baggageMatch.Success
-                        ? baggageMatch.Groups[1].Value
+                    string description = baggageMatches.Count > 0
+                        ? baggageMatches[baggageMatches.Count - 1].Groups[1].Value.Trim()
                         : rawText;
 
                     document.Emds.Add(new BridgeEmd

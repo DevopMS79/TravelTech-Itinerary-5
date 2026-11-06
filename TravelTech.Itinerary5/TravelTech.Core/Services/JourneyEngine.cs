@@ -61,7 +61,7 @@ public class JourneyEngine
 
                 segment.IsStopover =
                     segment.IsConnection &&
-                    segment.LayoverDuration.TotalHours >= 24;
+                    segment.LayoverDuration > TimeSpan.FromHours(24);
             }
 
             segment.JourneyNumber = journeyNumber;

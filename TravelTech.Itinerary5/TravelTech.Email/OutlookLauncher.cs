@@ -80,7 +80,20 @@ public static class OutlookLauncher
 
         foreach (var path in attachmentPaths)
         {
-            mailItem.Attachments.Add(path);
+            // TEMP DIAGNOSTIC
+            System.Diagnostics.Debug.WriteLine(
+                $"OUTLOOK ATTACH: path=[{path}] exists=[{System.IO.File.Exists(path)}]");
+
+            try
+            {
+                mailItem.Attachments.Add(path);
+                System.Diagnostics.Debug.WriteLine($"OUTLOOK ATTACH: succeeded for [{path}]");
+            }
+            catch (Exception attachEx)
+            {
+                System.Diagnostics.Debug.WriteLine(
+                    $"OUTLOOK ATTACH: FAILED for [{path}] - {attachEx.Message}");
+            }
         }
 
         mailItem.Display(false);

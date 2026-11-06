@@ -1,5 +1,8 @@
 ﻿namespace Sample.SmartpointPlugin.ViewModels
 {
+    using System;
+    using System.Diagnostics;
+    using System.IO;
     using System.Windows.Input;
 
     using Travelport.MvvmHelper;
@@ -18,6 +21,13 @@
     public class RefreshTT5VM : ViewModelBase
     {
         private readonly BookingService _bookingService = new BookingService();
+
+        // TEMP placeholder path - will be updated to match the real
+        // installer output location once we build the installer.
+        private const string TravelTechUiExePath =
+            @"C:\Program Files\TravelTech\Itinerary5\Traveltech Itinerary V5.exe";
+
+        private const string ProcessName = "Traveltech Itinerary V5";
 
         private RelayCommand _refreshCommand;
 
@@ -40,6 +50,49 @@
                 return;
 
             _bookingService.SetCurrentBooking(pnrViewer.BookingFile);
+
+            OpenOrRefreshTravelTechUi();
+        }
+
+        // Deliberately does NOT reach into TravelTech.UI's window from
+        // outside (P/Invoke SetForegroundWindow etc.) - that approach hit
+        // real problems earlier (COM-hang-style issues, similar to what
+        // "New Outlook" automation ran into). Instead: TravelTech.UI
+        // itself watches CurrentBooking.json (BridgeFileWatcherService,
+        // already built) and brings its own window to front + reloads
+        // whenever that file changes - which SetCurrentBooking() above
+        // already does on every single click, whether the app was just
+        // launched or was already running. No second signal file needed -
+        // the app manages its own window, nothing reaches in from
+        // outside.
+        private void OpenOrRefreshTravelTechUi()
+        {
+            try
+            {
+                var alreadyRunning =
+                    Process.GetProcessesByName(ProcessName).Length > 0;
+
+                if (alreadyRunning)
+                {
+                    // CurrentBooking.json was already rewritten above -
+                    // the already-running instance's file watcher picks
+                    // that up on its own.
+                    return;
+                }
+
+                if (!File.Exists(TravelTechUiExePath))
+                {
+                    Debug.WriteLine(
+                        $"TT5: TravelTech.UI.exe not found at {TravelTechUiExePath}");
+                    return;
+                }
+
+                Process.Start(TravelTechUiExePath);
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine("TT5: failed to open/refresh TravelTech.UI - " + ex.Message);
+            }
         }
     }
 }

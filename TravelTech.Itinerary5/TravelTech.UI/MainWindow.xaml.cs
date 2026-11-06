@@ -42,4 +42,22 @@ public partial class MainWindow : Window
     {
         MainContent.Content = new ReferenceDataView();
     }
+
+    // Called from App.xaml.cs whenever CurrentBooking.json changes (TT5
+    // clicked in Smartpoint - either this app just launched fresh, or it
+    // was already running and this is a re-click for the same or a
+    // different PNR). If the Bookings screen isn't already showing,
+    // switch to a fresh one first - otherwise just reload into the one
+    // that's already there, so the user doesn't lose their place if they
+    // happened to be on a different screen for some other reason.
+    public void ReloadCurrentBooking()
+    {
+        if (MainContent.Content is not BookingWorkspaceView bookingView)
+        {
+            bookingView = new BookingWorkspaceView();
+            MainContent.Content = bookingView;
+        }
+
+        bookingView.ReloadCurrentBooking();
+    }
 }

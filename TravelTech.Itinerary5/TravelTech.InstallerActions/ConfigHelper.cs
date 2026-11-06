@@ -6,125 +6,136 @@ namespace TravelTech.InstallerActions
 {
     public class ConfigHelper
     {
-        public void CreateConfigFile(
-            string folderName,
-            string fileName)
-        {
-            string appDataFolder =
-                Environment.GetFolderPath(
-                    Environment.SpecialFolder.ApplicationData);
+        private const string TT5PluginFolder =
+            @"C:\Program Files\TravelTechnology\TravelTechnology Itinerary";
 
-            // Which folder Smartpoint actually scans depends on version:
-            //   - 7.1 and earlier, or 7.2 with Marketplace disabled:
-            //       [ProgramFilesFolder]\Travelport\Smartpoint\PluginLocations
-            //       (confirmed directly by extracting and inspecting
-            //       Smartpoint's own real installer MSI - it creates this
-            //       exact folder and ships a default.xml into it)
-            //   - 7.2+ with Marketplace enabled:
-            //       %AppData%\Travelport\Smartpoint\Core\PluginLocations
-            // We can't reliably detect which applies from here, so write
-            // to all three candidates - an extra file in a folder that
-            // isn't scanned is harmless, but missing the one that IS
-            // scanned means the plugin silently never registers.
-            string[] folderPaths =
-            {
+        public void CreateConfigFile(string folderName, string fileName)
+        {
+            // Always use the actual machine-wide TT5 plugin folder. This
+            // avoids command-line quoting problems caused by spaces in
+            // "Program Files".
+            string xml = ConstructXML(TT5PluginFolder);
+
+            // Machine-wide Smartpoint location.
+            WriteFile(
                 @"C:\Program Files (x86)\Travelport\Smartpoint\PluginLocations",
+                fileName,
+                xml);
 
-                string.Format(
-                    "{0}\\Travelport\\Smartpoint\\PluginLocations",
-                    appDataFolder),
-
-                string.Format(
-                    "{0}\\Travelport\\Smartpoint\\Core\\PluginLocations",
-                    appDataFolder),
-            };
-
-            string content =
-                string.Format(
-                    ConstructXML(),
-                    folderName);
-
-            foreach (string folderPath in folderPaths)
+            // Every existing user profile.
+            foreach (string userFolder in Directory.GetDirectories(@"C:\Users"))
             {
-                try
-                {
-                    if (!Directory.Exists(folderPath))
-                    {
-                        Directory.CreateDirectory(folderPath);
-                    }
+                string profileName = Path.GetFileName(userFolder);
 
-                    using (StreamWriter sw =
-                           new StreamWriter(
-                               folderPath + "\\" + fileName))
-                    {
-                        sw.WriteLine(content);
-                    }
-                }
-                catch (Exception)
+                if (profileName.Equals("Public", StringComparison.OrdinalIgnoreCase) ||
+                    profileName.Equals("Default", StringComparison.OrdinalIgnoreCase) ||
+                    profileName.Equals("Default User", StringComparison.OrdinalIgnoreCase) ||
+                    profileName.Equals("All Users", StringComparison.OrdinalIgnoreCase))
                 {
-                    // One candidate folder failing (e.g. doesn't apply to
-                    // this Smartpoint version, or this specific one needs
-                    // elevation we don't have in some edge case) shouldn't
-                    // block the others.
+                    continue;
                 }
+
+                WritePluginLocationForProfile(userFolder, fileName, xml);
             }
+
+            // Default profile: used as the template for future Windows users.
+            WritePluginLocationForProfile(
+                @"C:\Users\Default",
+                fileName,
+                xml);
         }
 
-        public void DeleteConfigFile(
+        public void DeleteConfigFile(string fileName)
+        {
+            DeleteFile(
+                @"C:\Program Files (x86)\Travelport\Smartpoint\PluginLocations",
+                fileName);
+
+            foreach (string userFolder in Directory.GetDirectories(@"C:\Users"))
+            {
+                DeletePluginLocationForProfile(userFolder, fileName);
+            }
+
+            DeletePluginLocationForProfile(@"C:\Users\Default", fileName);
+        }
+
+        private void WritePluginLocationForProfile(
+            string userFolder,
+            string fileName,
+            string xml)
+        {
+            string roaming = Path.Combine(userFolder, "AppData", "Roaming");
+
+            WriteFile(
+                Path.Combine(roaming, "Travelport", "Smartpoint", "PluginLocations"),
+                fileName,
+                xml);
+
+            WriteFile(
+                Path.Combine(roaming, "Travelport", "Smartpoint", "Core", "PluginLocations"),
+                fileName,
+                xml);
+        }
+
+        private void DeletePluginLocationForProfile(
+            string userFolder,
             string fileName)
         {
-            string appDataFolder =
-                Environment.GetFolderPath(
-                    Environment.SpecialFolder.ApplicationData);
+            string roaming = Path.Combine(userFolder, "AppData", "Roaming");
 
-            string[] folderPaths =
+            DeleteFile(
+                Path.Combine(roaming, "Travelport", "Smartpoint", "PluginLocations"),
+                fileName);
+
+            DeleteFile(
+                Path.Combine(roaming, "Travelport", "Smartpoint", "Core", "PluginLocations"),
+                fileName);
+        }
+
+        private void WriteFile(string folderPath, string fileName, string content)
+        {
+            try
             {
-                @"C:\Program Files (x86)\Travelport\Smartpoint\PluginLocations\" + fileName,
+                Directory.CreateDirectory(folderPath);
 
-                string.Format(
-                    "{0}\\Travelport\\Smartpoint\\PluginLocations\\{1}",
-                    appDataFolder,
-                    fileName),
-
-                string.Format(
-                    "{0}\\Travelport\\Smartpoint\\Core\\PluginLocations\\{1}",
-                    appDataFolder,
-                    fileName),
-            };
-
-            foreach (string folderPath in folderPaths)
+                File.WriteAllText(
+                    Path.Combine(folderPath, fileName),
+                    content,
+                    Encoding.UTF8);
+            }
+            catch
             {
-                try
-                {
-                    if (File.Exists(folderPath))
-                    {
-                        File.Delete(folderPath);
-                    }
-                }
-                catch (Exception)
-                {
-                }
+                // A profile may be inaccessible, or Smartpoint may not be
+                // installed. This must not fail the entire installation.
             }
         }
 
-        private string ConstructXML()
+        private void DeleteFile(string folderPath, string fileName)
         {
-            StringBuilder sbXML =
-                new StringBuilder();
+            try
+            {
+                string path = Path.Combine(folderPath, fileName);
 
-            sbXML.AppendLine(
-                "<?xml version=\"1.0\" encoding=\"utf-8\" ?>");
+                if (File.Exists(path))
+                {
+                    File.Delete(path);
+                }
+            }
+            catch
+            {
+            }
+        }
 
-            sbXML.AppendLine(
-                "<root>");
+        private string ConstructXML(string folderName)
+        {
+            StringBuilder xml = new StringBuilder();
 
-            sbXML.AppendLine(
-                "<folder relative=\"false\">{0}</folder>");
+            xml.AppendLine("<?xml version=\"1.0\" encoding=\"utf-8\" ?>");
+            xml.AppendLine("<root>");
+            xml.AppendLine("<folder relative=\"false\">" + folderName + "</folder>");
+            xml.AppendLine("</root>");
 
-            sbXML.AppendLine(
-                "</root>");
-
-            return sbXML.ToString();
+            return xml.ToString();
         }
     }
 }

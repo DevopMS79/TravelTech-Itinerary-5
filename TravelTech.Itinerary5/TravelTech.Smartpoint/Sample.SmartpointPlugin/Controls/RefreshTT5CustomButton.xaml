@@ -5,7 +5,8 @@
                                    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
                                    xmlns:controls="clr-namespace:Travelport.Smartpoint.Controls;assembly=Travelport.Smartpoint"
                                    mc:Ignorable="d"
-                                   Focusable="False">
+                                   Focusable="False"
+                                   Style="{x:Null}">
 
     <!-- Self-contained template - doesn't rely on any host-app StaticResource
          style key existing, since we couldn't confirm one for this button

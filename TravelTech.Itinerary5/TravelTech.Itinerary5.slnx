@@ -5,31 +5,36 @@
     <Project Path="TravelTech.Communication/TravelTech.Communication.csproj" Id="0728102a-170f-4b8b-a00e-f655b459c80a" />
   </Folder>
   <Folder Name="/src/TravelTech.Connector/">
-    <Project Path="TravelTech.Connector/TravelTech.Connector.csproj" Id="c9567087-dbe0-4ce2-908e-7ecc4bcca490" />
+    <Project Path="TravelTech.Connector/TravelTech.Connector.csproj" Id="c9567087-dbe0-4c87-a00e-f655b459c80a" />
   </Folder>
   <Folder Name="/src/TravelTech.Core/">
-    <Project Path="TravelTech.Core/TravelTech.Core.csproj" Id="b3f71ece-9c55-4069-8e89-3ceb34b82fa9" />
+    <Project Path="TravelTech.Core/TravelTech.Core.csproj" Id="b3f2f254-0984-4b1a-ab93-43cfcbbbcdbb" />
   </Folder>
   <Folder Name="/src/TravelTech.Licensing/">
-    <Project Path="TravelTech.Licensing/TravelTech.Licensing.csproj" Id="be337954-f609-42cb-8de5-492921488a44" />
+    <Project Path="TravelTech.Licensing/TravelTech.Licensing.csproj" Id="be337954-0984-4b1a-ab93-43cfcbbbcdbb" />
   </Folder>
   <Folder Name="/src/TravelTech.PDF/">
-    <Project Path="TravelTech.PDF/TravelTech.PDF.csproj" Id="e4c7a92f-2d69-4d38-a197-7d6263162e74" />
+    <Project Path="TravelTech.PDF/TravelTech.PDF.csproj" Id="e4c7a92f-0984-4b1a-ab93-43cfcbbbcdbb" />
   </Folder>
   <Folder Name="/src/TravelTech.Shared/">
-    <Project Path="TravelTech.Shared/TravelTech.Shared.csproj" Id="858ca204-2b3d-4afa-b886-ea8c99b8f811" />
+    <Project Path="TravelTech.Shared/TravelTech.Shared.csproj" Id="858ca204-0984-4b1a-ab93-43cfcbbbcdbb" />
   </Folder>
   <Folder Name="/src/TravelTech.UI/">
-    <Project Path="TravelTech.UI/TravelTech.UI.csproj" Id="9115ac4d-ff5f-491c-97da-d44216d162cc" />
+    <Project Path="TravelTech.UI/TravelTech.UI.csproj" Id="9115ac4d-0984-4b1a-ab93-43cfcbbbcdbb" />
   </Folder>
   <Folder Name="/src/TravelTech.Updater/">
-    <Project Path="TravelTech.Updater/TravelTech.Updater.csproj" Id="4647168e-e3d6-455c-984c-0a021347d161" />
+    <Project Path="TravelTech.Updater/TravelTech.Updater.csproj" Id="46f2f254-0984-4b1a-ab93-43cfcbbbcdbb" />
   </Folder>
   <Folder Name="/tests/" />
   <Project Path="TravelTech.Email/TravelTech.Email.csproj" Id="b1f2f254-0984-4b1a-ab93-43cfcbbbcdbb" />
   <Project Path="TravelTech.InstallerActions/TravelTech.InstallerActions.csproj" Id="dbb5c7b5-a2d2-4736-9c47-d836f16bbb50" />
   <Project Path="TravelTech.Plugin/TravelTech.Plugin.csproj" Id="12ab86bf-6892-4080-922b-252e9654168b" />
   <Project Path="TravelTech.SDKHost/TravelTech.SDKHost.csproj" Id="ebc7b01e-229c-4404-9e76-a3092c4edca1" />
-  <Project Path="TravelTech.SDKTest/TravelTech.SDKTest.csproj" Id="441d00aa-51ad-4654-849e-3c5e9a805a2b" />
+  <Project Path="TravelTech.SDKTest/TravelTech.SDKTest.csproj" Id="441d00aa-0984-4b1a-ab93-43cfcbbbcdbb" />
   <Project Path="TravelTech.Smartpoint/Sample.SmartpointPlugin/TravelTech.Smartpoint.csproj" Id="52846f35-bc43-467a-832e-1b5b8aace63d" />
+  <Folder Name="/src/TravelTech.Installer/">
+    <Project Path="TravelTech.Installer/TravelTech.Installer.wixproj" Id="44FF486B-522E-42F0-ACEC-EB7E41305D21" Type="b7dd6f7e-def8-4e67-b5b7-07ef123db6f0">
+      <Platform Project="x64" />
+    </Project>
+  </Folder>
 </Solution>

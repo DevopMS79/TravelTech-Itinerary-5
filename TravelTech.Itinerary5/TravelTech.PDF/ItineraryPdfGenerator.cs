@@ -175,7 +175,7 @@ public static class ItineraryPdfGenerator
         {
             column.Item().Row(row =>
             {
-                row.RelativeItem().Text($"PNR: {booking.PNR}").FontSize(18).Bold();
+                row.RelativeItem().Text($"PNR: {booking.PNR}").FontSize(14).Bold();
 
                 row.ConstantItem(120).AlignRight().Background(Colors.Grey.Lighten3)
                     .Padding(6).AlignCenter()
@@ -259,9 +259,20 @@ public static class ItineraryPdfGenerator
                         ? segment.FromAirport
                         : $"{segment.FromCity} ({segment.FromAirport})";
 
+                    var durationText = segment.IsStopover
+                        ? $"{segment.LayoverDuration.Days}d " +
+                          $"{segment.LayoverDuration.Hours}h " +
+                          $"{segment.LayoverDuration.Minutes}m"
+                        : $"{(int)segment.LayoverDuration.TotalHours}h " +
+                          $"{segment.LayoverDuration.Minutes}m";
+
+                    var connectionType = segment.IsStopover
+                        ? "Stopover"
+                        : "Layover";
+
                     column.Item().PaddingTop(6).Background(Colors.Amber.Lighten4)
                         .Padding(4).AlignCenter()
-                        .Text($"Layover in {layoverPlace}: {segment.LayoverDuration.Hours}h {segment.LayoverDuration.Minutes}m")
+                        .Text($"{connectionType} in {layoverPlace}: {durationText}")
                         .FontSize(8);
                 }
 
@@ -359,27 +370,54 @@ public static class ItineraryPdfGenerator
         {
             column.Item().Element(c => SectionTitle(c, "E-Ticket Details"));
 
+            var mealCodes = new[] { "VGML", "AVML", "BLML", "CHML", "DBML", "FPML", "GFML",
+                "HNML", "JNML", "KSML", "LCML", "LFML", "LSML", "MOML", "NLML", "RVML",
+                "SFML", "VJML", "VLML", "VOML", "BBML", "PRML" };
+
+            var wheelchairCodes = new[] { "WCHR", "WCHS", "WCHC", "WCBD", "WCBW", "WCMP" };
+
             // One row per ticket number, not per coupon - a ticket with
             // multiple flight segments (coupons) previously showed as
             // multiple near-duplicate rows with the same ticket number
             // and passenger repeated. Seat/Baggage are combined across
             // that ticket's coupons rather than only showing the first
             // one, so nothing is silently dropped for multi-segment
-            // tickets.
+            // tickets. Meal/Wheelchair are matched per passenger (same
+            // surname-matching approach used elsewhere), since
+            // booking.Services isn't itself linked to a ticket number.
             var groupedTickets = booking.Tickets
                 .GroupBy(t => t.TicketNumber)
-                .Select(g => new
+                .Select(g =>
                 {
-                    TicketNumber = g.Key,
-                    PassengerName = ResolveDisplayName(g.First().PassengerName, booking),
-                    Seats = string.Join(", ",
-                        g.Select(t => t.SeatNumber)
-                         .Where(s => !string.IsNullOrWhiteSpace(s))
-                         .Distinct()),
-                    Baggage = string.Join(", ",
-                        g.Select(t => t.DisplayBaggage)
-                         .Where(b => !string.IsNullOrWhiteSpace(b))
-                         .Distinct())
+                    var resolvedName = ResolveDisplayName(g.First().PassengerName, booking);
+
+                    var passengerServices = booking.Services
+                        .Where(s => ResolveDisplayName(s.PassengerName, booking) == resolvedName)
+                        .ToList();
+
+                    return new
+                    {
+                        TicketNumber = g.Key,
+                        PassengerName = resolvedName,
+                        Seats = string.Join(", ",
+                            g.Select(t => t.SeatNumber)
+                             .Where(s => !string.IsNullOrWhiteSpace(s))
+                             .Distinct()),
+                        Baggage = string.Join(", ",
+                            g.Select(t => t.DisplayBaggage)
+                             .Where(b => !string.IsNullOrWhiteSpace(b))
+                             .Distinct()),
+                        Meal = string.Join(", ",
+                            passengerServices
+                                .Where(s => mealCodes.Contains(s.Code?.ToUpperInvariant()))
+                                .Select(s => s.Code)
+                                .Distinct()),
+                        Wheelchair = string.Join(", ",
+                            passengerServices
+                                .Where(s => wheelchairCodes.Contains(s.Code?.ToUpperInvariant()))
+                                .Select(s => s.Code)
+                                .Distinct())
+                    };
                 })
                 .ToList();
 
@@ -387,10 +425,12 @@ public static class ItineraryPdfGenerator
             {
                 table.ColumnsDefinition(columns =>
                 {
-                    columns.RelativeColumn(3);
-                    columns.RelativeColumn(3);
-                    columns.RelativeColumn(2);
-                    columns.RelativeColumn(2);
+                    columns.RelativeColumn(3); // Ticket Number
+                    columns.RelativeColumn(4.5f); // Passenger
+                    columns.RelativeColumn(1.2f); // Seat
+                    columns.RelativeColumn(1.5f); // Meal
+                    columns.RelativeColumn(1.5f); // Wheelchair
+                    columns.RelativeColumn(1.2f); // Baggage
                 });
 
                 table.Header(header =>
@@ -398,6 +438,8 @@ public static class ItineraryPdfGenerator
                     header.Cell().Element(HeaderCell).Text("Ticket Number");
                     header.Cell().Element(HeaderCell).Text("Passenger");
                     header.Cell().Element(HeaderCell).Text("Seat");
+                    header.Cell().Element(HeaderCell).Text("Meal");
+                    header.Cell().Element(HeaderCell).Text("Wheelchair");
                     header.Cell().Element(HeaderCell).Text("Baggage");
                 });
 
@@ -406,22 +448,11 @@ public static class ItineraryPdfGenerator
                     table.Cell().Element(BodyCell).Text(ticket.TicketNumber);
                     table.Cell().Element(BodyCell).Text(ticket.PassengerName);
                     table.Cell().Element(BodyCell).Text(ticket.Seats);
+                    table.Cell().Element(BodyCell).Text(ticket.Meal);
+                    table.Cell().Element(BodyCell).Text(ticket.Wheelchair);
                     table.Cell().Element(BodyCell).Text(ticket.Baggage);
                 }
             });
-
-            // Meal, per passenger (segment-level meal code)
-            var meals = booking.Segments
-                .Where(s => !string.IsNullOrWhiteSpace(s.MealCode))
-                .Select(s => $"{s.DisplayFlight}: {s.MealCode}")
-                .Distinct()
-                .ToList();
-
-            if (meals.Count > 0)
-            {
-                column.Item().PaddingTop(8).Text("Meals").Bold().FontSize(9);
-                column.Item().Text(string.Join("  •  ", meals)).FontSize(9);
-            }
 
             // Ancillary (EMDs)
             if (booking.Emds.Count > 0)

@@ -6,7 +6,38 @@ namespace TravelTech.InstallerActions
     {
         private static void Main(string[] args)
         {
-            ParseArgs(args);
+            LogDiagnostic("Main called. Args: [" + string.Join(" ", args ?? new string[0]) + "]");
+
+            try
+            {
+                ParseArgs(args);
+                LogDiagnostic("ParseArgs completed without throwing.");
+            }
+            catch (Exception ex)
+            {
+                LogDiagnostic("ParseArgs THREW: " + ex);
+            }
+        }
+
+        // TEMP DIAGNOSTIC - writes to a fixed, always-writable location so we
+        // can see exactly what happened during a silent install-time Custom
+        // Action run, which has no visible console output.
+        private static void LogDiagnostic(string message)
+        {
+            try
+            {
+                string logPath = System.IO.Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+                    "TT5InstallerActions.log");
+
+                System.IO.File.AppendAllText(
+                    logPath,
+                    DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " - " + message + Environment.NewLine);
+            }
+            catch
+            {
+                // If even logging fails, there's nothing more we can do here.
+            }
         }
 
         private static void ParseArgs(string[] args)

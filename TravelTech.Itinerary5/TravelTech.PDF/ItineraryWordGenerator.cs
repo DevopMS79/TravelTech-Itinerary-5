@@ -49,7 +49,7 @@ public static class ItineraryWordGenerator
         // ============================================================
         ComposeHeader(document, agency);
 
-        document.InsertParagraph().SpacingAfter(4);
+        //document.InsertParagraph().SpacingAfter(4);
         // ============================================================
         // 2. Passenger details with PNR Details and Status
         // ============================================================
@@ -142,7 +142,7 @@ public static class ItineraryWordGenerator
                 agency);
 
             document.InsertTable(headerTable);
-            document.InsertParagraph().SpacingAfter(4);
+            //document.InsertParagraph().SpacingAfter(4);
         }
         else
         {
@@ -237,7 +237,7 @@ public static class ItineraryWordGenerator
 
         pnrParagraph
             .Append($"PNR: {booking.PNR}")
-            .FontSize(18)
+            .FontSize(14)
             .Bold();
 
         // Status on the far right
@@ -342,10 +342,19 @@ public static class ItineraryWordGenerator
                         ? segment.FromAirport
                         : $"{segment.FromCity} ({segment.FromAirport})";
 
+                var durationText = segment.IsStopover
+                    ? $"{segment.LayoverDuration.Days}d " +
+                      $"{segment.LayoverDuration.Hours}h " +
+                      $"{segment.LayoverDuration.Minutes}m"
+                    : $"{(int)segment.LayoverDuration.TotalHours}h " +
+                      $"{segment.LayoverDuration.Minutes}m";
+
+                var connectionType = segment.IsStopover
+                    ? "Stopover"
+                    : "Layover";
+
                 document.InsertParagraph(
-                    $"Layover in {layoverPlace}: " +
-                    $"{segment.LayoverDuration.Hours}h " +
-                    $"{segment.LayoverDuration.Minutes}m")                    
+                    $"{connectionType} in {layoverPlace}: {durationText}")
                     .FontSize(12)
                     .Bold()
                     .Color(Color.DarkOrange)
@@ -395,7 +404,7 @@ public static class ItineraryWordGenerator
                 {
                 205f,   // Departure / Airline
                 115f,   // Duration / Aircraft
-                210f    // Arrival / Booking Class
+                215f    // Arrival / Booking Class
                 },
                 true);
 
@@ -696,8 +705,13 @@ public static class ItineraryWordGenerator
 
             document.InsertTable(cardTable);
 
-            document.InsertParagraph()
-                .SpacingAfter(4);
+            //document.InsertParagraph()
+            //    .SpacingAfter(0)
+            //    .SpacingBefore(0);            
+            
+            //document.InsertParagraph()
+            //    .SpacingAfter(0);
+
         }
     }
 
@@ -705,27 +719,65 @@ public static class ItineraryWordGenerator
     {
         SectionTitle(document, "E-Ticket Details");
 
+        var mealCodes = new[] { "VGML", "AVML", "BLML", "CHML", "DBML", "FPML", "GFML",
+            "HNML", "JNML", "KSML", "LCML", "LFML", "LSML", "MOML", "NLML", "RVML",
+            "SFML", "VJML", "VLML", "VOML", "BBML", "PRML" };
+
+        var wheelchairCodes = new[] { "WCHR", "WCHS", "WCHC", "WCBD", "WCBW", "WCMP" };
+
         var groupedTickets = booking.Tickets
             .GroupBy(t => t.TicketNumber)
-            .Select(g => new
+            .Select(g =>
             {
-                TicketNumber = g.Key,
-                PassengerName = ResolveDisplayName(g.First().PassengerName, booking),
-                Seats = string.Join(", ",
-                    g.Select(t => t.SeatNumber)
-                     .Where(s => !string.IsNullOrWhiteSpace(s))
-                     .Distinct()),
-                Baggage = string.Join(", ",
-                    g.Select(t => t.DisplayBaggage)
-                     .Where(b => !string.IsNullOrWhiteSpace(b))
-                     .Distinct())
+                var resolvedName = ResolveDisplayName(g.First().PassengerName, booking);
+
+                var passengerServices = booking.Services
+                    .Where(s => ResolveDisplayName(s.PassengerName, booking) == resolvedName)
+                    .ToList();
+
+                return new
+                {
+                    TicketNumber = g.Key,
+                    PassengerName = resolvedName,
+                    Seats = string.Join(", ",
+                        g.Select(t => t.SeatNumber)
+                         .Where(s => !string.IsNullOrWhiteSpace(s))
+                         .Distinct()),
+                    Baggage = string.Join(", ",
+                        g.Select(t => t.DisplayBaggage)
+                         .Where(b => !string.IsNullOrWhiteSpace(b))
+                         .Distinct()),
+                    Meal = string.Join(", ",
+                        passengerServices
+                            .Where(s => mealCodes.Contains(s.Code?.ToUpperInvariant()))
+                            .Select(s => s.Code)
+                            .Distinct()),
+                    Wheelchair = string.Join(", ",
+                        passengerServices
+                            .Where(s => wheelchairCodes.Contains(s.Code?.ToUpperInvariant()))
+                            .Select(s => s.Code)
+                            .Distinct())
+                };
             })
             .ToList();
 
-        var table = document.AddTable(groupedTickets.Count + 1, 4);
+        var table = document.AddTable(groupedTickets.Count + 1, 6);
         table.Design = TableDesign.LightGridAccent1;
+        table.AutoFit = AutoFit.Fixed;
 
-        string[] headers = { "Ticket Number", "Passenger", "Seat", "Baggage" };
+        table.SetWidths(
+            new float[]
+            {
+                120f,  // Ticket Number
+                193f,  // Passenger
+                50f,   // Seat
+                50f,   // Meal
+                62f,   // Wheelchair
+                60f    // Baggage
+            },
+            true);
+
+        string[] headers = { "Ticket Number", "Passenger", "Seat", "Meal", "Wheelchair", "Baggage" };
         for (int c = 0; c < headers.Length; c++)
             table.Rows[0].Cells[c].Paragraphs[0].Append(headers[c]).Bold();
 
@@ -735,22 +787,12 @@ public static class ItineraryWordGenerator
             table.Rows[i + 1].Cells[0].Paragraphs[0].Append(ticket.TicketNumber);
             table.Rows[i + 1].Cells[1].Paragraphs[0].Append(ticket.PassengerName);
             table.Rows[i + 1].Cells[2].Paragraphs[0].Append(ticket.Seats);
-            table.Rows[i + 1].Cells[3].Paragraphs[0].Append(ticket.Baggage);
+            table.Rows[i + 1].Cells[3].Paragraphs[0].Append(ticket.Meal);
+            table.Rows[i + 1].Cells[4].Paragraphs[0].Append(ticket.Wheelchair);
+            table.Rows[i + 1].Cells[5].Paragraphs[0].Append(ticket.Baggage);
         }
 
         document.InsertTable(table);
-
-        var meals = booking.Segments
-            .Where(s => !string.IsNullOrWhiteSpace(s.MealCode))
-            .Select(s => $"{s.DisplayFlight}: {s.MealCode}")
-            .Distinct()
-            .ToList();
-
-        if (meals.Count > 0)
-        {
-            document.InsertParagraph("Meals").Bold().FontSize(9);
-            document.InsertParagraph(string.Join("  •  ", meals)).FontSize(9);
-        }
 
         if (booking.Emds.Count > 0)
         {
@@ -759,6 +801,7 @@ public static class ItineraryWordGenerator
 
             var emdTable = document.AddTable(booking.Emds.Count + 1, 5);
             emdTable.Design = TableDesign.LightGridAccent1;
+            emdTable.AutoFit = AutoFit.Fixed;
 
             string[] emdHeaders = { "EMD", "Type", "Passenger", "Description", "Status" };
             for (int c = 0; c < emdHeaders.Length; c++)
@@ -768,7 +811,8 @@ public static class ItineraryWordGenerator
             {
                 var emd = booking.Emds[i];
                 emdTable.Rows[i + 1].Cells[0].Paragraphs[0].Append(emd.EmdNumber);
-                emdTable.Rows[i + 1].Cells[1].Paragraphs[0].Append(emd.Type);
+                emdTable.Rows[i + 1].Cells[1].Paragraphs[0].Append(emd.Type)
+                    ;
                 emdTable.Rows[i + 1].Cells[2].Paragraphs[0].Append(ResolveDisplayName(emd.PassengerName, booking));
                 emdTable.Rows[i + 1].Cells[3].Paragraphs[0].Append(emd.Description);
                 emdTable.Rows[i + 1].Cells[4].Paragraphs[0].Append(emd.Status);
@@ -798,7 +842,7 @@ public static class ItineraryWordGenerator
 
         for (int r = 0; r < totalRows; r++)
         {
-            fareTable.Rows[r].Cells[0].Width = 385;
+            fareTable.Rows[r].Cells[0].Width = 415.28f;
             fareTable.Rows[r].Cells[1].Width = 120;
         }
 

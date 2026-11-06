@@ -1,0 +1,149 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+
+  <Package
+      xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui"
+      Name="TravelTech Itinerary 5"
+      Manufacturer="TravelTech"
+      Version="1.0.0.0"
+      UpgradeCode="54242DD1-5675-4046-9BF9-DCB80FDF48AE"
+      Scope="perMachine">
+
+    <MajorUpgrade
+        DowngradeErrorMessage="A newer version of [ProductName] is already installed." />
+
+    <Property Id="WIXUI_EXITDIALOGOPTIONALTEXT" Value="TravelTech Itinerary 5 has been installed successfully.&#10;&#10;The Smartpoint TT5 plugin has been configured. Restart Galileo Desktop / Smartpoint to see the TT5 button." />
+
+    <MediaTemplate EmbedCab="yes" />
+
+    <ui:WixUI Id="WixUI_InstallDir" InstallDirectory="INSTALLFOLDER" />
+
+        <CustomAction
+        Id="ConfigureTT5Plugins"
+        FileRef="InstallerActionsExeFile"
+        ExeCommand='/action=config /mode=create /file=TravelTechPlugins.xml'
+        Execute="deferred"
+        Impersonate="no"
+        Return="check" />
+
+    <CustomAction
+        Id="RemoveTT5Config"
+        FileRef="InstallerActionsExeFile"
+        ExeCommand='/action=config /mode=delete /file=TravelTechPlugins.xml'
+        Execute="deferred"
+        Impersonate="no"
+        Return="ignore" />
+
+    <InstallExecuteSequence>
+      <Custom
+          Action="ConfigureTT5Plugins"
+          After="InstallFiles"
+          Condition="NOT Installed" />
+
+      <Custom
+          Action="RemoveTT5Config"
+          Before="RemoveFiles"
+          Condition='REMOVE~="ALL"' />
+    </InstallExecuteSequence>
+
+    <Feature Id="Main"
+             Title="TravelTech Itinerary 5"
+             Level="1">
+      <ComponentGroupRef Id="UIComponents" />
+      <ComponentGroupRef Id="SmartpointPluginComponents" />
+      <ComponentGroupRef Id="InstallerActionsComponents" />
+      <ComponentGroupRef Id="Shortcuts" />
+      <ComponentRef Id="TT5ActiveSetup" />
+    </Feature>
+
+    <StandardDirectory Id="ProgramFiles6432Folder">
+      <Directory Id="INSTALLFOLDER" Name="TravelTech">
+        <Directory Id="AppFolder" Name="Itinerary5" />
+      </Directory>
+
+      <Directory Id="TravelTechnologyFolder" Name="TravelTechnology">
+        <Directory Id="TravelTechnologyItineraryFolder" Name="TravelTechnology Itinerary" />
+      </Directory>
+    </StandardDirectory>
+
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="ApplicationProgramsFolder" Name="TravelTech Itinerary 5" />
+    </StandardDirectory>
+
+  </Package>
+
+  <Fragment>
+    <ComponentGroup Id="UIComponents" Directory="AppFolder">
+      <Files Include="publish\**" />
+    </ComponentGroup>
+  </Fragment>
+
+  <Fragment>
+    <ComponentGroup Id="SmartpointPluginComponents" Directory="TravelTechnologyItineraryFolder">
+      <Files Include="SmartpointPlugin\**" />
+    </ComponentGroup>
+  </Fragment>
+
+  <Fragment>
+    <ComponentGroup Id="InstallerActionsComponents" Directory="AppFolder">
+      <Component Id="InstallerActionsComponent" Guid="C7F2D9A4-6E31-4B58-9A27-1D54F8A63B21">
+        <File Id="InstallerActionsExeFile"
+              Source="InstallerActions\TravelTech.InstallerActions.exe"
+              KeyPath="yes" />
+      </Component>
+    </ComponentGroup>
+  </Fragment>
+
+  <Fragment>
+    <Component Id="TT5ActiveSetup"
+               Directory="AppFolder"
+               Guid="91B4E7C8-2A65-4F30-B8D9-6C71E4A25F38">
+
+      <RegistryValue
+          Root="HKLM"
+          Key="SOFTWARE\Microsoft\Active Setup\Installed Components\{B7E1A6F2-4C93-4E58-9D21-8F6A3C50D7A4}"
+          Name="StubPath"
+          Type="string"
+          Value='&quot;[AppFolder]TravelTech.InstallerActions.exe&quot; /action=config /mode=create /folder=&quot;C:\Program Files (x86)\TravelTechnology\TravelTechnology Itinerary&quot; /file=TravelTechPlugins.xml'
+          KeyPath="yes" />
+
+      <RegistryValue
+          Root="HKLM"
+          Key="SOFTWARE\Microsoft\Active Setup\Installed Components\{B7E1A6F2-4C93-4E58-9D21-8F6A3C50D7A4}"
+          Name="Version"
+          Type="string"
+          Value="1,0,0,0" />
+
+      <RegistryValue
+          Root="HKLM"
+          Key="SOFTWARE\Microsoft\Active Setup\Installed Components\{B7E1A6F2-4C93-4E58-9D21-8F6A3C50D7A4}"
+          Name="IsInstalled"
+          Type="integer"
+          Value="1" />
+    </Component>
+  </Fragment>
+
+  <Fragment>
+    <ComponentGroup Id="Shortcuts">
+      <Component Id="StartMenuShortcut"
+                 Directory="ApplicationProgramsFolder"
+                 Guid="7509D7EA-3EE7-4A5E-A0D6-D3FB795476AC">
+
+        <Shortcut Id="ItineraryStartMenuShortcut"
+                  Name="TravelTech Itinerary 5"
+                  Description="Open TravelTech Itinerary 5"
+                  Target="[AppFolder]Traveltech Itinerary V5.exe"
+                  WorkingDirectory="AppFolder" />
+
+        <RemoveFolder Id="RemoveApplicationProgramsFolder" On="uninstall" />
+
+        <RegistryValue Root="HKCU"
+                       Key="Software\TravelTech\Itinerary5"
+                       Name="installed"
+                       Type="integer"
+                       Value="1"
+                       KeyPath="yes" />
+      </Component>
+    </ComponentGroup>
+  </Fragment>
+
+</Wix>

@@ -108,7 +108,8 @@ public partial class BookingWorkspaceView : UserControl
                         segment.FromAirport,
                         segment.FromCity,
                         segment.FromCountry,
-                        segment.LayoverDuration);
+                        segment.LayoverDuration,
+                        segment.IsStopover);
 
                     FlightsPanel.Children.Add(layoverControl);
                 }
@@ -250,6 +251,11 @@ public partial class BookingWorkspaceView : UserControl
     }
 
     private void LoadBooking_Click(object sender, RoutedEventArgs e)
+    {
+        LoadBooking();
+    }
+
+    public void ReloadCurrentBooking()
     {
         LoadBooking();
     }

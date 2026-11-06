@@ -17,8 +17,8 @@ public partial class ItineraryPreviewWindow : Window
 {
     private readonly BookingModel _booking;
 
-    private static readonly string PreviewFolder =
-        Path.Combine(Path.GetTempPath(), "TravelTechItineraryPreview");
+    private static readonly string ItineraryFolder =
+        Path.Combine(Path.GetTempPath(), "TravelTechItinerary");
 
     public ItineraryPreviewWindow(BookingModel booking)
     {
@@ -50,6 +50,45 @@ public partial class ItineraryPreviewWindow : Window
             MarkupType = fareSettings.MarkupType,
             MarkupValue = fareSettings.MarkupValue
         };
+    }
+
+    // Routes to the correct template's generator based on whatever's
+    // currently selected in TemplateComboBox. Adding a future template
+    // means adding one entry here (and to TemplateCatalog) - nothing
+    // else in this file needs to change.
+    private string SelectedTemplateId =>
+        (TemplateComboBox.SelectedItem as TemplateInfo)?.Id ?? "Standard";
+
+    private byte[] GeneratePdfForSelectedTemplate(
+        BookingModel booking, AgencySettingsModel agency,
+        ItineraryPdfOptions options, Dictionary<string, string> logos) =>
+        SelectedTemplateId switch
+        {
+            "Test1" => ItineraryPdfGeneratorTest1.Generate(booking, agency, options, logos),
+            "Test2" => ItineraryPdfGeneratorTest2.Generate(booking, agency, options, logos),
+            "Test3" => ItineraryPdfGeneratorTest3.Generate(booking, agency, options, logos),
+            _ => ItineraryPdfGenerator.Generate(booking, agency, options, logos)
+        };
+
+    private void GenerateWordForSelectedTemplate(
+        string outputPath, BookingModel booking, AgencySettingsModel agency,
+        ItineraryPdfOptions options, Dictionary<string, string> logos)
+    {
+        switch (SelectedTemplateId)
+        {
+            case "Test1":
+                ItineraryWordGeneratorTest1.Generate(outputPath, booking, agency, options, logos);
+                break;
+            case "Test2":
+                ItineraryWordGeneratorTest2.Generate(outputPath, booking, agency, options, logos);
+                break;
+            case "Test3":
+                ItineraryWordGeneratorTest3.Generate(outputPath, booking, agency, options, logos);
+                break;
+            default:
+                ItineraryWordGenerator.Generate(outputPath, booking, agency, options, logos);
+                break;
+        }
     }
 
     // Resolves a logo for every distinct marketing airline across all
@@ -185,23 +224,44 @@ public partial class ItineraryPreviewWindow : Window
             var outputs = BuildOutputSet();
             var logos = await ResolveAirlineLogosAsync(_booking);
 
-            StatusText.Text = "Generating preview...";
+            StatusText.Text = "Generating itinerary...";
 
-            Directory.CreateDirectory(PreviewFolder);
+            Directory.CreateDirectory(ItineraryFolder);
 
             var generatedFiles = new List<string>();
 
+            // Fixed filenames (Itinerary.pdf, or Itinerary_1.pdf/Itinerary_2.pdf
+            // for multiple passengers) instead of one named after the PNR
+            // + passenger label - each Preview click overwrites the same
+            // file(s) rather than accumulating a new one on disk every
+            // time. Real PNR-based naming only happens on Save.
+            int index = 0;
+
             foreach (var (label, booking) in outputs)
             {
-                var pdfBytes = ItineraryPdfGenerator.Generate(booking, agency, BuildOptions(), logos);
+                var pdfBytes = GeneratePdfForSelectedTemplate(booking, agency, BuildOptions(), logos);
 
-                var safeLabel = MakeFileSafe(label);
-                var previewFile = Path.Combine(
-                    PreviewFolder, $"Itinerary_{booking.PNR}_{safeLabel}_Preview.pdf");
+                var itineraryFile = Path.Combine(
+                    ItineraryFolder,
+                    outputs.Count > 1 ? $"Itinerary_{++index}.pdf" : "Itinerary.pdf");
 
-                File.WriteAllBytes(previewFile, pdfBytes);
+                try
+                {
+                    File.WriteAllBytes(itineraryFile, pdfBytes);
+                }
+                catch (IOException)
+                {
+                    // Same-named file from a previous Itinerary click is
+                    // still open in a viewer and locked - fall back to a
+                    // timestamped name just this once rather than failing
+                    // the whole preview.
+                    itineraryFile = Path.Combine(
+                        ItineraryFolder,
+                        $"Itinerary_{DateTime.Now:HHmmss}.pdf");
+                    File.WriteAllBytes(itineraryFile, pdfBytes);
+                }
 
-                generatedFiles.Add(previewFile);
+                generatedFiles.Add(itineraryFile);
             }
 
             // Open every generated file, not just the first - each
@@ -213,14 +273,14 @@ public partial class ItineraryPreviewWindow : Window
             }
 
             StatusText.Text = outputs.Count > 1
-                ? $"Preview opened for all {outputs.Count} passengers."
-                : "Preview opened in your default PDF viewer.";
+                ? $"Itinerary opened for all {outputs.Count} passengers."
+                : "Itinerary opened in your default PDF viewer.";
         }
         catch (Exception ex)
         {
             StatusText.Text = "";
             MessageBox.Show(
-                "Could not generate preview: " + ex.Message,
+                "Could not generate itinerary: " + ex.Message,
                 "TravelTech",
                 MessageBoxButton.OK,
                 MessageBoxImage.Warning);
@@ -237,25 +297,27 @@ public partial class ItineraryPreviewWindow : Window
             var outputs = BuildOutputSet();
             var logos = await ResolveAirlineLogosAsync(_booking);
 
-            StatusText.Text = "Generating preview...";
+            StatusText.Text = "Generating itinerary...";
 
-            Directory.CreateDirectory(PreviewFolder);
+            Directory.CreateDirectory(ItineraryFolder);
 
             var generatedFiles = new List<string>();
 
+            int index = 0;
+
             foreach (var (label, booking) in outputs)
             {
-                var safeLabel = MakeFileSafe(label);
-                var previewFile = Path.Combine(
-                    PreviewFolder, $"Itinerary_{booking.PNR}_{safeLabel}_Preview.docx");
+                var itineraryFile = Path.Combine(
+                    ItineraryFolder,
+                    outputs.Count > 1 ? $"Itinerary_{++index}.docx" : "Itinerary.docx");
 
                 // Unlike the PDF generator (returns bytes), the Word
                 // generator writes straight to a path - hand it the
-                // preview temp file directly rather than saving elsewhere
+                // itinerary temp file directly rather than saving elsewhere
                 // first.
-                ItineraryWordGenerator.Generate(previewFile, booking, agency, BuildOptions(), logos);
+                GenerateWordForSelectedTemplate(itineraryFile, booking, agency, BuildOptions(), logos);
 
-                generatedFiles.Add(previewFile);
+                generatedFiles.Add(itineraryFile);
             }
 
             foreach (var file in generatedFiles)
@@ -264,14 +326,14 @@ public partial class ItineraryPreviewWindow : Window
             }
 
             StatusText.Text = outputs.Count > 1
-                ? $"Preview opened for all {outputs.Count} passengers."
-                : "Preview opened in your default Word viewer.";
+                ? $"Itinerary opened for all {outputs.Count} passengers."
+                : "Itinerary opened in your default Word viewer.";
         }
         catch (Exception ex)
         {
             StatusText.Text = "";
             MessageBox.Show(
-                "Could not generate preview: " + ex.Message,
+                "Could not generate itinerary: " + ex.Message,
                 "TravelTech",
                 MessageBoxButton.OK,
                 MessageBoxImage.Warning);
@@ -299,7 +361,7 @@ public partial class ItineraryPreviewWindow : Window
                 StatusText.Text = "Resolving airline logos...";
                 var logos = await ResolveAirlineLogosAsync(_booking);
 
-                var pdfBytes = ItineraryPdfGenerator.Generate(outputs[0].Booking, agency, BuildOptions(), logos);
+                var pdfBytes = GeneratePdfForSelectedTemplate(outputs[0].Booking, agency, BuildOptions(), logos);
                 File.WriteAllBytes(dialog.FileName, pdfBytes);
                 StatusText.Text = "Saved: " + dialog.FileName;
             }
@@ -326,7 +388,7 @@ public partial class ItineraryPreviewWindow : Window
 
             foreach (var (label, booking) in outputs)
             {
-                var pdfBytes = ItineraryPdfGenerator.Generate(booking, agency, BuildOptions(), logos);
+                var pdfBytes = GeneratePdfForSelectedTemplate(booking, agency, BuildOptions(), logos);
                 var fileName = $"Itinerary_{booking.PNR}_{MakeFileSafe(label)}.pdf";
                 File.WriteAllBytes(Path.Combine(folderDialog.FolderName, fileName), pdfBytes);
             }
@@ -362,7 +424,7 @@ public partial class ItineraryPreviewWindow : Window
                 StatusText.Text = "Resolving airline logos...";
                 var logos = await ResolveAirlineLogosAsync(_booking);
 
-                ItineraryWordGenerator.Generate(
+                GenerateWordForSelectedTemplate(
                     dialog.FileName, outputs[0].Booking, agency, BuildOptions(), logos);
                 StatusText.Text = "Saved: " + dialog.FileName;
             }
@@ -389,7 +451,7 @@ public partial class ItineraryPreviewWindow : Window
             foreach (var (label, booking) in outputs)
             {
                 var fileName = $"Itinerary_{booking.PNR}_{MakeFileSafe(label)}.docx";
-                ItineraryWordGenerator.Generate(
+                GenerateWordForSelectedTemplate(
                     Path.Combine(folderDialog.FolderName, fileName), booking, agency, BuildOptions(), logos);
             }
 
@@ -435,16 +497,16 @@ public partial class ItineraryPreviewWindow : Window
             var outputs = BuildOutputSet();
             var logos = await ResolveAirlineLogosAsync(_booking);
 
-            Directory.CreateDirectory(PreviewFolder);
+            Directory.CreateDirectory(ItineraryFolder);
 
             var attachmentPaths = new List<string>();
 
             foreach (var (label, booking) in outputs)
             {
-                var pdfBytes = ItineraryPdfGenerator.Generate(booking, agency, BuildOptions(), logos);
+                var pdfBytes = GeneratePdfForSelectedTemplate(booking, agency, BuildOptions(), logos);
 
                 var filePath = Path.Combine(
-                    PreviewFolder, $"Itinerary_{booking.PNR}_{MakeFileSafe(label)}.pdf");
+                    ItineraryFolder, $"Itinerary_{booking.PNR}_{MakeFileSafe(label)}.pdf");
 
                 File.WriteAllBytes(filePath, pdfBytes);
                 attachmentPaths.Add(filePath);

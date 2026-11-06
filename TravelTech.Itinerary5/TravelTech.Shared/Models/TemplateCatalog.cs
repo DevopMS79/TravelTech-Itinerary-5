@@ -24,6 +24,24 @@ public static class TemplateCatalog
             Id = "Standard",
             Name = "Standard",
             Description = "Default itinerary layout with agency branding, flight cards, and fare summary."
+        },
+        new TemplateInfo
+        {
+            Id = "Test1",
+            Name = "Test 1 - Compact",
+            Description = "Minimal single-column layout with small fonts - a quick at-a-glance summary."
+        },
+        new TemplateInfo
+        {
+            Id = "Test2",
+            Name = "Test 2 - Branded",
+            Description = "Bold colored header block with larger typography for a more branded look."
+        },
+        new TemplateInfo
+        {
+            Id = "Test3",
+            Name = "Test 3 - Dense",
+            Description = "Table-heavy layout maximizing information density with minimal whitespace."
         }
     };
 

@@ -12,6 +12,7 @@
         <StackPanel HorizontalAlignment="Center">
 
             <TextBlock
+                x:Name="TitleText"
                 Text="Layover"
                 FontWeight="Bold"
                 FontSize="14"

@@ -11,17 +11,30 @@ public partial class LayoverControl : UserControl
     }
 
     public void SetData(
-    string airport,
-    string city,
-    string country,
-    TimeSpan duration)
+        string airport,
+        string city,
+        string country,
+        TimeSpan duration,
+        bool isStopover)
     {
         AirportText.Text =
             string.IsNullOrWhiteSpace(city)
                 ? airport
                 : $"{airport} - {city} ({country})";
 
-        DurationText.Text =
-            $"{(int)duration.TotalHours}h {duration.Minutes}m";
+        if (isStopover)
+        {
+            DurationText.Text =
+                $"{duration.Days}d {duration.Hours}h {duration.Minutes}m";
+        }
+        else
+        {
+            DurationText.Text =
+                $"{(int)duration.TotalHours}h {duration.Minutes}m";
+        }
+
+        TitleText.Text = isStopover
+            ? "Stopover"
+            : "Layover";
     }
 }
