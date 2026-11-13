@@ -48,7 +48,12 @@ public partial class ItineraryPreviewWindow : Window
             ShowFare = ShowFareCheckBox.IsChecked == true,
             AllowFareEditing = fareSettings.AllowFareEditing,
             MarkupType = fareSettings.MarkupType,
-            MarkupValue = fareSettings.MarkupValue
+            MarkupValue = fareSettings.MarkupValue,
+            ShowBaseFare = fareSettings.ShowBaseFare,
+            ShowTaxes = fareSettings.ShowTaxes,
+            ShowTaxBreakdown = fareSettings.ShowTaxBreakdown,
+            ShowServiceCharges = fareSettings.ShowServiceCharges,
+            ShowSellingFare = fareSettings.ShowSellingFare
         };
     }
 

@@ -68,7 +68,7 @@ public static class ItineraryWordGenerator
         // ============================================================
         // 5. Fare Details (if checked)
         // ============================================================
-        if (options.ShowFare)
+        if (options.ShowFare && options.HasFareContent(booking))
         {
             ComposeFare(document, booking, options);
         }
@@ -708,7 +708,7 @@ public static class ItineraryWordGenerator
             //document.InsertParagraph()
             //    .SpacingAfter(0)
             //    .SpacingBefore(0);            
-            
+
             //document.InsertParagraph()
             //    .SpacingAfter(0);
 
@@ -832,9 +832,22 @@ public static class ItineraryWordGenerator
         var markupAmount = options.CalculateMarkupAmount(booking.Fare.TotalFare);
         var finalTotal = booking.Fare.TotalFare + markupAmount;
 
-        // Base Fare + Taxes + (Markup, if editing on) + divider + Total
-        var lineItemCount = 2 + (options.AllowFareEditing ? 1 : 0);
-        var totalRows = lineItemCount + 2; // +1 divider, +1 total
+        // Only the lines ticked in Settings > Fare Display are printed:
+        // (Base Fare) + (Taxes) + (one row per tax code) + (Service
+        // Charges, if editing on) + (divider + Total).
+        var taxLines = booking.Fare.TaxBreakdown.Where(_ => options.ShowTaxBreakdown).ToList();
+        var showServiceCharges = options.AllowFareEditing && options.ShowServiceCharges;
+
+        var lineItemCount =
+            (options.ShowBaseFare ? 1 : 0) +
+            (options.ShowTaxes ? 1 : 0) +
+            taxLines.Count +
+            (showServiceCharges ? 1 : 0);
+
+        var hasLinesAbove = lineItemCount > 0;
+
+        // Total row, plus a divider above it only if something is above it.
+        var totalRows = lineItemCount + (options.ShowSellingFare ? (hasLinesAbove ? 2 : 1) : 0);
 
         var fareTable = document.AddTable(totalRows, 2);
         fareTable.Design = TableDesign.None;
@@ -850,14 +863,31 @@ public static class ItineraryWordGenerator
 
         // Original PNR fare - never modified, always shown exactly as
         // Travelport returned it.
-        FareRow(fareTable, currentRow++, "Base Fare", booking.Fare.BaseFare, booking.Fare.Currency);
-        FareRow(fareTable, currentRow++, "Taxes", booking.Fare.Taxes, booking.Fare.Currency);
+        if (options.ShowBaseFare)
+            FareRow(fareTable, currentRow++, "Base Fare", booking.Fare.BaseFare, booking.Fare.Currency);
+
+        if (options.ShowTaxes)
+            FareRow(fareTable, currentRow++, "Taxes", booking.Fare.Taxes, booking.Fare.Currency);
+
+        // Individual tax code breakdown - indented/smaller, same idea as the
+        // PDF generator's version.
+        foreach (var tax in taxLines)
+        {
+            var codeParagraph = fareTable.Rows[currentRow].Cells[0].Paragraphs[0];
+            codeParagraph.Append("    " + tax.Code).FontSize(8).Color(Color.Gray);
+
+            var amountParagraph = fareTable.Rows[currentRow].Cells[1].Paragraphs[0];
+            amountParagraph.Append($"{booking.Fare.Currency} {tax.Amount:N2}").FontSize(8).Color(Color.Gray);
+            amountParagraph.Alignment = Alignment.right;
+
+            currentRow++;
+        }
 
         // Markup shown as a line item in the same running addition as
         // Base Fare/Taxes, not as a separate block after an
         // already-finalized Total - breakdown reads as Base + Taxes +
         // Markup = Selling Fare, all in one sum.
-        if (options.AllowFareEditing)
+        if (showServiceCharges)
         {
             var markupLabel = options.MarkupType == MarkupType.Percentage
                 ? $"Service Charges ({options.MarkupValue:0.##}%)"
@@ -866,20 +896,26 @@ public static class ItineraryWordGenerator
             FareRow(fareTable, currentRow++, markupLabel, markupAmount, booking.Fare.Currency);
         }
 
-        fareTable.Rows[currentRow].MergeCells(0, 1);
-        fareTable.Rows[currentRow].Cells[0].Paragraphs[0]
-            .InsertHorizontalLine(HorizontalBorderPosition.bottom, BorderStyle.Tcbs_single, 6, 1, Color.LightGray);
-        currentRow++;
+        if (options.ShowSellingFare)
+        {
+            if (hasLinesAbove)
+            {
+                fareTable.Rows[currentRow].MergeCells(0, 1);
+                fareTable.Rows[currentRow].Cells[0].Paragraphs[0]
+                    .InsertHorizontalLine(HorizontalBorderPosition.bottom, BorderStyle.Tcbs_single, 6, 1, Color.LightGray);
+                currentRow++;
+            }
 
-        var totalLabel = options.AllowFareEditing ? "Selling Fare" : "Total Fare";
-        var totalColor = options.AllowFareEditing ? Color.DarkBlue : Color.Black;
+            var totalLabel = options.AllowFareEditing ? "Selling Fare" : "Total Fare";
+            var totalColor = options.AllowFareEditing ? Color.DarkBlue : Color.Black;
 
-        fareTable.Rows[currentRow].Cells[0].Paragraphs[0]
-            .Append(totalLabel).Bold().Color(totalColor);
-        var totalValueParagraph = fareTable.Rows[currentRow].Cells[1].Paragraphs[0];
-        totalValueParagraph.Append($"{booking.Fare.Currency} {finalTotal:N2}")
-            .Bold().FontSize(12).Color(totalColor);
-        totalValueParagraph.Alignment = Alignment.right;
+            fareTable.Rows[currentRow].Cells[0].Paragraphs[0]
+                .Append(totalLabel).Bold().Color(totalColor);
+            var totalValueParagraph = fareTable.Rows[currentRow].Cells[1].Paragraphs[0];
+            totalValueParagraph.Append($"{booking.Fare.Currency} {finalTotal:N2}")
+                .Bold().FontSize(12).Color(totalColor);
+            totalValueParagraph.Alignment = Alignment.right;
+        }
 
         // Single outer border, no internal grid lines - matches PDF's
         // plain bordered box (no dividers between individual rows).

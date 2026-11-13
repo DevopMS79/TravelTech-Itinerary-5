@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 
 namespace TravelTech.Smartpoint.Bridge.Models
 {
@@ -39,6 +40,8 @@ namespace TravelTech.Smartpoint.Bridge.Models
         public decimal TotalFare { get; set; }
 
         public decimal Taxes { get; set; }
+
+        public List<BridgeTaxLineItem> TaxBreakdown { get; set; } = new List<BridgeTaxLineItem>();
 
         public string TicketType { get; set; }
 

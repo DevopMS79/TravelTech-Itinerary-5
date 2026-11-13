@@ -1,4 +1,13 @@
-﻿namespace TravelTech.Shared.Models;
+﻿using System.Collections.Generic;
+
+
+namespace TravelTech.Shared.Models;
+
+public class TaxLineItem
+{
+    public string Code { get; set; } = "";
+    public decimal Amount { get; set; }
+}
 
 public class FareModel
 {
@@ -21,6 +30,10 @@ public class FareModel
     public decimal Discount { get; set; }
 
     public decimal TotalFare { get; set; }
+
+    // Individual tax codes/amounts (e.g. YQ 6.800, YR 8.800). Taxes
+    // (above) remains the summed total.
+    public List<TaxLineItem> TaxBreakdown { get; set; } = new List<TaxLineItem>();
 
     // ============================================================
     // Fare Rules

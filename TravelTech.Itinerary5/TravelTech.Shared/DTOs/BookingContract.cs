@@ -1,5 +1,11 @@
 ﻿namespace TravelTech.Shared.DTOs;
 
+public class TaxContract
+{
+    public string Code { get; set; } = "";
+    public decimal Amount { get; set; }
+}
+
 public class BookingContract
 {
     public string PNR { get; set; } = "";
@@ -29,6 +35,9 @@ public class BookingContract
     public decimal ServiceCharge { get; set; }
 
     public string Currency { get; set; } = "";
+
+    // Individual tax codes/amounts.
+    public List<TaxContract> TaxBreakdown { get; set; } = new();
 
     public List<ContactContract> Contacts { get; set; } = new();
 

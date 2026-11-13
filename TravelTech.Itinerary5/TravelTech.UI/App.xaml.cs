@@ -18,7 +18,6 @@ public partial class App : Application
         base.OnStartup(e);
 
         ApplicationFolderService.Initialize();
-        EnsureSmartpointPluginLocation();
 
         string databasePath =
             Path.Combine(
@@ -34,42 +33,6 @@ public partial class App : Application
         StartBridgeWatcher();
     }
 
-    private void EnsureSmartpointPluginLocation()
-    {
-        try
-        {
-            string pluginLocationsFolder = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-                "Travelport",
-                "Smartpoint",
-                "PluginLocations");
-
-            Directory.CreateDirectory(pluginLocationsFolder);
-
-            string pluginLocationFile = Path.Combine(
-                pluginLocationsFolder,
-                "TravelTechPlugins.xml");
-
-            string expectedXml =
-                "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?>" +
-                "<root>" +
-                "<folder relative=\"true\">C:\\Program Files (x86)\\TravelTechnology\\TravelTechnology Itinerary</folder>" +
-                "</root>";
-
-            if (!File.Exists(pluginLocationFile) ||
-                !File.ReadAllText(pluginLocationFile).Contains(
-                    "TravelTechnology Itinerary",
-                    StringComparison.OrdinalIgnoreCase))
-            {
-                File.WriteAllText(pluginLocationFile, expectedXml);
-            }
-        }
-        catch
-        {
-            // Smartpoint may not be installed on this PC. The application
-            // must still start normally.
-        }
-    }
     private void StartBridgeWatcher()
     {
         var bridgeFolder = Path.Combine(

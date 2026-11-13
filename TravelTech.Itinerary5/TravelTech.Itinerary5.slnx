@@ -27,14 +27,8 @@
   </Folder>
   <Folder Name="/tests/" />
   <Project Path="TravelTech.Email/TravelTech.Email.csproj" Id="b1f2f254-0984-4b1a-ab93-43cfcbbbcdbb" />
-  <Project Path="TravelTech.InstallerActions/TravelTech.InstallerActions.csproj" Id="dbb5c7b5-a2d2-4736-9c47-d836f16bbb50" />
   <Project Path="TravelTech.Plugin/TravelTech.Plugin.csproj" Id="12ab86bf-6892-4080-922b-252e9654168b" />
   <Project Path="TravelTech.SDKHost/TravelTech.SDKHost.csproj" Id="ebc7b01e-229c-4404-9e76-a3092c4edca1" />
   <Project Path="TravelTech.SDKTest/TravelTech.SDKTest.csproj" Id="441d00aa-0984-4b1a-ab93-43cfcbbbcdbb" />
   <Project Path="TravelTech.Smartpoint/Sample.SmartpointPlugin/TravelTech.Smartpoint.csproj" Id="52846f35-bc43-467a-832e-1b5b8aace63d" />
-  <Folder Name="/src/TravelTech.Installer/">
-    <Project Path="TravelTech.Installer/TravelTech.Installer.wixproj" Id="44FF486B-522E-42F0-ACEC-EB7E41305D21" Type="b7dd6f7e-def8-4e67-b5b7-07ef123db6f0">
-      <Platform Project="x64" />
-    </Project>
-  </Folder>
 </Solution>

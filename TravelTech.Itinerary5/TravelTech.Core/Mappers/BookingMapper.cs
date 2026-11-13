@@ -1,5 +1,6 @@
 ﻿using TravelTech.Shared.DTOs;
 using TravelTech.Shared.Models;
+using System.Linq;
 
 namespace TravelTech.Core.Mappers;
 
@@ -142,7 +143,11 @@ public static class BookingMapper
             TotalFare =
                 contract.BaseFare +
                 contract.Taxes +
-                contract.ServiceCharge
+                contract.ServiceCharge,
+
+            TaxBreakdown = contract.TaxBreakdown
+                .Select(t => new TaxLineItem { Code = t.Code, Amount = t.Amount })
+                .ToList()
         };
 
         foreach (var remark in contract.Remarks)

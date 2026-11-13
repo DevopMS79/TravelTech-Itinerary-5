@@ -36,7 +36,7 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
 
                     try
                     {
-                        value = prop.GetValue(segment, null);   
+                        value = prop.GetValue(segment, null);
                     }
                     catch
                     {
@@ -45,7 +45,7 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                     Debug.WriteLine(
                         $"{prop.Name} = {(value ?? "<null>")}");
                 }
-                
+
 
                 var details = MapTicketDetails(response);
 
@@ -90,7 +90,7 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
         //**************************************//
 
         private static BridgeTicketDetails MapTicketDetails(
-    ETicketRetrievalResponse response)
+            ETicketRetrievalResponse response)
         {
             if (response?.TicketDetails == null)
                 return null;
@@ -191,14 +191,44 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                             quote.TotalFareDecimal);
                 }
 
-                // Taxes
+                // Total taxes
                 if (quote.Taxes != null)
                 {
                     foreach (var tax in quote.Taxes)
                     {
-                        details.Taxes +=
-                            (decimal)tax.Amount;
+                        details.Taxes += (decimal)tax.Amount;
                     }
+                }
+            }
+
+            // --------------------------------------------------------
+            // Individual tax lines
+            //
+            // ETicketRetrievalResponse.ExpandedTaxes lists every tax
+            // separately (GZ, KW, N4, YQ, YR ...). GeneralQuoteDetails.Taxes
+            // only carries a summary (one real tax plus a combined "XT"
+            // line), so it is used only when ExpandedTaxes is empty.
+            // --------------------------------------------------------
+
+            var taxLines =
+                response.ExpandedTaxes != null && response.ExpandedTaxes.Count > 0
+                    ? response.ExpandedTaxes
+                    : quote?.Taxes;
+
+            if (taxLines != null)
+            {
+                foreach (var tax in taxLines)
+                {
+                    details.TaxBreakdown.Add(new BridgeTaxLineItem
+                    {
+                        Code = tax.Code ?? "",
+                        Amount = (decimal)tax.Amount
+                    });
+                }
+
+                if (details.Taxes == 0)
+                {
+                    details.Taxes = details.TaxBreakdown.Sum(t => t.Amount);
                 }
             }
 

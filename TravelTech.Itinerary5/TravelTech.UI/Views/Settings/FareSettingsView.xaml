@@ -2,71 +2,113 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <Grid Margin="20">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
 
-        <StackPanel Width="500">
+        <Grid Margin="20">
 
-            <TextBlock Text="Fare Rules"
+            <StackPanel Width="500">
+
+                <TextBlock Text="Fare Rules"
                        FontSize="24"
                        FontWeight="Bold"
                        Margin="0,0,0,20"/>
 
-            <GroupBox Header="Fare Visibility" Margin="0,0,0,15">
-                <StackPanel Margin="10">
-                    <RadioButton x:Name="ShowFareRadio"
+                <GroupBox Header="Fare Visibility" Margin="0,0,0,15">
+                    <StackPanel Margin="10">
+                        <RadioButton x:Name="ShowFareRadio"
                                  GroupName="FareVisibility"
                                  Content="Show Fare"
-                                 Margin="0,0,0,8"/>
-                    <RadioButton x:Name="HideFareRadio"
+                                 Margin="0,0,0,8"
+                                 Checked="FareVisibility_Changed"
+                                 Unchecked="FareVisibility_Changed"/>
+
+                        <!-- Choose which fare lines appear (live view, PDF, Word).
+                         Greyed out while Hide Fare is selected. -->
+                        <StackPanel x:Name="FareItemsPanel" Margin="24,0,0,10">
+
+                            <TextBlock Text="Show these lines:"
+                                   Foreground="Gray"
+                                   Margin="0,0,0,6"/>
+
+                            <CheckBox x:Name="ShowBaseFareCheckBox"
+                                  Content="Base Fare"
+                                  Margin="0,0,0,5"/>
+
+                            <CheckBox x:Name="ShowTaxesCheckBox"
+                                  Content="Taxes"
+                                  Margin="0,0,0,5"/>
+
+                            <CheckBox x:Name="ShowTaxBreakdownCheckBox"
+                                  Content="Taxes Breakdown"
+                                  Margin="18,0,0,5"/>
+
+                            <CheckBox x:Name="ShowServiceChargesCheckBox"
+                                  Content="Service Charges"
+                                  Margin="0,0,0,5"/>
+
+                            <CheckBox x:Name="ShowSellingFareCheckBox"
+                                  Content="Selling Fare"
+                                  Margin="0,0,0,8"/>
+
+                            <TextBlock Text="Service Charges appear only when Allow Fare Editing is on. The final line reads Selling Fare when editing is on, otherwise Total Fare."
+                                   Foreground="Gray"
+                                   FontSize="11"
+                                   TextWrapping="Wrap"/>
+
+                        </StackPanel>
+
+                        <RadioButton x:Name="HideFareRadio"
                                  GroupName="FareVisibility"
                                  Content="Hide Fare"/>
-                </StackPanel>
-            </GroupBox>
+                    </StackPanel>
+                </GroupBox>
 
-            <GroupBox Header="Fare Editing" Margin="0,0,0,15">
-                <StackPanel Margin="10">
+                <GroupBox Header="Fare Editing" Margin="0,0,0,15">
+                    <StackPanel Margin="10">
 
-                    <CheckBox x:Name="AllowFareEditingCheckBox"
+                        <CheckBox x:Name="AllowFareEditingCheckBox"
                               Content="Allow Fare Editing"
                               Margin="0,0,0,15"
                               Checked="AllowFareEditingCheckBox_CheckedChanged"
                               Unchecked="AllowFareEditingCheckBox_CheckedChanged"/>
 
-                    <StackPanel x:Name="MarkupPanel">
+                        <StackPanel x:Name="MarkupPanel">
 
-                        <TextBlock Text="Markup Type" Margin="0,0,0,5"/>
-                        <RadioButton x:Name="FixedAmountRadio"
+                            <TextBlock Text="Markup Type" Margin="0,0,0,5"/>
+                            <RadioButton x:Name="FixedAmountRadio"
                                      GroupName="MarkupType"
                                      Content="Fixed Amount"
                                      Margin="0,0,0,5"/>
-                        <RadioButton x:Name="PercentageRadio"
+                            <RadioButton x:Name="PercentageRadio"
                                      GroupName="MarkupType"
                                      Content="Percentage"
                                      Margin="0,0,0,10"/>
 
-                        <TextBlock Text="Markup" Margin="0,0,0,5"/>
-                        <TextBox x:Name="MarkupValueTextBox"
+                            <TextBlock Text="Markup" Margin="0,0,0,5"/>
+                            <TextBox x:Name="MarkupValueTextBox"
                                  Width="120"
                                  Height="32"
                                  HorizontalAlignment="Left"/>
 
+                        </StackPanel>
+
                     </StackPanel>
+                </GroupBox>
 
-                </StackPanel>
-            </GroupBox>
-
-            <Button Content="Save Fare Settings"
+                <Button Content="Save Fare Settings"
                     Width="180"
                     Height="40"
                     Margin="0,10,0,0"
                     Click="SaveButton_Click"/>
 
-            <TextBlock x:Name="StatusText"
+                <TextBlock x:Name="StatusText"
                        Margin="0,15,0,0"
                        Foreground="Gray"/>
 
-        </StackPanel>
+            </StackPanel>
 
-    </Grid>
+        </Grid>
+
+    </ScrollViewer>
 
 </UserControl>

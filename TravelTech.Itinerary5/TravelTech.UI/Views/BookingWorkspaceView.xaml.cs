@@ -138,17 +138,46 @@ public partial class BookingWorkspaceView : UserControl
 
         var fareSettings = TravelTech.Core.Services.SettingsFileService.Load().Fare;
 
+        // Hide the whole box when Show Fare is off, or when every line
+        // has been unticked in Settings > Fare Display.
+        var hasVisibleFareLine =
+            fareSettings.ShowBaseFare ||
+            fareSettings.ShowTaxes ||
+            (fareSettings.ShowTaxBreakdown && booking.Fare.TaxBreakdown.Count > 0) ||
+            (fareSettings.AllowFareEditing && fareSettings.ShowServiceCharges) ||
+            fareSettings.ShowSellingFare;
+
         FareSummaryGroupBox.Visibility =
-            fareSettings.ShowFare ? Visibility.Visible : Visibility.Collapsed;
+            fareSettings.ShowFare && hasVisibleFareLine
+                ? Visibility.Visible
+                : Visibility.Collapsed;
 
         BaseFareText.Text =
             $"Base Fare : {booking.Fare.Currency} {booking.Fare.BaseFare:N3}";
+        BaseFareText.Visibility =
+            fareSettings.ShowBaseFare ? Visibility.Visible : Visibility.Collapsed;
 
         TaxesText.Text =
             $"Taxes : {booking.Fare.Currency} {booking.Fare.Taxes:N3}";
+        TaxesText.Visibility =
+            fareSettings.ShowTaxes ? Visibility.Visible : Visibility.Collapsed;
+
+        TaxBreakdownPanel.Children.Clear();
+        TaxBreakdownPanel.Visibility =
+            fareSettings.ShowTaxBreakdown ? Visibility.Visible : Visibility.Collapsed;
+
+        foreach (var tax in booking.Fare.TaxBreakdown)
+        {
+            TaxBreakdownPanel.Children.Add(new TextBlock
+            {
+                Text = $"{tax.Code} : {booking.Fare.Currency} {tax.Amount:N3}",
+                FontSize = 11,
+                Foreground = System.Windows.Media.Brushes.Gray
+            });
+        }
 
         //ServiceChargeText.Text =
-            //$"Service Charge : {booking.Fare.Currency} {booking.Fare.ServiceCharge:N3}";
+        //$"Service Charge : {booking.Fare.Currency} {booking.Fare.ServiceCharge:N3}";
 
         // Same markup calculation as the Preview generators
         // (ItineraryPdfOptions.CalculateMarkupAmount) - kept in sync
@@ -172,7 +201,8 @@ public partial class BookingWorkspaceView : UserControl
                 : "Service Charges";
 
             MarkupText.Text = $"{markupLabel} : {booking.Fare.Currency} {markupAmount:N3}";
-            MarkupText.Visibility = Visibility.Visible;
+            MarkupText.Visibility =
+                fareSettings.ShowServiceCharges ? Visibility.Visible : Visibility.Collapsed;
 
             TotalFareText.Text = $"Selling Fare : {booking.Fare.Currency} {finalTotal:N3}";
             TotalFareText.Foreground = System.Windows.Media.Brushes.RoyalBlue;
@@ -185,6 +215,10 @@ public partial class BookingWorkspaceView : UserControl
 
             MarkupText.Visibility = Visibility.Collapsed;
         }
+
+        // Final line: "Selling Fare" with fare editing on, "Total Fare" off.
+        TotalFareText.Visibility =
+            fareSettings.ShowSellingFare ? Visibility.Visible : Visibility.Collapsed;
 
         TicketsGrid.ItemsSource =
             booking.Tickets;

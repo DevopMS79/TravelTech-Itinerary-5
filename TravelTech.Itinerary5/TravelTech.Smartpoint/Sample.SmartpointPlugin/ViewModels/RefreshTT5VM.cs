@@ -22,10 +22,10 @@
     {
         private readonly BookingService _bookingService = new BookingService();
 
-        // TEMP placeholder path - will be updated to match the real
-        // installer output location once we build the installer.
+        // Development path: the Debug build of TravelTech.UI.
+        // Change this if the solution lives somewhere else.
         private const string TravelTechUiExePath =
-            @"C:\Program Files\TravelTech\Itinerary5\Traveltech Itinerary V5.exe";
+            @"C:\Projects\MSTech\TravelTech-Itinerary-5\TravelTech.Itinerary5\TravelTech.UI\bin\Debug\net8.0-windows\Traveltech Itinerary V5.exe";
 
         private const string ProcessName = "Traveltech Itinerary V5";
 

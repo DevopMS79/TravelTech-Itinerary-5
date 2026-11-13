@@ -1,5 +1,6 @@
 ﻿using TravelTech.Core.Bridge.Models;
 using TravelTech.Shared.DTOs;
+using System.Linq;
 
 
 namespace TravelTech.Core.Mappers;
@@ -26,6 +27,10 @@ public static class BridgeContractMapper
 
         contract.Currency =
             document.Booking?.Currency ?? "";
+
+        contract.TaxBreakdown = document.Booking?.TaxBreakdown?
+            .Select(t => new TaxContract { Code = t.Code, Amount = t.Amount })
+            .ToList() ?? new List<TaxContract>();
 
 
         if (DateTime.TryParse(document.Booking?.CreatedDate, out var created))

@@ -188,7 +188,8 @@
   <Target Name="AfterBuild">
   </Target>
   -->
-  <Target Name="AfterBuild">
-    <Copy SourceFiles="$(TargetDir)Sample.SmartpointPlugin.dll" DestinationFolder="C:\Program Files (x86)\TravelTechnology\TravelTechnology Itinerary" OverwriteReadOnlyFiles="true" SkipUnchangedFiles="false" />
-  </Target>
+  <PropertyGroup>
+    <PostBuildEvent>xcopy "$(TargetDir)*.dll" "$(APPDATA)\Travelport\Smartpoint\Custom\" /Y /I
+xcopy "$(TargetDir)*.pdb" "$(APPDATA)\Travelport\Smartpoint\Custom\" /Y /I</PostBuildEvent>
+  </PropertyGroup>
 </Project>

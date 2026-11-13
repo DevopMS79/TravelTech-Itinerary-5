@@ -20,6 +20,28 @@ public class ItineraryPdfOptions
 
     public decimal MarkupValue { get; set; }
 
+    // Which fare lines to print (set from Settings > Fare Display).
+    public bool ShowBaseFare { get; set; } = true;
+
+    public bool ShowTaxes { get; set; } = true;
+
+    public bool ShowTaxBreakdown { get; set; } = true;
+
+    public bool ShowServiceCharges { get; set; } = true;
+
+    public bool ShowSellingFare { get; set; } = true;
+
+    // True when at least one line sits above the final total.
+    public bool HasFareLinesAboveTotal(BookingModel booking) =>
+        ShowBaseFare ||
+        ShowTaxes ||
+        (ShowTaxBreakdown && booking.Fare.TaxBreakdown.Count > 0) ||
+        (AllowFareEditing && ShowServiceCharges);
+
+    // True when the Fare Summary has anything at all to print.
+    public bool HasFareContent(BookingModel booking) =>
+        HasFareLinesAboveTotal(booking) || ShowSellingFare;
+
     // Computed, never modifies the original booking.Fare.TotalFare -
     // per the explicit requirement to keep the real Travelport fare
     // untouched. Original Fare + Markup = Selling Fare.
@@ -79,7 +101,7 @@ public static class ItineraryPdfGenerator
                         innerColumn.Item().Element(c => ComposeFlights(c, booking, airlineLogoPaths));
                         innerColumn.Item().Element(c => ComposeTickets(c, booking));
 
-                        if (options.ShowFare)
+                        if (options.ShowFare && options.HasFareContent(booking))
                         {
                             innerColumn.Item().Element(c => ComposeFare(c, booking, options));
                         }
@@ -510,15 +532,33 @@ public static class ItineraryPdfGenerator
                 {
                     // Original PNR fare - never modified, always shown
                     // exactly as Travelport returned it.
-                    FareRow(c, "Base Fare", booking.Fare.BaseFare, booking.Fare.Currency);
-                    FareRow(c, "Taxes", booking.Fare.Taxes, booking.Fare.Currency);
+                    if (options.ShowBaseFare)
+                        FareRow(c, "Base Fare", booking.Fare.BaseFare, booking.Fare.Currency);
+
+                    if (options.ShowTaxes)
+                        FareRow(c, "Taxes", booking.Fare.Taxes, booking.Fare.Currency);
+
+                    // Individual tax code breakdown (e.g. YQ 6.800, YR 8.800) - shown
+                    // indented/smaller underneath the Taxes total, not replacing it,
+                    // since the total is still needed for the running Base+Taxes+Markup
+                    // sum below.
+                    foreach (var tax in booking.Fare.TaxBreakdown.Where(_ => options.ShowTaxBreakdown))
+                    {
+                        c.Item().PaddingLeft(10).Row(row =>
+                        {
+                            row.RelativeItem().Text(tax.Code).FontSize(8).FontColor(Colors.Grey.Darken1);
+                            row.ConstantItem(120).AlignRight()
+                                .Text($"{booking.Fare.Currency} {tax.Amount:N2}")
+                                .FontSize(8).FontColor(Colors.Grey.Darken1);
+                        });
+                    }
 
                     // Markup shown as a line item in the same running
                     // addition as Base Fare/Taxes, not as a separate
                     // block after an already-finalized Total - so the
                     // breakdown reads as Base + Taxes + Markup = Selling
                     // Fare, all in one sum.
-                    if (options.AllowFareEditing)
+                    if (options.AllowFareEditing && options.ShowServiceCharges)
                     {
                         var markupLabel = options.MarkupType == MarkupType.Percentage
                             ? $"Service Charges ({options.MarkupValue:0.##}%)"
@@ -527,18 +567,22 @@ public static class ItineraryPdfGenerator
                         FareRow(c, markupLabel, markupAmount, booking.Fare.Currency);
                     }
 
-                    c.Item().PaddingTop(6).LineHorizontal(1).LineColor(Colors.Grey.Lighten2);
-
-                    c.Item().PaddingTop(6).Row(row =>
+                    if (options.ShowSellingFare)
                     {
-                        var totalLabel = options.AllowFareEditing ? "Selling Fare" : "Total Fare";
-                        var totalColor = options.AllowFareEditing ? Colors.Blue.Darken2 : Colors.Black;
+                        if (options.HasFareLinesAboveTotal(booking))
+                            c.Item().PaddingTop(6).LineHorizontal(1).LineColor(Colors.Grey.Lighten2);
 
-                        row.RelativeItem().Text(totalLabel).Bold().FontSize(12).FontColor(totalColor);
-                        row.ConstantItem(120).AlignRight()
-                            .Text($"{booking.Fare.Currency} {finalTotal:N2}")
-                            .Bold().FontSize(12).FontColor(totalColor);
-                    });
+                        c.Item().PaddingTop(6).Row(row =>
+                        {
+                            var totalLabel = options.AllowFareEditing ? "Selling Fare" : "Total Fare";
+                            var totalColor = options.AllowFareEditing ? Colors.Blue.Darken2 : Colors.Black;
+
+                            row.RelativeItem().Text(totalLabel).Bold().FontSize(12).FontColor(totalColor);
+                            row.ConstantItem(120).AlignRight()
+                                .Text($"{booking.Fare.Currency} {finalTotal:N2}")
+                                .Bold().FontSize(12).FontColor(totalColor);
+                        });
+                    }
                 });
         });
     }
