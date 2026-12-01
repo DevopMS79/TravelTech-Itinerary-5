@@ -16,9 +16,8 @@ public sealed class AirlineLogoService
     {
         _cacheFolder = Path.Combine(
             Environment.GetFolderPath(
-                Environment.SpecialFolder.LocalApplicationData),
-            "MSTech",
-            "TT5",
+                Environment.SpecialFolder.ApplicationData),
+            "TravelTech",
             "AirlineLogos");
 
         Directory.CreateDirectory(_cacheFolder);
