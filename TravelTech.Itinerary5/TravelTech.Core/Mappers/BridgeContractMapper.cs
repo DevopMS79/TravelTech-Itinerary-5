@@ -90,6 +90,8 @@ public static class BridgeContractMapper
                 {
                     MarketingAirline = segment.MarketingAirline,
 
+                    MarketingAirlineName = segment.MarketingAirlineName,
+
                     OperatingAirline = segment.OperatingAirline,
 
                     FlightNumber = segment.FlightNumber,

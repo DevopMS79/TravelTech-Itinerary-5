@@ -40,7 +40,7 @@
         }
 
         private void Refresh()
-        {
+        {                       
             // Now used from CustomToolbar, which is always visible - unlike the
             // old PNR-toolbar version, this can be clicked with no PNR on screen
             // at all, so BookingFile may be null.

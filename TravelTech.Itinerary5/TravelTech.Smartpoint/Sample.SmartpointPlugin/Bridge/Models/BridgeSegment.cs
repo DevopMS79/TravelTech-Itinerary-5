@@ -10,6 +10,8 @@ namespace TravelTech.Smartpoint.Bridge.Models
     {
         public string MarketingAirline { get; set; }
 
+        public string MarketingAirlineName { get; set; }
+
         public string OperatingAirline { get; set; }
 
         public string FlightNumber { get; set; }

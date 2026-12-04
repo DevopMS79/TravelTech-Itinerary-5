@@ -3,6 +3,7 @@ using System.IO;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Media.Imaging;
+using TravelTech.Core.Services;
 
 namespace TravelTech.UI.Services;
 
@@ -14,7 +15,11 @@ public static class AirlineLogoResolver
     // TravelTech.PDF (a plain library with no WPF dependency) can read
     // them as ordinary file paths - same pattern as the agency logo.
     private static readonly string TempLogoFolder =
-        Path.Combine(Path.GetTempPath(), "TravelTechAirlineLogos");
+        Path.Combine(
+            Environment.GetFolderPath(
+                Environment.SpecialFolder.ApplicationData),
+            "TravelTech",
+            "AirlineLogos");
 
     public static string? GetAirlineCode(string airline)
     {
@@ -68,6 +73,9 @@ public static class AirlineLogoResolver
     // already is.
     public static async Task<string?> GetLogoFilePathAsync(string airline)
     {
+        ApplicationLogger.Debug(
+            "Airline logo file resolution started.");
+
         string? code = GetAirlineCode(airline);
 
         if (string.IsNullOrWhiteSpace(code))
@@ -78,23 +86,46 @@ public static class AirlineLogoResolver
         var cachedPath = _logoService.GetLocalLogoPath(code);
 
         if (cachedPath != null)
+        {
+            ApplicationLogger.Debug(
+                "Airline logo resolved from runtime cache.");
+
             return cachedPath;
+        }
 
         // 2. Bundled installation logo - embedded WPF resource, not a
         // loose file. Extract it to a temp file so it has a real path.
         var extractedPath = TryExtractBundledLogoToTemp(code);
 
         if (extractedPath != null)
+        {
+            ApplicationLogger.Debug(
+                "Airline logo resolved from bundled resource.");
+
             return extractedPath;
+        }
 
         // 3. Online download - AirlineLogoService already writes this to
         // its own cache folder as a loose file; re-check that cache path
         // after downloading rather than duplicating the write logic here.
+        
+        ApplicationLogger.Debug(
+            "Airline logo online download started.");
+
         var downloaded = await _logoService.DownloadAndCacheLogoAsync(code);
 
-        return downloaded != null
-            ? _logoService.GetLocalLogoPath(code)
-            : null;
+        if (downloaded != null)
+        {
+            ApplicationLogger.Information(
+                "Airline logo downloaded and cached successfully.");
+
+            return _logoService.GetLocalLogoPath(code);
+        }
+
+        ApplicationLogger.Warning(
+            "Airline logo could not be resolved.");
+
+        return null;        
     }
 
     private static string? TryExtractBundledLogoToTemp(string code)

@@ -18,7 +18,10 @@ public partial class ItineraryPreviewWindow : Window
     private readonly BookingModel _booking;
 
     private static readonly string ItineraryFolder =
-        Path.Combine(Path.GetTempPath(), "TravelTechItinerary");
+        Path.Combine(
+            ApplicationFolderService.BasePath,
+            "Temp",
+            "Itinerary");
 
     public ItineraryPreviewWindow(BookingModel booking)
     {
@@ -223,6 +226,9 @@ public partial class ItineraryPreviewWindow : Window
     {
         try
         {
+            ApplicationLogger.Information(
+                "PDF itinerary preview generation started.");
+
             StatusText.Text = "Resolving airline logos...";
 
             var agency = SettingsFileService.Load().Agency;
@@ -280,9 +286,16 @@ public partial class ItineraryPreviewWindow : Window
             StatusText.Text = outputs.Count > 1
                 ? $"Itinerary opened for all {outputs.Count} passengers."
                 : "Itinerary opened in your default PDF viewer.";
+
+            ApplicationLogger.Information(
+                $"PDF itinerary preview completed. Output count: {generatedFiles.Count}. Template: {SelectedTemplateId}.");
         }
         catch (Exception ex)
         {
+            ApplicationLogger.Error(
+                "PDF itinerary preview generation failed.",
+                ex);
+
             StatusText.Text = "";
             MessageBox.Show(
                 "Could not generate itinerary: " + ex.Message,
@@ -296,6 +309,9 @@ public partial class ItineraryPreviewWindow : Window
     {
         try
         {
+            ApplicationLogger.Information(
+                "Word itinerary preview generation started.");
+
             StatusText.Text = "Resolving airline logos...";
 
             var agency = SettingsFileService.Load().Agency;
@@ -333,9 +349,15 @@ public partial class ItineraryPreviewWindow : Window
             StatusText.Text = outputs.Count > 1
                 ? $"Itinerary opened for all {outputs.Count} passengers."
                 : "Itinerary opened in your default Word viewer.";
+
+            ApplicationLogger.Information(
+                $"Word itinerary preview completed. Output count: {generatedFiles.Count}. Template: {SelectedTemplateId}.");
         }
         catch (Exception ex)
         {
+            ApplicationLogger.Error(
+                "Word itinerary preview generation failed.",
+                ex);
             StatusText.Text = "";
             MessageBox.Show(
                 "Could not generate itinerary: " + ex.Message,
@@ -363,15 +385,22 @@ public partial class ItineraryPreviewWindow : Window
 
             try
             {
+                ApplicationLogger.Information(
+                    "PDF save operation started.");
+
                 StatusText.Text = "Resolving airline logos...";
                 var logos = await ResolveAirlineLogosAsync(_booking);
 
                 var pdfBytes = GeneratePdfForSelectedTemplate(outputs[0].Booking, agency, BuildOptions(), logos);
                 File.WriteAllBytes(dialog.FileName, pdfBytes);
+                ApplicationLogger.Information(
+                    "PDF itinerary saved successfully.");
+
                 StatusText.Text = "Saved: " + dialog.FileName;
             }
             catch (Exception ex)
             {
+                ApplicationLogger.Error("PDF itinerary save failed.", ex);
                 StatusText.Text = "";
                 MessageBox.Show("Could not save PDF: " + ex.Message, "TravelTech",
                     MessageBoxButton.OK, MessageBoxImage.Warning);
@@ -388,6 +417,9 @@ public partial class ItineraryPreviewWindow : Window
 
         try
         {
+            ApplicationLogger.Information(
+                $"PDF batch save operation started. Output count: {outputs.Count}.");
+
             StatusText.Text = "Resolving airline logos...";
             var logos = await ResolveAirlineLogosAsync(_booking);
 
@@ -398,10 +430,15 @@ public partial class ItineraryPreviewWindow : Window
                 File.WriteAllBytes(Path.Combine(folderDialog.FolderName, fileName), pdfBytes);
             }
 
+            ApplicationLogger.Information(
+                $"PDF batch save completed successfully. Output count: {outputs.Count}.");
+
             StatusText.Text = $"Saved {outputs.Count} files to: {folderDialog.FolderName}";
         }
         catch (Exception ex)
         {
+            ApplicationLogger.Error("PDF batch save failed.", ex);
+
             StatusText.Text = "";
             MessageBox.Show("Could not save PDFs: " + ex.Message, "TravelTech",
                 MessageBoxButton.OK, MessageBoxImage.Warning);
@@ -426,15 +463,22 @@ public partial class ItineraryPreviewWindow : Window
 
             try
             {
+                ApplicationLogger.Information(
+                    "Word save operation started.");
+
                 StatusText.Text = "Resolving airline logos...";
                 var logos = await ResolveAirlineLogosAsync(_booking);
 
                 GenerateWordForSelectedTemplate(
                     dialog.FileName, outputs[0].Booking, agency, BuildOptions(), logos);
                 StatusText.Text = "Saved: " + dialog.FileName;
+
+                ApplicationLogger.Information(
+                    "Word itinerary saved successfully.");
             }
             catch (Exception ex)
             {
+                ApplicationLogger.Error("Word itinerary save failed.", ex);
                 StatusText.Text = "";
                 MessageBox.Show("Could not save Word document: " + ex.Message, "TravelTech",
                     MessageBoxButton.OK, MessageBoxImage.Warning);
@@ -450,6 +494,9 @@ public partial class ItineraryPreviewWindow : Window
 
         try
         {
+            ApplicationLogger.Information(
+                $"Word batch save operation started. Output count: {outputs.Count}.");
+
             StatusText.Text = "Resolving airline logos...";
             var logos = await ResolveAirlineLogosAsync(_booking);
 
@@ -460,10 +507,15 @@ public partial class ItineraryPreviewWindow : Window
                     Path.Combine(folderDialog.FolderName, fileName), booking, agency, BuildOptions(), logos);
             }
 
+            ApplicationLogger.Information(
+                $"Word batch save completed successfully. Output count: {outputs.Count}.");
+
             StatusText.Text = $"Saved {outputs.Count} files to: {folderDialog.FolderName}";
         }
         catch (Exception ex)
         {
+            ApplicationLogger.Error("Word batch save failed.", ex);
+
             StatusText.Text = "";
             MessageBox.Show("Could not save Word documents: " + ex.Message, "TravelTech",
                 MessageBoxButton.OK, MessageBoxImage.Warning);
@@ -496,6 +548,8 @@ public partial class ItineraryPreviewWindow : Window
 
         try
         {
+            ApplicationLogger.Information("Email send operation started.");
+
             StatusText.Text = "Preparing itinerary...";
 
             var agency = SettingsFileService.Load().Agency;
@@ -505,7 +559,7 @@ public partial class ItineraryPreviewWindow : Window
             Directory.CreateDirectory(ItineraryFolder);
 
             var attachmentPaths = new List<string>();
-
+                        
             foreach (var (label, booking) in outputs)
             {
                 var pdfBytes = GeneratePdfForSelectedTemplate(booking, agency, BuildOptions(), logos);
@@ -516,6 +570,9 @@ public partial class ItineraryPreviewWindow : Window
                 File.WriteAllBytes(filePath, pdfBytes);
                 attachmentPaths.Add(filePath);
             }
+
+            ApplicationLogger.Information(
+                $"Itinerary email attachments prepared. Attachment count: {attachmentPaths.Count}.");
 
             var subject = $"Your Itinerary - {_booking.PNR}";
 
@@ -528,6 +585,11 @@ public partial class ItineraryPreviewWindow : Window
             if (choiceWindow.Choice == SendEmailChoice.Outlook)
             {
                 var result = OutlookLauncher.Send(recipientEmail, subject, bodyText, attachmentPaths);
+
+                ApplicationLogger.Information(
+                    result.Success
+                        ? "Outlook email handoff completed."
+                        : "Outlook email handoff failed.");
 
                 StatusText.Text = result.Success
                     ? (result.AttachmentsIncluded
@@ -544,6 +606,20 @@ public partial class ItineraryPreviewWindow : Window
                 var result = await SmtpEmailSender.SendAsync(
                     emailSettings, recipientEmail, subject, bodyText, attachmentPaths);
 
+                ApplicationLogger.Information(
+                    result.Success
+                        ? "SMTP email sent successfully."
+                        : "SMTP email sending failed.");
+
+                if (!result.Success)
+                {
+                    ApplicationLogger.Warning(
+                        "SMTP email failure details: " +
+                        (emailSettings.IsConfigured
+                            ? "SMTP operation returned an unsuccessful result."
+                            : "SMTP settings are not configured."));
+                }
+
                 StatusText.Text = result.Success
                     ? "Email sent successfully to " + recipientEmail
                     : "Failed to send email: " + result.ErrorMessage +
@@ -552,6 +628,7 @@ public partial class ItineraryPreviewWindow : Window
         }
         catch (Exception ex)
         {
+            ApplicationLogger.Error("Email send operation failed.", ex);
             StatusText.Text = "";
             MessageBox.Show(
                 "Could not send itinerary: " + ex.Message,

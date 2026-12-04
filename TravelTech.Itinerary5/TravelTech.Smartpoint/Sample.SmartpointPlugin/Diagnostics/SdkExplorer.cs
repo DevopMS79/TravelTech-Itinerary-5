@@ -1,6 +1,7 @@
 ﻿using System;
 using System.IO;
 using System.Linq;
+using System.Diagnostics;
 using Travelport.TravelData.Cache;
 
 namespace TravelTech.Smartpoint.Diagnostics
@@ -10,8 +11,8 @@ namespace TravelTech.Smartpoint.Diagnostics
         private static readonly string LogFile =
             Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-                "TravelTechnology",
-                "Itinerary",
+                "TravelTech",
+                "Logs",
                 "SdkExplorer.log");
 
         public static void Run()
@@ -40,7 +41,14 @@ namespace TravelTech.Smartpoint.Diagnostics
             }
             catch (Exception ex)
             {
-                Log(ex.ToString());
+                try
+                {
+                    Log(ex.ToString());
+                }
+                catch
+                {
+                    // Diagnostic logging must not crash the application.
+                }
             }
         }
 

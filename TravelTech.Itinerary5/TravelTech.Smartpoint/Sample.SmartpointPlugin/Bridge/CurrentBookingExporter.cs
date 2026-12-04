@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Web.Script.Serialization;
@@ -35,9 +34,7 @@ namespace TravelTech.Smartpoint.Bridge
             File.WriteAllText(
                 file,
                 serializer.Serialize(document));
-
-            Debug.WriteLine("TT5 Bridge exported:");
-            Debug.WriteLine(file);
+            
         }
     }
 }

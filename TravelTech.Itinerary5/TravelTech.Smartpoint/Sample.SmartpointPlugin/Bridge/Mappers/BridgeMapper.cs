@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.Diagnostics;
 using System.Linq;
 using System.Text;
 using System.Windows;
@@ -163,10 +162,8 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
             {
                 hteLines = (ReadOnlyCollection<string>)bookingService.GetHteLines();
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                Debug.WriteLine($"HTE retrieval failed: {ex}");
-
                 hteLines = new ReadOnlyCollection<string>(
                     new List<string>());
             }
@@ -200,10 +197,8 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                         teLines = (ReadOnlyCollection<string>)
                             bookingService.GetTeLines(te.Command);
                     }
-                    catch (Exception ex)
+                    catch (Exception)
                     {
-                        Debug.WriteLine("FAILED EXECUTING " + te.Command);
-                        Debug.WriteLine(ex.ToString());
                         throw;
                     }
 
@@ -308,12 +303,7 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                         .Where(t => identity != null &&
                                     TicketIdentityResolver.Matches(identity, t.TicketNumber))
                         .ToList();
-
-                    Debug.WriteLine(
-                        "IDENTITY FOUND = " + (identity != null));
-
-                    Debug.WriteLine(
-                        "MATCH COUNT = " + matchingTickets.Count);
+                                        
 
                     // Backfill any coupon that conjunctionOwners (built from
                     // the real *TE text) knows about but that has no
@@ -617,11 +607,9 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
 
                     if (ticket == null)
                     {
-                        Debug.WriteLine("MATCH -> NULL");
                         continue;
                     }
-
-                    Debug.WriteLine("MATCH -> " + ticket.TicketNumber);
+                                        
 
                     ticket.OriginalIssue = detail.OriginalIssue;
                     ticket.ExchangedFor = detail.ExchangedFor;
@@ -641,9 +629,6 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
 
                         if (sdkTicket != null)
                         {
-                            Debug.WriteLine(
-                                $"SDK MERGE -> Ticket=[{ticket.TicketNumber}] Coupon={ticket.Coupon} Passenger=[{ticket.PassengerName}]");
-
                             ticket.TicketDetails = sdkTicket.TicketDetails;
                             ticket.Segment = sdkTicket.Segment;
                             ticket.ExchangeTickets = sdkTicket.ExchangeTickets;
@@ -688,15 +673,7 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                 else if (hteLookup.TryGetValue(hteKey, out var hteTicket) &&
                         !string.IsNullOrWhiteSpace(hteTicket))
                 {
-                    Debug.WriteLine(
-                        $"HTE MATCH SUCCESS => {hteKey} = {hteTicket}");
-
                     ticketNumber = hteTicket;
-                }
-                else
-                {
-                    Debug.WriteLine(
-                        $"HTE MATCH FAILED => {hteKey}");
                 }
 
                 var (splitFirstName, splitTitle) = SplitEmbeddedTitle(
@@ -755,14 +732,7 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
 
                     var teCouponLookup = HteCouponParser.Parse(teLines);
                     var teCouponDetails = HteCouponParser.ParseDetailed(teLines);
-
-                    bool isExchangeTicket = teCouponDetails.Any(d =>
-                        !string.IsNullOrWhiteSpace(d.ExchangedFor) ||
-                        !string.IsNullOrWhiteSpace(d.OriginalIssue));
-
-                    Debug.WriteLine(
-                        $"EXCHANGE TICKET = {isExchangeTicket}");
-
+                    
                     ApplyCouponStatuses(
                         new List<BridgeTicket> { ticket },
                         teCouponLookup,
@@ -869,16 +839,14 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
 
                         availabilityDestinationTerminal = availabilitySegment?.DestinationTerminal ?? "";
                     }
-                    catch (Exception ex)
+                    catch (Exception)
                     {
-                        Debug.WriteLine("Availability aircraft lookup failed: " + ex.Message);
+                        // Availability lookup is optional. Continue with reference/cache fallback.
                     }
                 }
                 else
                 {
-                    Debug.WriteLine(
-                        $"AVAILABILITY: skipping past-dated segment " +
-                        $"{segment.FlightNumber} ({segment.StartDateTime:yyyy-MM-dd})");
+                    // Skip availability lookup for past-dated segments.
                 }
 
 
@@ -888,6 +856,7 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                         SegmentNumber = segment.SegmentNumber,
 
                         MarketingAirline = segment.Carrier.ToString(),
+                        MarketingAirlineName = references.GetCarrierName(segment.Carrier?.Code) ?? "",
                         OperatingAirline = segment.Carrier.ToString(),
                         FlightNumber = segment.FlightNumber.ToString(),
 
@@ -1085,16 +1054,12 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                     if (match != null)
                     {
                         ticket.SeatNumber = match.SeatNumber;
-
-                        Debug.WriteLine(
-                            $"SD SEAT OVERLAY: Ticket={ticket.TicketNumber} " +
-                            $"Coupon={ticket.Coupon} -> Seat={match.SeatNumber}");
                     }
                 }
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                Debug.WriteLine($"SD retrieval failed: {ex}");
+                // Seat assignment lookup is optional.
             }
 
             // --------------------------------------------------------
@@ -1394,33 +1359,16 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
             // Only one candidate - no ambiguity, no need to consult the
             // conjunction owner map.
             if (candidates.Count == 1)
-                return candidates[0];
-
-            Debug.WriteLine("===== SDK CANDIDATES =====");
-
-            foreach (var c in candidates)
-            {
-                Debug.WriteLine(
-                    $"{c.TicketNumber} | " +
-                    $"{c.Coupon} | " +
-                    $"{c.Segment?.CarrierCode} | " +
-                    $"{c.Segment?.FlightNumber} | " +
-                    $"{c.Segment?.OriginAirport}-{c.Segment?.DestinationAirport}");
-            }
-
-            Debug.WriteLine("==========================");
+                return candidates[0];            
 
             string targetTicketNumber =
                 TicketIdentityResolver.NormalizeTicket(targetTicket.TicketNumber);
 
-            Debug.WriteLine(
-                $"DISAMBIGUATE: target={targetTicketNumber} coupon={targetTicket.Coupon} candidates={candidates.Count}");
-
+            
             foreach (var candidate in candidates)
             {
                 if (candidate.Segment == null)
-                {
-                    Debug.WriteLine("  candidate has NULL Segment - skipping");
+                {                    
                     continue;
                 }
 
@@ -1431,11 +1379,7 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                     candidate.Segment.OriginAirport,
                     candidate.Segment.DestinationAirport,
                     candidate.Coupon);
-
-                Debug.WriteLine(
-                    $"  candidate {candidate.Segment.CarrierCode}{candidate.Segment.FlightNumber} " +
-                    $"{candidate.Segment.OriginAirport}-{candidate.Segment.DestinationAirport} " +
-                    $"-> owner={(owner == null ? "NULL" : owner.TicketNumber)}");
+                                
 
                 if (owner == null)
                     continue;
@@ -1444,13 +1388,11 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                         TicketIdentityResolver.NormalizeTicket(owner.TicketNumber),
                         targetTicketNumber,
                         StringComparison.OrdinalIgnoreCase))
-                {
-                    Debug.WriteLine("  -> MATCHED");
+                {                    
                     return candidate;
                 }
             }
-
-            Debug.WriteLine("  -> NO MATCH, falling back to candidates[0]");
+                        
 
             // Fallback: couldn't confidently disambiguate. Return the first
             // candidate rather than nothing, so the itinerary still shows
