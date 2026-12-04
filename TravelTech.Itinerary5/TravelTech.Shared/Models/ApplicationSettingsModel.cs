@@ -15,4 +15,6 @@ public class ApplicationSettingsModel
     public PdfSettingsModel Pdf { get; set; } = new();
     public TemplateSettingsModel Template { get; set; } = new();
     public LicensingSettingsModel License { get; set; } = new();
+
+    public bool EnableDiagnosticLogging { get; set; } = false;
 }

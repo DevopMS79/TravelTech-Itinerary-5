@@ -33,7 +33,25 @@ public partial class BookingWorkspaceView : UserControl
 
     private void LoadBooking(string? pnr = null)
     {
+        ApplicationLogger.Information(
+            "Booking workspace load started.");
+
         var booking = _provider.GetBooking(pnr ?? "");
+
+        if (booking == null)
+        {
+            ApplicationLogger.Warning(
+                "Booking workspace load returned no booking.");
+
+            MessageBox.Show(
+                string.IsNullOrWhiteSpace(pnr)
+                    ? "No booking has been loaded from Smartpoint yet. Open a PNR in Smartpoint and click the TT5 button, then try again."
+                    : $"PNR {pnr} not found.");
+            return;
+        }
+
+        ApplicationLogger.Information(
+            "Booking workspace booking retrieved successfully.");
 
         if (booking == null)
         {
@@ -91,9 +109,19 @@ public partial class BookingWorkspaceView : UserControl
             PassengersPanel.Children.Add(card);
         }
 
+        ApplicationLogger.Information(
+            "Journey construction started.");
+
         var journeyEngine = new JourneyEngine();
 
         var journeys = journeyEngine.BuildJourneys(booking);
+
+        var journeyCount = journeys.Count();
+        var segmentCount = journeys.Sum(
+            journey => journey.Segments.Count());
+
+        ApplicationLogger.Information(
+            $"Journey construction completed. Journey count: {journeyCount}. Flight segment count: {segmentCount}.");
 
 
         foreach (var journey in journeys)
@@ -113,6 +141,9 @@ public partial class BookingWorkspaceView : UserControl
 
                     FlightsPanel.Children.Add(layoverControl);
                 }
+
+                ApplicationLogger.Information(
+                    $"Marketing airline name from segment: {segment.MarketingAirlineName}");
 
                 var flightCard = new FlightSegmentControl();
 
@@ -136,6 +167,18 @@ public partial class BookingWorkspaceView : UserControl
             }
         }
 
+        var flightCardCount =
+            FlightsPanel.Children.OfType<FlightSegmentControl>().Count();
+
+        var connectionControlCount =
+            FlightsPanel.Children.OfType<LayoverControl>().Count();
+
+        ApplicationLogger.Information(
+            $"Flight timeline rendering completed. " +
+            $"Flight cards: {flightCardCount}. " +
+            $"Layover/stopover controls: {connectionControlCount}. " +
+            $"Total controls: {FlightsPanel.Children.Count}.");
+
         var fareSettings = TravelTech.Core.Services.SettingsFileService.Load().Fare;
 
         // Hide the whole box when Show Fare is off, or when every line
@@ -151,6 +194,9 @@ public partial class BookingWorkspaceView : UserControl
             fareSettings.ShowFare && hasVisibleFareLine
                 ? Visibility.Visible
                 : Visibility.Collapsed;
+
+        ApplicationLogger.Information(
+            $"Fare summary visibility evaluated. ShowFare: {fareSettings.ShowFare}. Visible: {FareSummaryGroupBox.Visibility == Visibility.Visible}.");
 
         BaseFareText.Text =
             $"Base Fare : {booking.Fare.Currency} {booking.Fare.BaseFare:N3}";
@@ -234,6 +280,18 @@ public partial class BookingWorkspaceView : UserControl
 
         AncillaryGrid.ItemsSource =
             booking.Emds;
+
+        ApplicationLogger.Information(
+            $"Booking screen data rendered. " +
+            $"Passengers: {PassengersPanel.Children.Count}. " +
+            $"Tickets: {TicketsGrid.Items.Count}. " +
+            $"Remarks: {RemarksGrid.Items.Count}. " +
+            $"Contacts: {ContactsGrid.Items.Count}. " +
+            $"Services: {ServicesGrid.Items.Count}. " +
+            $"Ancillary items: {AncillaryGrid.Items.Count}.");
+
+        ApplicationLogger.Information(
+            "Booking workspace rendering completed successfully.");
     }
 
     private static string GetBookingStatus(TravelTech.Shared.Models.BookingModel booking) =>

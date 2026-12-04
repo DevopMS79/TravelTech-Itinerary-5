@@ -30,6 +30,9 @@ public partial class GeneralSettingsView : UserControl
     {
         var settings = SettingsFileService.Load();
 
+        EnableDiagnosticLoggingCheckBox.IsChecked =
+            settings.EnableDiagnosticLogging;
+
         AgencyNameTextBox.Text =
             settings.Agency.AgencyName;
 
@@ -46,9 +49,9 @@ public partial class GeneralSettingsView : UserControl
 
         switch (settings.Agency.LogoAlignment)
         {
-            case LogoAlignment.Center:
-                LogoAlignCenterRadio.IsChecked = true;
-                break;
+            //case LogoAlignment.Center:
+                //LogoAlignCenterRadio.IsChecked = true;
+                //break;
             case LogoAlignment.Right:
                 LogoAlignRightRadio.IsChecked = true;
                 break;
@@ -104,7 +107,12 @@ public partial class GeneralSettingsView : UserControl
             var extension = Path.GetExtension(dialog.FileName);
             var storedPath = Path.Combine(LogoStorageFolder, "agency-logo" + extension);
 
+            ApplicationLogger.Debug("Agency logo copy started.");
+
             File.Copy(dialog.FileName, storedPath, overwrite: true);
+
+            ApplicationLogger.Information(
+                "Agency logo copied successfully.");
 
             LoadLogoPreview(storedPath);
 
@@ -161,9 +169,15 @@ public partial class GeneralSettingsView : UserControl
         }
 
         settings.Agency.LogoAlignment =
-            LogoAlignCenterRadio.IsChecked == true ? LogoAlignment.Center :
+            //LogoAlignCenterRadio.IsChecked == true ? LogoAlignment.Center :
             LogoAlignRightRadio.IsChecked == true ? LogoAlignment.Right :
             LogoAlignment.Left;
+
+        settings.EnableDiagnosticLogging =
+            EnableDiagnosticLoggingCheckBox.IsChecked == true;
+
+        ApplicationLogger.SetDiagnosticLogging(
+            settings.EnableDiagnosticLogging);
 
         SettingsFileService.Save(settings);
 

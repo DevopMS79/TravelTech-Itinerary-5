@@ -19,16 +19,30 @@ public partial class App : Application
 
         ApplicationFolderService.Initialize();
 
+        ApplicationLogger.Initialize(
+            enableDiagnosticLogging: SettingsFileService.Load().EnableDiagnosticLogging);
+
+        // Register global exception handlers
+        this.DispatcherUnhandledException += App_DispatcherUnhandledException;
+        AppDomain.CurrentDomain.UnhandledException += CurrentDomain_UnhandledException;
+        TaskScheduler.UnobservedTaskException += TaskScheduler_UnobservedTaskException;
+
         string databasePath =
             Path.Combine(
                 ApplicationFolderService.BasePath,
                 "Data",
                 "Reference.db");
 
+        ApplicationLogger.Information(
+            "Reference database initialization started.");
+
         var repository =
             new AirlineRepository(databasePath);
 
         repository.Initialize();
+
+        ApplicationLogger.Information(
+            "Reference database initialized successfully.");
 
         StartBridgeWatcher();
     }
@@ -73,7 +87,40 @@ public partial class App : Application
 
     protected override void OnExit(ExitEventArgs e)
     {
+        ApplicationLogger.Information(
+            "TT5 application shutting down.");
+
         _bridgeWatcher?.Dispose();
+
+        ApplicationLogger.Close();
+
         base.OnExit(e);
+    }
+
+    private void App_DispatcherUnhandledException(
+    object sender,
+    System.Windows.Threading.DispatcherUnhandledExceptionEventArgs e)
+    {
+        ApplicationLogger.Error(
+            "Unhandled WPF UI exception.",
+            e.Exception);
+    }
+
+    private void CurrentDomain_UnhandledException(
+        object sender,
+        UnhandledExceptionEventArgs e)
+    {
+        ApplicationLogger.Error(
+            "Unhandled application exception.",
+            e.ExceptionObject as Exception);
+    }
+
+    private void TaskScheduler_UnobservedTaskException(
+        object? sender,
+        UnobservedTaskExceptionEventArgs e)
+    {
+        ApplicationLogger.Error(
+            "Unobserved background task exception.",
+            e.Exception);
     }
 }

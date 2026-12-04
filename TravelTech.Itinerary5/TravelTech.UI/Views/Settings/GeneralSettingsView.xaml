@@ -4,78 +4,93 @@
 
     <Grid Margin="20">
 
-        <StackPanel Width="500">
+        <ScrollViewer VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled">
 
-            <TextBlock Text="General Settings"
+            <StackPanel Width="500">
+
+                <TextBlock Text="General Settings"
                        FontSize="24"
                        FontWeight="Bold"
                        Margin="0,0,0,20"/>
 
-            <TextBlock Text="Agency Name"/>
-            <TextBox x:Name="AgencyNameTextBox"
+                <TextBlock Text="Agency Name"/>
+                <TextBox x:Name="AgencyNameTextBox"
                      Height="35"
                      Margin="0,5,0,15"/>
 
-            <TextBlock Text="Address"/>
-            <TextBox x:Name="AddressTextBox"
+                <TextBlock Text="Address"/>
+                <TextBox x:Name="AddressTextBox"
                      Height="35"
                      Margin="0,5,0,15"/>
 
-            <TextBlock Text="Phone"/>
-            <TextBox x:Name="PhoneTextBox"
+                <TextBlock Text="Phone"/>
+                <TextBox x:Name="PhoneTextBox"
                      Height="35"
                      Margin="0,5,0,15"/>
 
-            <TextBlock Text="Email"/>
-            <TextBox x:Name="EmailTextBox"
+                <TextBlock Text="Email"/>
+                <TextBox x:Name="EmailTextBox"
                      Height="35"
                      Margin="0,5,0,15"/>
 
-            <TextBlock Text="Agency Logo"/>
-            <StackPanel Orientation="Horizontal" Margin="0,5,0,10">
-                <Border Width="120" Height="60"
+                <TextBlock Text="Agency Logo"/>
+                <StackPanel Orientation="Horizontal" Margin="0,5,0,10">
+                    <Border Width="120" Height="60"
                         BorderBrush="#CCCCCC" BorderThickness="1"
                         Background="#F9F9F9">
-                    <Image x:Name="LogoPreviewImage"
+                        <Image x:Name="LogoPreviewImage"
                            Stretch="Uniform"
                            Margin="4"/>
-                </Border>
-                <Button x:Name="LogoBrowseButton"
+                    </Border>
+                    <Button x:Name="LogoBrowseButton"
                         Content="Choose Logo..."
                         Width="120" Height="35"
                         Margin="10,0,0,0"
                         VerticalAlignment="Center"
                         Click="LogoBrowseButton_Click"/>
-                <Button x:Name="LogoRemoveButton"
+                    <Button x:Name="LogoRemoveButton"
                         Content="Remove"
                         Width="80" Height="35"
                         Margin="10,0,0,0"
                         VerticalAlignment="Center"
                         Click="LogoRemoveButton_Click"/>
-            </StackPanel>
+                </StackPanel>
 
-            <TextBlock Text="Logo Alignment" Margin="0,10,0,0"/>
-            <StackPanel Orientation="Horizontal" Margin="0,5,0,15">
-                <RadioButton x:Name="LogoAlignLeftRadio"
+                <TextBlock Text="Logo Alignment" Margin="0,10,0,0"/>
+                <StackPanel Orientation="Horizontal" Margin="0,5,0,15">
+                    <RadioButton x:Name="LogoAlignLeftRadio"
                              GroupName="LogoAlignment"
                              Content="Left"
                              Margin="0,0,20,0"/>
-                <RadioButton x:Name="LogoAlignCenterRadio"
+                    <!--<RadioButton x:Name="LogoAlignCenterRadio"
                              GroupName="LogoAlignment"
                              Content="Center"
-                             Margin="0,0,20,0"/>
-                <RadioButton x:Name="LogoAlignRightRadio"
+                             Margin="0,0,20,0"
+                             IsEnabled="False"/>-->
+                    <RadioButton x:Name="LogoAlignRightRadio"
                              GroupName="LogoAlignment"
                              Content="Right"/>
-            </StackPanel>
+                </StackPanel>
 
-            <Button Content="Save Settings"
+                <Separator Margin="0,10,0,15"/>
+
+                <TextBlock Text="Diagnostics"
+                       FontSize="16"
+                       FontWeight="SemiBold"
+                       Margin="0,0,0,8"/>
+
+                <CheckBox x:Name="EnableDiagnosticLoggingCheckBox"
+                      Content="Enable Diagnostic Logging"
+                      ToolTip="Records detailed application activity to help troubleshoot issues."
+                      Margin="0,0,0,15"/>
+
+                <Button Content="Save Settings"
                     Width="150"
                     Height="40"
                     Click="SaveButton_Click"/>
 
-        </StackPanel>
-
+            </StackPanel>
+        </ScrollViewer>
     </Grid>
-
-</UserControl>  
+</UserControl>

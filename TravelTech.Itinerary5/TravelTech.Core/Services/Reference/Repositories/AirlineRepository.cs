@@ -1,5 +1,6 @@
 ﻿using Microsoft.Data.Sqlite;
 using TravelTech.Shared.Models.Reference;
+using TravelTech.Core.Services;
 
 
 namespace TravelTech.Core.Services.Reference.Repositories;
@@ -15,19 +16,35 @@ public sealed class AirlineRepository
 
     public void Initialize()
     {
-        Directory.CreateDirectory(
-            Path.GetDirectoryName(_databasePath)!);
+        ApplicationLogger.Information(
+            "Reference database initialization started.");
 
-        using var connection =
-            new SqliteConnection($"Data Source={_databasePath}");
+        try
+        {
+            Directory.CreateDirectory(
+                Path.GetDirectoryName(_databasePath)!);
 
-        connection.Open();
+            using var connection =
+                new SqliteConnection($"Data Source={_databasePath}");
 
-        CreateAirlinesTable(connection);
-        CreateAirportsTable(connection);
-        CreateCountriesTable(connection);
-        CreateAircraftTable(connection);
-        SeedTestData(connection);
+            connection.Open();
+
+            CreateAirlinesTable(connection);
+            CreateAirportsTable(connection);
+            CreateCountriesTable(connection);
+            CreateAircraftTable(connection);
+            SeedTestData(connection);
+
+            ApplicationLogger.Information(
+                "Reference database initialized successfully.");
+        }
+        catch (Exception ex)
+        {
+            ApplicationLogger.Error(
+                "Reference database initialization failed.", ex);
+
+            throw;
+        }
     }
 
     private static void CreateAirlinesTable(SqliteConnection connection)
@@ -139,17 +156,22 @@ public sealed class AirlineRepository
 
     public List<AirlineReferenceModel> GetAirlines()
     {
-        var airlines = new List<AirlineReferenceModel>();
+        ApplicationLogger.Debug(
+            "Airline reference list retrieval started.");
 
-        using var connection =
-            new SqliteConnection($"Data Source={_databasePath}");
+        try
+        {
+            var airlines = new List<AirlineReferenceModel>();
 
-        connection.Open();
+            using var connection =
+                new SqliteConnection($"Data Source={_databasePath}");
 
-        using var command = connection.CreateCommand();
+            connection.Open();
 
-        command.CommandText =
-        """
+            using var command = connection.CreateCommand();
+
+            command.CommandText =
+            """
         SELECT
             Code,
             Name,
@@ -159,46 +181,72 @@ public sealed class AirlineRepository
         ORDER BY Code;
         """;
 
-        using var reader = command.ExecuteReader();
+            using var reader = command.ExecuteReader();
 
-        while (reader.Read())
-        {
-            airlines.Add(
-                new AirlineReferenceModel
-                {
-                    Code = reader.GetString(0),
-                    Name = reader.GetString(1),
-                    ICAO = reader.IsDBNull(2) ? "" : reader.GetString(2),
-                    Country = reader.IsDBNull(3) ? "" : reader.GetString(3)
-                });
+            while (reader.Read())
+            {
+                airlines.Add(
+                    new AirlineReferenceModel
+                    {
+                        Code = reader.GetString(0),
+                        Name = reader.GetString(1),
+                        ICAO = reader.IsDBNull(2) ? "" : reader.GetString(2),
+                        Country = reader.IsDBNull(3) ? "" : reader.GetString(3)
+                    });
+            }
+
+            ApplicationLogger.Information(
+                $"Airline reference list retrieved. Count: {airlines.Count}.");
+
+            return airlines;
         }
+        catch (Exception ex)
+        {
+            ApplicationLogger.Error(
+                "Airline reference list retrieval failed.", ex);
 
-        return airlines;
+            throw;
+        }
     }
 
     public string GetAirlineName(string code)
     {
-        using var connection =
-            new SqliteConnection($"Data Source={_databasePath}");
+        ApplicationLogger.Debug(
+            "Airline name lookup started.");
 
-        connection.Open();
+        try
+        {
+            using var connection =
+                new SqliteConnection($"Data Source={_databasePath}");
 
-        using var command = connection.CreateCommand();
+            connection.Open();
 
-        command.CommandText =
-        """
-        SELECT Name
-        FROM Airlines
-        WHERE Code = $Code;
-        """;
+            using var command = connection.CreateCommand();
 
-        command.Parameters.AddWithValue("$Code", code);
+            command.CommandText =
+            """
+            SELECT Name
+            FROM Airlines
+            WHERE Code = $Code;
+            """;
 
-        var result = command.ExecuteScalar();
+            command.Parameters.AddWithValue("$Code", code);
 
-        if (result == null)
-            return code;
+            var result = command.ExecuteScalar();
 
-        return result.ToString()!;
+            var airlineName = result?.ToString() ?? code;
+
+            ApplicationLogger.Debug(
+                $"Airline name lookup completed. Found: {result != null}.");
+
+            return airlineName;
+        }
+        catch (Exception ex)
+        {
+            ApplicationLogger.Error(
+                "Airline name lookup failed.", ex);
+
+            throw;
+        }
     }
 }

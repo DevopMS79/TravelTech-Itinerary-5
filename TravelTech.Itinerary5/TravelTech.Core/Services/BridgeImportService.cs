@@ -18,6 +18,7 @@ public class BridgeImportService
             "Bridge",
             "CurrentBooking.json");
 
+
     public BookingContract? Load()
     {
         if (!File.Exists(BridgeFile))
@@ -27,10 +28,14 @@ public class BridgeImportService
         {
             string json = File.ReadAllText(BridgeFile);
 
+            ApplicationLogger.Debug(
+                "Bridge booking JSON file read successfully.");
+
             var options = new JsonSerializerOptions
             {
                 PropertyNameCaseInsensitive = true
             };
+
             // Add converters that tolerate empty/invalid date strings and common formats
             options.Converters.Add(new NullableDateTimeConverter());
             options.Converters.Add(new DateTimeConverter());
@@ -38,23 +43,33 @@ public class BridgeImportService
             var document = JsonSerializer.Deserialize<BridgeDocument>(json, options);
 
             if (document == null)
-                return null;
+            {
+                ApplicationLogger.Warning(
+                    "Bridge booking JSON deserialized to an empty document.");
 
-            return BridgeContractMapper.Map(document);
+                return null;
+            }
+
+            var booking = BridgeContractMapper.Map(document);
+
+            ApplicationLogger.Information(
+                "Bridge booking imported and mapped successfully.");
+
+            return booking;
         }
         catch (JsonException ex)
         {
-            System.Diagnostics.Debug.WriteLine(
-                "TT5 Bridge JSON ERROR:");
-            System.Diagnostics.Debug.WriteLine(ex.ToString());
+            ApplicationLogger.Error(
+                "Bridge import failed because the booking JSON is invalid.",
+                ex);
 
             return null;
         }
         catch (IOException ex)
         {
-            System.Diagnostics.Debug.WriteLine(
-                "TT5 Bridge IO ERROR:");
-            System.Diagnostics.Debug.WriteLine(ex.ToString());
+            ApplicationLogger.Error(
+                "Bridge import failed because of a file access error.",
+                ex);
 
             return null;
         }

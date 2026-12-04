@@ -1,4 +1,5 @@
-﻿using System.IO;
+﻿using System;
+using System.IO;
 using System.Text.Json;
 using TravelTech.Shared.Models;
 
@@ -21,17 +22,53 @@ public static class SettingsFileService
                 WriteIndented = true
             });
 
+        ApplicationLogger.Debug("Application settings save started.");
+
         File.WriteAllText(SettingsFile, json);
+
+        ApplicationLogger.Information(
+            "Application settings saved successfully.");
     }
 
     public static ApplicationSettingsModel Load()
     {
-        if (!File.Exists(SettingsFile))
-            return new ApplicationSettingsModel();
+        ApplicationLogger.Debug("Application settings load started.");
 
-        string json = File.ReadAllText(SettingsFile);
+        try
+        {
+            if (!File.Exists(SettingsFile))
+            {
+                ApplicationLogger.Warning(
+                    "Application settings file not found. Using default settings.");
 
-        return JsonSerializer.Deserialize<ApplicationSettingsModel>(json)
-               ?? new ApplicationSettingsModel();
+                return new ApplicationSettingsModel();
+            }
+
+            string json = File.ReadAllText(SettingsFile);
+
+            var settings =
+                JsonSerializer.Deserialize<ApplicationSettingsModel>(json);
+
+            if (settings == null)
+            {
+                ApplicationLogger.Warning(
+                    "Application settings deserialization returned empty. Using default settings.");
+
+                return new ApplicationSettingsModel();
+            }
+
+            ApplicationLogger.Information(
+                "Application settings loaded successfully.");
+
+            return settings;
+        }
+        catch (Exception ex)
+        {
+            ApplicationLogger.Error(
+                "Application settings load failed.",
+                ex);
+
+            throw;
+        }
     }
 }

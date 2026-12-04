@@ -1,4 +1,6 @@
 ﻿using System.IO;
+using System;
+using TravelTech.Core.Services;
 using TravelTech.Core.Services.Reference.Repositories;
 
 namespace TravelTech.Core.Services.Reference;
@@ -24,8 +26,26 @@ public sealed class ReferenceEngine
         if (string.IsNullOrWhiteSpace(code))
             return "";
 
-        return _airlineRepository.GetAirlineName(
-            code.Trim().ToUpper());
+        ApplicationLogger.Debug(
+            "Reference engine airline lookup started.");
+
+        try
+        {
+            var airlineName = _airlineRepository.GetAirlineName(
+                code.Trim().ToUpper());
+
+            ApplicationLogger.Debug(
+                "Reference engine airline lookup completed.");
+
+            return airlineName;
+        }
+        catch (Exception ex)
+        {
+            ApplicationLogger.Error(
+                "Reference engine airline lookup failed.", ex);
+
+            throw;
+        }
     }
 }
 
