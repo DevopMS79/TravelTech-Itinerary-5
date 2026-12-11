@@ -3,8 +3,8 @@
   <Package
       xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui"
       Name="TravelTech Itinerary 5"
-      Manufacturer="TravelTech"
-      Version="1.0.0.0"
+      Manufacturer="MSTech Solutions"
+      Version="1.9.0.0"
       UpgradeCode="54242DD1-5675-4046-9BF9-DCB80FDF48AE"
       Scope="perMachine">
 
@@ -14,6 +14,9 @@
     <Property Id="WIXUI_EXITDIALOGOPTIONALTEXT" Value="TravelTech Itinerary 5 has been installed successfully.&#10;&#10;The Smartpoint TT5 plugin has been configured. Restart Galileo Desktop / Smartpoint to see the TT5 button." />
 
     <MediaTemplate EmbedCab="yes" />
+
+    <!-- Text shown on the "I accept" page. Must be an .rtf file. -->
+    <WixVariable Id="WixUILicenseRtf" Value="License.rtf" />
 
     <ui:WixUI Id="WixUI_InstallDir" InstallDirectory="INSTALLFOLDER" />
 
@@ -53,6 +56,7 @@
       <ComponentGroupRef Id="InstallerActionsComponents" />
       <ComponentGroupRef Id="Shortcuts" />
       <ComponentRef Id="TT5ActiveSetup" />
+      <ComponentRef Id="TT5InstallPath" />
     </Feature>
 
     <StandardDirectory Id="ProgramFiles6432Folder">
@@ -119,6 +123,22 @@
           Name="IsInstalled"
           Type="integer"
           Value="1" />
+    </Component>
+  </Fragment>
+
+  <!-- Lets the Smartpoint plug-in find the installed TT5 application. -->
+  <Fragment>
+    <Component Id="TT5InstallPath"
+               Directory="AppFolder"
+               Guid="3D8A5B12-7C4E-4F96-A1B0-52E9C6D84F07">
+
+      <RegistryValue
+          Root="HKLM"
+          Key="SOFTWARE\TravelTech\Itinerary5"
+          Name="InstallPath"
+          Type="string"
+          Value="[AppFolder]"
+          KeyPath="yes" />
     </Component>
   </Fragment>
 

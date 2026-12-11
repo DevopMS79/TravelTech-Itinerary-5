@@ -22,10 +22,43 @@
     {
         private readonly BookingService _bookingService = new BookingService();
 
-        // Development path: the Debug build of TravelTech.UI.
-        // Change this if the solution lives somewhere else.
-        private const string TravelTechUiExePath =
+        // Development path: the Debug build of TravelTech.UI. Only used when
+        // TT5 has not been installed with the installer.
+        private const string DevUiExePath =
             @"C:\Projects\MSTech\TravelTech-Itinerary-5\TravelTech.Itinerary5\TravelTech.UI\bin\Debug\net8.0-windows\Traveltech Itinerary V5.exe";
+
+        private const string UiExeName = "Traveltech Itinerary V5.exe";
+
+        // The installer writes HKLM\SOFTWARE\TravelTech\Itinerary5\InstallPath.
+        // Smartpoint may run as a 32-bit process, so the 64-bit registry
+        // view is requested explicitly.
+        private static string ResolveTravelTechUiExePath()
+        {
+            try
+            {
+                using (var baseKey = Microsoft.Win32.RegistryKey.OpenBaseKey(
+                    Microsoft.Win32.RegistryHive.LocalMachine,
+                    Microsoft.Win32.RegistryView.Registry64))
+                using (var key = baseKey.OpenSubKey(@"SOFTWARE\TravelTech\Itinerary5"))
+                {
+                    var installPath = key?.GetValue("InstallPath") as string;
+
+                    if (!string.IsNullOrWhiteSpace(installPath))
+                    {
+                        var installed = Path.Combine(installPath, UiExeName);
+
+                        if (File.Exists(installed))
+                            return installed;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine("TT5: install path lookup failed - " + ex.Message);
+            }
+
+            return DevUiExePath;
+        }
 
         private const string ProcessName = "Traveltech Itinerary V5";
 
@@ -80,14 +113,16 @@
                     return;
                 }
 
-                if (!File.Exists(TravelTechUiExePath))
+                var uiExePath = ResolveTravelTechUiExePath();
+
+                if (!File.Exists(uiExePath))
                 {
                     Debug.WriteLine(
-                        $"TT5: TravelTech.UI.exe not found at {TravelTechUiExePath}");
+                        $"TT5: TravelTech.UI.exe not found at {uiExePath}");
                     return;
                 }
 
-                Process.Start(TravelTechUiExePath);
+                Process.Start(uiExePath);
             }
             catch (Exception ex)
             {
