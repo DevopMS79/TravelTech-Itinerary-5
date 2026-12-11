@@ -175,7 +175,9 @@
     <Resource Include="images\tt5icon.png" />
   </ItemGroup>
   <ItemGroup>
-    <Resource Include="images\tt5icon2.png" />
+  <Resource Include="images\tt5icon2.png" />
+  <Resource Include="images\tt5icon_emboss_dark.png" />
+  <Resource Include="images\tt5icon_emboss_white.png" />
   </ItemGroup>
   <ItemGroup>
     <Resource Include="images\TT5Dashboard.jpg" />

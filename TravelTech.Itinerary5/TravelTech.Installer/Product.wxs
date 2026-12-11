@@ -8,6 +8,10 @@
       UpgradeCode="54242DD1-5675-4046-9BF9-DCB80FDF48AE"
       Scope="perMachine">
 
+    <!-- Icon used by the shortcuts and by Programs and Features -->
+    <Icon Id="TT5Icon.ico" SourceFile="TT5.ico" />
+    <Property Id="ARPPRODUCTICON" Value="TT5Icon.ico" />
+
     <MajorUpgrade
         DowngradeErrorMessage="A newer version of [ProductName] is already installed." />
 
@@ -68,6 +72,8 @@
         <Directory Id="TravelTechnologyItineraryFolder" Name="TravelTechnology Itinerary" />
       </Directory>
     </StandardDirectory>
+
+    <StandardDirectory Id="DesktopFolder" />
 
     <StandardDirectory Id="ProgramMenuFolder">
       <Directory Id="ApplicationProgramsFolder" Name="TravelTech Itinerary 5" />
@@ -152,13 +158,33 @@
                   Name="TravelTech Itinerary 5"
                   Description="Open TravelTech Itinerary 5"
                   Target="[AppFolder]Traveltech Itinerary V5.exe"
-                  WorkingDirectory="AppFolder" />
+                  WorkingDirectory="AppFolder"
+                  Icon="TT5Icon.ico" />
 
         <RemoveFolder Id="RemoveApplicationProgramsFolder" On="uninstall" />
 
         <RegistryValue Root="HKCU"
                        Key="Software\TravelTech\Itinerary5"
                        Name="installed"
+                       Type="integer"
+                       Value="1"
+                       KeyPath="yes" />
+      </Component>
+
+      <Component Id="DesktopShortcutComponent"
+                 Directory="DesktopFolder"
+                 Guid="D2B96DBD-FB11-4D06-B145-C438B997763F">
+
+        <Shortcut Id="ItineraryDesktopShortcut"
+                  Name="TravelTech Itinerary 5"
+                  Description="Open TravelTech Itinerary 5"
+                  Target="[AppFolder]Traveltech Itinerary V5.exe"
+                  WorkingDirectory="AppFolder"
+                  Icon="TT5Icon.ico" />
+
+        <RegistryValue Root="HKCU"
+                       Key="Software\TravelTech\Itinerary5"
+                       Name="desktopShortcut"
                        Type="integer"
                        Value="1"
                        KeyPath="yes" />

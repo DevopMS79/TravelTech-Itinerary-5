@@ -18,7 +18,7 @@
         <ControlTemplate TargetType="{x:Type controls:SmartCustomToolbarButton}">
             
                 <Image x:Name="ButtonIcon"
-                       Source="pack://application:,,,/Sample.SmartpointPlugin;component/images/tt5icon2.png"
+                       Source="pack://application:,,,/Sample.SmartpointPlugin;component/images/tt5icon_emboss_dark.png"
                        Width="40"
                        Height="35"                        
                        Stretch="UniformToFill"
