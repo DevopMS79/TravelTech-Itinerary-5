@@ -10,10 +10,7 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
 
-        DeveloperButton.Visibility =
-            TravelTech.Core.Services.DeveloperModeService.Enabled
-                ? Visibility.Visible
-                : Visibility.Collapsed;
+        VersionText.Text = "v" + TravelTech.UI.Services.AppVersion.Display;
 
         MainContent.Content = new DashboardView();
     }
@@ -38,9 +35,9 @@ public partial class MainWindow : Window
         MainContent.Content = new SettingsView();
     }
 
-    private void DeveloperButton_Click(object sender, RoutedEventArgs e)
+    private void UpdateButton_Click(object sender, RoutedEventArgs e)
     {
-        MainContent.Content = new ReferenceDataView();
+        MainContent.Content = new UpdateView();
     }
 
     // Called from App.xaml.cs whenever CurrentBooking.json changes (TT5

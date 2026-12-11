@@ -40,7 +40,8 @@
                            Foreground="White"
                            Margin="0,0,20,0"/>
 
-                    <TextBlock Text="v0.0.2"
+                    <TextBlock x:Name="VersionText"
+                           Text="v0.0.0"
                            Foreground="White"/>
 
                 </StackPanel>
@@ -89,12 +90,11 @@
                             Height="45"
                             Margin="0,5"/>
 
-                    <Button x:Name="DeveloperButton"
-                            Content="🛠 Developer"
-                            Click="DeveloperButton_Click"
+                    <Button x:Name="UpdateButton"
+                            Content="🔄 Update"
+                            Click="UpdateButton_Click"
                             Height="45"
-                            Margin="0,5"
-                            Visibility="Collapsed"/>
+                            Margin="0,5"/>
 
                 </StackPanel>
 
