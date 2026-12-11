@@ -42,6 +42,7 @@
   <ItemGroup>
     <Resource Include="Assets\TT5Dashboard.jpg" />
     <Resource Include="Assets\TT5Dashboard.png" />
+	<Resource Include="Assets\DefaultAgencyLogo2.png" />
   </ItemGroup>
 
 </Project>

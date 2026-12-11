@@ -23,6 +23,54 @@ public partial class ItineraryPreviewWindow : Window
             "Temp",
             "Itinerary");
 
+    private static AgencySettingsModel LoadAgencySettingsWithDefaultLogo()
+    {
+        var agency = SettingsFileService.Load().Agency;
+
+        // A valid custom agency logo always takes priority.
+        if (!string.IsNullOrWhiteSpace(agency.LogoFilePath) &&
+            File.Exists(agency.LogoFilePath))
+        {
+            return agency;
+        }
+
+        var defaultLogoPath = Path.Combine(
+            ApplicationFolderService.BasePath,
+            "Settings",
+            "Logo",
+            "default-agency-logo.png");
+
+        // Extract the bundled WPF Resource only when the AppData copy
+        // does not already exist.
+        if (!File.Exists(defaultLogoPath))
+        {
+            var resourceUri = new Uri(
+                "pack://application:,,,/Assets/DefaultAgencyLogo2.png",
+                UriKind.Absolute);
+
+            var resourceInfo = Application.GetResourceStream(resourceUri);
+
+            if (resourceInfo == null)
+            {
+                throw new FileNotFoundException(
+                    "Default agency logo resource was not found.");
+            }
+
+            Directory.CreateDirectory(
+                Path.GetDirectoryName(defaultLogoPath)!);
+
+            using (var resourceStream = resourceInfo.Stream)
+            using (var fileStream = File.Create(defaultLogoPath))
+            {
+                resourceStream.CopyTo(fileStream);
+            }
+        }
+
+        agency.LogoFilePath = defaultLogoPath;
+
+        return agency;
+    }
+
     public ItineraryPreviewWindow(BookingModel booking)
     {
         InitializeComponent();
@@ -231,7 +279,7 @@ public partial class ItineraryPreviewWindow : Window
 
             StatusText.Text = "Resolving airline logos...";
 
-            var agency = SettingsFileService.Load().Agency;
+            var agency = LoadAgencySettingsWithDefaultLogo();
             var outputs = BuildOutputSet();
             var logos = await ResolveAirlineLogosAsync(_booking);
 
@@ -314,7 +362,7 @@ public partial class ItineraryPreviewWindow : Window
 
             StatusText.Text = "Resolving airline logos...";
 
-            var agency = SettingsFileService.Load().Agency;
+            var agency = LoadAgencySettingsWithDefaultLogo();
             var outputs = BuildOutputSet();
             var logos = await ResolveAirlineLogosAsync(_booking);
 
@@ -370,7 +418,7 @@ public partial class ItineraryPreviewWindow : Window
     private async void SavePdfButton_Click(object sender, RoutedEventArgs e)
     {
         var outputs = BuildOutputSet();
-        var agency = SettingsFileService.Load().Agency;
+        var agency = LoadAgencySettingsWithDefaultLogo();
 
         if (outputs.Count == 1)
         {
@@ -448,7 +496,7 @@ public partial class ItineraryPreviewWindow : Window
     private async void SaveWordButton_Click(object sender, RoutedEventArgs e)
     {
         var outputs = BuildOutputSet();
-        var agency = SettingsFileService.Load().Agency;
+        var agency = LoadAgencySettingsWithDefaultLogo();
 
         if (outputs.Count == 1)
         {
@@ -552,7 +600,7 @@ public partial class ItineraryPreviewWindow : Window
 
             StatusText.Text = "Preparing itinerary...";
 
-            var agency = SettingsFileService.Load().Agency;
+            var agency = LoadAgencySettingsWithDefaultLogo();
             var outputs = BuildOutputSet();
             var logos = await ResolveAirlineLogosAsync(_booking);
 

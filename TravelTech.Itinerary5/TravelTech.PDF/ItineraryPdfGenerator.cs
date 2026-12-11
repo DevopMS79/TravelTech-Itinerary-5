@@ -140,7 +140,9 @@ public static class ItineraryPdfGenerator
                 // sits on.
                 if (hasLogo && agency.LogoAlignment == LogoAlignment.Right)
                 {
-                    row.RelativeItem().Column(c => ComposeAgencyText(c, agency));
+                    row.RelativeItem().Column(c =>
+                        ComposeAgencyText(c, agency, false));
+
                     row.ConstantItem(250).Height(80)
                         .Image(agency.LogoFilePath).FitArea();
                 }
@@ -148,12 +150,14 @@ public static class ItineraryPdfGenerator
                 {
                     row.ConstantItem(250).Height(80)
                         .Image(agency.LogoFilePath).FitArea();
+
                     row.RelativeItem().PaddingLeft(10)
-                        .Column(c => ComposeAgencyText(c, agency));
+                        .Column(c => ComposeAgencyText(c, agency, true));
                 }
                 else
                 {
-                    row.RelativeItem().Column(c => ComposeAgencyText(c, agency));
+                    row.RelativeItem().Column(c =>
+                        ComposeAgencyText(c, agency, false));
                 }
             });
 
@@ -161,16 +165,32 @@ public static class ItineraryPdfGenerator
         });
     }
 
-    private static void ComposeAgencyText(ColumnDescriptor column, AgencySettingsModel agency)
+
+    private static void ComposeAgencyText(
+        ColumnDescriptor column,
+        AgencySettingsModel agency,
+        bool alignRight)
     {
         if (!string.IsNullOrWhiteSpace(agency.AgencyName))
         {
-            column.Item().Text(agency.AgencyName).FontSize(16).Bold();
+            var item = column.Item();
+
+            if (alignRight)
+                item = item.AlignRight();
+
+            item.Text(agency.AgencyName)
+                .FontSize(16).Bold();
         }
 
         if (!string.IsNullOrWhiteSpace(agency.Address))
         {
-            column.Item().Text(agency.Address).FontSize(9).FontColor(Colors.Grey.Darken1);
+            var item = column.Item();
+
+            if (alignRight)
+                item = item.AlignRight();
+
+            item.Text(agency.Address)
+                .FontSize(9).FontColor(Colors.Grey.Darken1);
         }
 
         var contactParts = new List<string>();
@@ -183,7 +203,12 @@ public static class ItineraryPdfGenerator
 
         if (contactParts.Count > 0)
         {
-            column.Item().Text(string.Join("  |  ", contactParts))
+            var item = column.Item();
+
+            if (alignRight)
+                item = item.AlignRight();
+
+            item.Text(string.Join("  |  ", contactParts))
                 .FontSize(9).FontColor(Colors.Grey.Darken1);
         }
     }
@@ -339,12 +364,12 @@ public static class ItineraryPdfGenerator
                                 if (!string.IsNullOrWhiteSpace(segment.FromAirportName))
                                     c.Item().Text(segment.FromAirportName)
                                         .FontSize(8).FontColor(Colors.Grey.Darken1);
-                                c.Item().Text(
-                                    $"{segment.DepartureTime:ddd, dd MMM yyyy HH:mm}")
-                                    .FontSize(11).Bold();
                                 if (!string.IsNullOrWhiteSpace(segment.DepartureTerminal))
                                     c.Item().Text($"Terminal {segment.DepartureTerminal}")
                                         .FontSize(8).FontColor(Colors.Grey.Darken1);
+                                c.Item().Text(
+                                    $"{segment.DepartureTime:ddd, dd MMM yyyy HH:mm}")
+                                    .FontSize(11).Bold();
                             });
 
                             row.ConstantItem(110).AlignCenter().Column(c =>
@@ -370,12 +395,12 @@ public static class ItineraryPdfGenerator
                                 if (!string.IsNullOrWhiteSpace(segment.ToAirportName))
                                     c.Item().AlignRight().Text(segment.ToAirportName)
                                         .FontSize(8).FontColor(Colors.Grey.Darken1);
-                                c.Item().AlignRight().Text(
-                                    $"{segment.ArrivalTime:ddd, dd MMM yyyy HH:mm}")
-                                    .FontSize(11).Bold();
                                 if (!string.IsNullOrWhiteSpace(segment.ArrivalTerminal))
                                     c.Item().AlignRight().Text($"Terminal {segment.ArrivalTerminal}")
                                         .FontSize(8).FontColor(Colors.Grey.Darken1);
+                                c.Item().AlignRight().Text(
+                                    $"{segment.ArrivalTime:ddd, dd MMM yyyy HH:mm}")
+                                    .FontSize(11).Bold();
                             });
                         });
                     });

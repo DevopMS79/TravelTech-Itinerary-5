@@ -3,7 +3,7 @@
 public enum LogoAlignment
 {
     Left,
-    Center,
+    //Center,
     Right
 }
 

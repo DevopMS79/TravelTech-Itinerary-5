@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.Linq;
 using System.Text;
 using System.Windows;
@@ -303,7 +304,7 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                         .Where(t => identity != null &&
                                     TicketIdentityResolver.Matches(identity, t.TicketNumber))
                         .ToList();
-                                        
+
 
                     // Backfill any coupon that conjunctionOwners (built from
                     // the real *TE text) knows about but that has no
@@ -609,7 +610,7 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                     {
                         continue;
                     }
-                                        
+
 
                     ticket.OriginalIssue = detail.OriginalIssue;
                     ticket.ExchangedFor = detail.ExchangedFor;
@@ -732,7 +733,14 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
 
                     var teCouponLookup = HteCouponParser.Parse(teLines);
                     var teCouponDetails = HteCouponParser.ParseDetailed(teLines);
-                    
+
+                    //bool isExchangeTicket = teCouponDetails.Any(d =>
+                    //    !string.IsNullOrWhiteSpace(d.ExchangedFor) ||
+                    //    !string.IsNullOrWhiteSpace(d.OriginalIssue));
+                    //
+                    //Debug.WriteLine(
+                    //    $"EXCHANGE TICKET = {isExchangeTicket}");
+
                     ApplyCouponStatuses(
                         new List<BridgeTicket> { ticket },
                         teCouponLookup,
@@ -807,12 +815,13 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                 string availabilityAircraft = "";
                 string availabilityOriginTerminal = "";
                 string availabilityDestinationTerminal = "";
+                Travelport.TravelData.AirSegment availabilitySegment = null;
 
                 if (segment.StartDateTime.Date >= DateTime.Today)
                 {
                     try
                     {
-                        var availabilitySegment =
+                        availabilitySegment =
                             availabilityService.GetAvailabilitySegment(
                                 segment.Carrier,
                                 segment.FlightNumber.ToString(),
@@ -849,6 +858,57 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                     // Skip availability lookup for past-dated segments.
                 }
 
+                // Optional fallback (host entry TTB<segment>): only when the
+                // availability search did NOT find this flight AND no terminal
+                // is known from the PNR either. Normal PNRs never reach this.
+                string hostOriginTerminal = "";
+                string hostDestinationTerminal = "";
+                string hostAircraft = "";
+
+                bool needDepartureTerminal =
+                    string.IsNullOrWhiteSpace(availabilityOriginTerminal) &&
+                    string.IsNullOrWhiteSpace(segment.OriginTerminal);
+
+                bool needArrivalTerminal =
+                    string.IsNullOrWhiteSpace(availabilityDestinationTerminal) &&
+                    string.IsNullOrWhiteSpace(segment.DestinationTerminal);
+
+                if (segment.StartDateTime.Date >= DateTime.Today &&
+                    (needDepartureTerminal || needArrivalTerminal))
+                {
+                    try
+                    {
+                        var hostInfo = availabilityService.GetFlightInfoFromHost(
+                            segment.Carrier?.Code ?? segment.Carrier?.ToString(),
+                            segment.FlightNumber.ToString(),
+                            segment.SegmentNumber,
+                            segment.Origin?.ToString(),
+                            segment.Destination?.ToString(),
+                            segment.StartDateTime,
+                            needDepartureTerminal,
+                            needArrivalTerminal);
+
+                        if (hostInfo != null)
+                        {
+                            hostOriginTerminal = hostInfo.OriginTerminal ?? "";
+                            hostDestinationTerminal = hostInfo.DestinationTerminal ?? "";
+
+                            if (!string.IsNullOrWhiteSpace(hostInfo.Equipment))
+                            {
+                                var hostAircraftInfo =
+                                    references.GetAircraft(hostInfo.Equipment);
+
+                                hostAircraft =
+                                    hostAircraftInfo?.Name ?? hostInfo.Equipment;
+                            }
+                        }
+                    }
+                    catch (Exception)
+                    {
+                        // Host fallback is optional - never break the PNR load.
+                    }
+                }
+
 
                 document.Segments.Add(
                     new BridgeSegment
@@ -873,7 +933,7 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
 
                         Aircraft = !string.IsNullOrWhiteSpace(availabilityAircraft)
                             ? availabilityAircraft
-                            : (aircraft?.Name ?? segment.EquipmentType?.ToString() ?? ""),
+                            : (aircraft?.Name ?? segment.EquipmentType?.ToString() ?? hostAircraft),
 
                         FromAirport = segment.Origin.ToString(),
                         FromAirportName = fromAirport?.AirportName ?? "",
@@ -887,11 +947,15 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
 
                         DepartureTerminal = !string.IsNullOrWhiteSpace(availabilityOriginTerminal)
                             ? availabilityOriginTerminal
-                            : (segment.OriginTerminal ?? ""),
+                            : (!string.IsNullOrWhiteSpace(segment.OriginTerminal)
+                                ? segment.OriginTerminal
+                                : hostOriginTerminal),
 
                         ArrivalTerminal = !string.IsNullOrWhiteSpace(availabilityDestinationTerminal)
                             ? availabilityDestinationTerminal
-                            : (segment.DestinationTerminal ?? ""),
+                            : (!string.IsNullOrWhiteSpace(segment.DestinationTerminal)
+                                ? segment.DestinationTerminal
+                                : hostDestinationTerminal),
 
                         DepartureTime = segment.StartDateTime.ToString("yyyy-MM-ddTHH:mm:ss"),
                         ArrivalTime = segment.EndDateTime.ToString("yyyy-MM-ddTHH:mm:ss"),
@@ -1222,7 +1286,7 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
             decimal expectedTotal,
             params List<BridgeTaxLineItem>[] candidates)
         {
-            
+
             var usable = candidates
                 .Where(c => c != null && c.Count > 0)
                 .ToList();
@@ -1359,16 +1423,16 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
             // Only one candidate - no ambiguity, no need to consult the
             // conjunction owner map.
             if (candidates.Count == 1)
-                return candidates[0];            
+                return candidates[0];
 
             string targetTicketNumber =
                 TicketIdentityResolver.NormalizeTicket(targetTicket.TicketNumber);
 
-            
+
             foreach (var candidate in candidates)
             {
                 if (candidate.Segment == null)
-                {                    
+                {
                     continue;
                 }
 
@@ -1379,7 +1443,7 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                     candidate.Segment.OriginAirport,
                     candidate.Segment.DestinationAirport,
                     candidate.Coupon);
-                                
+
 
                 if (owner == null)
                     continue;
@@ -1388,11 +1452,11 @@ namespace TravelTech.Smartpoint.Bridge.Mappers
                         TicketIdentityResolver.NormalizeTicket(owner.TicketNumber),
                         targetTicketNumber,
                         StringComparison.OrdinalIgnoreCase))
-                {                    
+                {
                     return candidate;
                 }
             }
-                        
+
 
             // Fallback: couldn't confidently disambiguate. Return the first
             // candidate rather than nothing, so the itinerary still shows

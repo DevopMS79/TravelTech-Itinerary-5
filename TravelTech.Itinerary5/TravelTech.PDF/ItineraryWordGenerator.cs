@@ -139,7 +139,8 @@ public static class ItineraryWordGenerator
 
             ComposeAgencyTextInCell(
                 headerTable.Rows[0].Cells[textColumn],
-                agency);
+                agency,
+                agency.LogoAlignment == LogoAlignment.Left);
 
             document.InsertTable(headerTable);
             //document.InsertParagraph().SpacingAfter(4);
@@ -162,7 +163,10 @@ public static class ItineraryWordGenerator
     // the logo. A cell can hold multiple paragraphs - InsertParagraph on
     // the cell stacks each new line vertically within that cell, while
     // the cell itself stays beside the logo column.
-    private static void ComposeAgencyTextInCell(Cell cell, AgencySettingsModel agency)
+    private static void ComposeAgencyTextInCell(
+        Cell cell,
+        AgencySettingsModel agency,
+        bool alignRight)
     {
         bool first = true;
 
@@ -170,6 +174,10 @@ public static class ItineraryWordGenerator
         {
             var p = first ? cell.Paragraphs[0] : cell.InsertParagraph();
             first = false;
+
+            if (alignRight)
+                p.Alignment = Alignment.right;
+
             return p;
         }
 
@@ -180,11 +188,16 @@ public static class ItineraryWordGenerator
             NextParagraph().Append(agency.Address).FontSize(9).Color(Color.Gray);
 
         var contactParts = new List<string>();
-        if (!string.IsNullOrWhiteSpace(agency.Phone)) contactParts.Add(agency.Phone);
-        if (!string.IsNullOrWhiteSpace(agency.Email)) contactParts.Add(agency.Email);
+
+        if (!string.IsNullOrWhiteSpace(agency.Phone))
+            contactParts.Add(agency.Phone);
+
+        if (!string.IsNullOrWhiteSpace(agency.Email))
+            contactParts.Add(agency.Email);
 
         if (contactParts.Count > 0)
-            NextParagraph().Append(string.Join("  |  ", contactParts)).FontSize(9).Color(Color.Gray);
+            NextParagraph().Append(string.Join("  |  ", contactParts))
+                .FontSize(9).Color(Color.Gray);
     }
 
     // No-logo case: agency text goes straight into the document body as
@@ -537,15 +550,6 @@ public static class ItineraryWordGenerator
                     .Alignment = Alignment.left;
             }
 
-            var departureDate =
-                depCell.InsertParagraph(
-                    $"{segment.DepartureTime:ddd, dd MMM yyyy HH:mm}");
-
-            departureDate
-                .FontSize(12)
-                .Bold()
-                .Alignment = Alignment.left;
-
             if (!string.IsNullOrWhiteSpace(
                     segment.DepartureTerminal))
             {
@@ -558,6 +562,15 @@ public static class ItineraryWordGenerator
                     .Color(Color.Gray)
                     .Alignment = Alignment.left;
             }
+
+            var departureDate =
+                depCell.InsertParagraph(
+                    $"{segment.DepartureTime:ddd, dd MMM yyyy HH:mm}");
+
+            departureDate
+                .FontSize(12)
+                .Bold()
+                .Alignment = Alignment.left;
 
             // ========================================================
             // BOTTOM MIDDLE CELL
@@ -643,15 +656,6 @@ public static class ItineraryWordGenerator
                     .Alignment = Alignment.right;
             }
 
-            var arrivalDate =
-                arrCell.InsertParagraph(
-                    $"{segment.ArrivalTime:ddd, dd MMM yyyy HH:mm}");
-
-            arrivalDate
-                .FontSize(12)
-                .Bold()
-                .Alignment = Alignment.right;
-
             if (!string.IsNullOrWhiteSpace(
                     segment.ArrivalTerminal))
             {
@@ -664,6 +668,15 @@ public static class ItineraryWordGenerator
                     .Color(Color.Gray)
                     .Alignment = Alignment.right;
             }
+
+            var arrivalDate =
+                arrCell.InsertParagraph(
+                    $"{segment.ArrivalTime:ddd, dd MMM yyyy HH:mm}");
+
+            arrivalDate
+                .FontSize(12)
+                .Bold()
+                .Alignment = Alignment.right;
 
             // ========================================================
             // Prevent this card's table from splitting across a page
