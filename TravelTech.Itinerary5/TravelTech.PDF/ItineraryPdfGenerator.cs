@@ -143,12 +143,15 @@ public static class ItineraryPdfGenerator
                     row.RelativeItem().Column(c =>
                         ComposeAgencyText(c, agency, false));
 
-                    row.ConstantItem(250).Height(80)
+                    // AlignRight so a logo narrower than the 250pt box (e.g.
+                    // the default logo) sits at the right edge of the page
+                    // instead of floating at the left of its box.
+                    row.ConstantItem(250).Height(80).AlignRight()
                         .Image(agency.LogoFilePath).FitArea();
                 }
                 else if (hasLogo)
                 {
-                    row.ConstantItem(250).Height(80)
+                    row.ConstantItem(250).Height(80).AlignLeft()
                         .Image(agency.LogoFilePath).FitArea();
 
                     row.RelativeItem().PaddingLeft(10)
